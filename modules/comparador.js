@@ -16,6 +16,9 @@ App.register({
     const st = Object.assign({ mode: 'gear', slot: 'Chest', wtype: 'Assault Rifle', gear: {}, weapon: {} }, store.get('state', {}));
     let saved = store.get('saved', []);
     const save = () => store.set('state', st);
+    // Contexto de daño: lo que aporta el resto de tu build (lo comparten A y B)
+    const CTX_DEFAULT = { wd: 0, chc: 0, chd: 0, hsd: 0, toc: 0, dta: 0, dth: 0, twd: 0, amp: '', target: 'armor', outOfCover: false, open: false };
+    st.ctx = Object.assign({}, CTX_DEFAULT, st.ctx || {});
 
     // Piezas guardadas antes de esta versión tenían un solo núcleo y un solo mod
     function upgradeGear(b) {
@@ -40,9 +43,10 @@ App.register({
     const summary = el('div', { class: 'card cmp-mid' });
     const colB = el('div', { class: 'card cmp-col cmp-b' });
     const grid = el('div', { class: 'cmp-grid' }, colA, summary, colB);
+    const ctxBox = el('div', { class: 'card ctx-box', style: { marginTop: '14px' } });
     const savedBox = el('div', { class: 'card stack', style: { marginTop: '14px' } });
     container.classList.add('view-wide');
-    container.append(infoBox, toolbar, grid, savedBox);
+    container.append(infoBox, toolbar, ctxBox, grid, savedBox);
 
     /* ---------- Utilidades de UI ---------- */
     function selectEl(options, value, onchange, placeholder) {
@@ -223,8 +227,11 @@ App.register({
       } else {
         control = el('strong', null, name || '—');
       }
+      const tags = name ? cat.talentTags(name) : [];
       return el('div', { class: 'talent-box' },
         el('div', { class: 'stat-label' }, label), control,
+        tags.length ? el('div', { class: 'tal-tags' }, tags.map((t) =>
+          el('span', { class: 'tag tal-' + t, title: App.danio.TALENT_TAGS[t].help }, App.danio.TALENT_TAGS[t].label))) : null,
         desc ? el('p', { class: 'muted small', style: { margin: '6px 0 0' } }, desc)
           : name ? el('p', { class: 'muted small', style: { margin: '6px 0 0' } }, 'Sin descripción en el catálogo.') : null);
     }
@@ -469,12 +476,16 @@ App.register({
      * Aplica los mods al arma: lo que toca la base (balas extra, cadencia, recarga, alcance) cambia la base;
      * el resto se suma como stat. Devuelve la base efectiva, los stats de mods y las notas especiales.
      */
+    // atributos y núcleos que también cambian la base (cadencia, recarga, cargador, alcance)
+    const ATTR_BASE = { 'Rate of Fire %': 'rpm', 'Reload Speed %': 'reload', 'Reload Speed': 'reload', 'Optimal Range': 'range', 'Magazine Size %': 'magPct', 'Mag Size %': 'magPct' };
     function weaponEffective(b) {
       const base = Object.assign({}, b.base);
-      const pct = { rpm: 0, reload: 0, range: 0 };
+      const pct = { rpm: 0, reload: 0, range: 0, magPct: 0 };
+      let extraRounds = 0;
       const stats = new Map();
       const notes = [];
       const w = weaponItem(b.key);
+      for (const x of [b.core1, b.core2, b.attr]) if (x && ATTR_BASE[x.stat]) pct[ATTR_BASE[x.stat]] += x.val || 0;
       for (const slot of td2.MOD_SLOTS) {
         const name = b.mods && b.mods[slot];
         if (!name) continue;
@@ -482,12 +493,14 @@ App.register({
         if (!m) continue;
         for (const e of m.effects) {
           const target = MOD_BASE[e.stat];
-          if (target === 'mag') base.mag += e.val;
+          if (target === 'mag') extraRounds += e.val;
           else if (target) pct[target] += e.val;
           else if (MOD_NOTE.has(e.stat)) notes.push(modLabel(e));
           else if (e.val) stats.set(e.stat, (stats.get(e.stat) || 0) + e.val);
         }
       }
+      // cargador: el % se aplica al cargador base y después se suman las balas extra de los mods
+      base.mag = Math.max(1, Math.round(base.mag * (1 + pct.magPct / 100)) + extraRounds);
       base.rpm = base.rpm * (1 + pct.rpm / 100);
       base.range = base.range * (1 + pct.range / 100);
       // velocidad de recarga +X% = el tiempo se divide por (1 + X/100)
@@ -617,11 +630,119 @@ App.register({
         [b.attr.stat, b.attr.val, b.attr.stat ? range(b.attr.stat, cat.weaponAttrMax(b.attr.stat), b, w).max : 1]
       ].filter(([s, , m]) => s && m);
       const eff = weaponEffective(b);
-      for (const [s, v] of entries) if (!(eff.hsMerged && s === 'Headshot Damage')) out.set(s, (out.get(s) || 0) + v);
+      for (const [s, v] of entries) {
+        if (eff.hsMerged && s === 'Headshot Damage') continue;   // ya está en el daño headshot del arma
+        if (ATTR_BASE[s]) continue;                              // ya está en cadencia, recarga, cargador o alcance
+        out.set(s, (out.get(s) || 0) + v);
+      }
       // la calidad de tiradas mide núcleos y atributo; los mods tienen valor fijo y no cuentan
       const quality = entries.length ? Math.round(entries.reduce((acc, [, v, m]) => acc + v / m, 0) / entries.length * 100) : null;
       for (const [s, v] of eff.stats) out.set(s, (out.get(s) || 0) + v);
       return { totals: out, quality, base: eff.base, notes: eff.notes };
+    }
+
+    /* ---------- Daño: lo que aporta el arma + el contexto de tu build ---------- */
+    const D = App.danio;
+    /** Bonos de daño de esta arma: núcleos, atributo, mods, Expertise y su headshot innato */
+    function weaponBonuses(b) {
+      const out = D.empty();
+      for (const x of [b.core1, b.core2, b.attr]) if (x && x.stat) D.add(out, x.stat, x.val);
+      for (const slot of td2.MOD_SLOTS) {
+        const m = b.mods && b.mods[slot] ? cat.weaponModByName(slot, b.mods[slot]) : null;
+        if (m) for (const e of m.effects) D.add(out, e.stat, e.val);
+      }
+      out.wd += b.expertise || 0;           // Expertise se suma al daño de arma
+      out.hsd += b.base.hsd || 0;           // headshot innato del tipo de arma
+      return out;
+    }
+    const ctxBonuses = () => ({ wd: st.ctx.wd, twd: st.ctx.twd, amp: D.parseAmp(st.ctx.amp), chc: st.ctx.chc, chd: st.ctx.chd, hsd: st.ctx.hsd, toc: st.ctx.toc, dta: st.ctx.dta, dth: st.ctx.dth });
+    const situation = () => ({ target: st.ctx.target, outOfCover: !!st.ctx.outOfCover });
+
+    function damageOf(b, T) {
+      if (!b || !T.base || !T.base.dmg) return null;
+      const r = D.bullet(T.base.dmg, D.merge(weaponBonuses(b), ctxBonuses()), situation());
+      const infinite = (T.notes || []).some((n) => /infinito/i.test(n));
+      return Object.assign(r, D.magazine(r.avg, T.base.rpm, T.base.mag, T.base.reload, infinite));
+    }
+
+    function damageRows(pair, A, B, int) {
+      const dA = damageOf(pair.A, A), dB = damageOf(pair.B, B);
+      if (!dA && !dB) return [];
+      const v = (d, k) => d ? d[k] : undefined;
+      const sec = (x) => x.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const pct1 = (x) => (Math.round(x * 10) / 10).toLocaleString('es-AR') + '%';
+      const where = (st.ctx.target === 'armor' ? 'contra armadura' : 'contra salud') + (st.ctx.outOfCover ? ', fuera de cobertura' : '');
+      const out = [cmpSep('Daño por bala · ' + where)];
+      for (const [k, label] of [['body', 'Cuerpo'], ['crit', 'Crítico'], ['head', 'Headshot'], ['headCrit', 'Headshot crítico'], ['avg', 'Promedio por bala *']]) {
+        out.push(...cmpRow(label, v(dA, k), v(dB, k), 'x', { format: int }));
+      }
+      out.push(...cmpRow('Prob. de crítico', v(dA, 'chc'), v(dB, 'chc'), 'x', { format: pct1 }));
+      const over = [['A', dA], ['B', dB]].filter(([, d]) => d && d.chcExcess > 0);
+      if (over.length) {
+        out.push(el('div', { class: 'cr-warn' }, '⚠ Tope de crítico 60%: ' + over.map(([s, d]) =>
+          s + ' llega a ' + pct1(d.chcRaw) + ' (sobran ' + pct1(d.chcExcess) + ')').join(' · ') + '. Lo que pasa de 60% no suma: conviene cambiarlo por daño crítico.'));
+      }
+      out.push(cmpSep('Cargador y DPS'));
+      out.push(...cmpRow('Daño por cargador', v(dA, 'perMag'), v(dB, 'perMag'), 'x', { format: int }));
+      out.push(...cmpRow('Vaciar cargador (s)', v(dA, 'emptyS'), v(dB, 'emptyS'), 'x', { format: sec, neutral: true }));
+      out.push(...cmpRow('DPS en ráfaga', v(dA, 'burst'), v(dB, 'burst'), 'x', { format: int }));
+      out.push(...cmpRow('DPS sostenido', v(dA, 'sustained'), v(dB, 'sustained'), 'x', { format: int }));
+      return out;
+    }
+
+    /** Caja "Tu build": lo que suma el resto de tu equipo. Se usa para el daño de A y de B. */
+    const CTX_FIELDS = [
+      ['wd', 'Daño de arma', 'Núcleos rojos, marcas, sets, reloj SHD y especialización (sin esta arma)'],
+      ['chc', 'Prob. de crítico', 'Lo que suman tus piezas, reloj y especialización (sin esta arma)'],
+      ['chd', 'Daño crítico', 'Solo los bonos: el juego ya da 25% de base'],
+      ['hsd', 'Daño headshot', 'Bonos de tus piezas (el headshot innato del arma ya está contado)'],
+      ['toc', 'Fuera de cobertura', 'Daño a objetivos fuera de cobertura'],
+      ['dta', 'A armadura', 'Daño a armadura'],
+      ['dth', 'A salud', 'Daño a salud']
+    ];
+    function drawContext() {
+      if (st.mode !== 'weapon') { ctxBox.hidden = true; return; }
+      ctxBox.hidden = false;
+      const c = st.ctx;
+      const brief = el('span', { class: 'muted small' });
+      const setBrief = () => {
+        const parts = CTX_FIELDS.filter(([k]) => c[k]).map(([k, label]) => label.toLowerCase() + ' ' + c[k] + '%');
+        if (c.twd) parts.push('total ' + c.twd + '%');
+        if (D.parseAmp(c.amp).length) parts.push('amplificado ' + D.parseAmp(c.amp).join(' × ') + '%');
+        brief.textContent = parts.length ? parts.join(' · ') : 'vacío: el daño solo cuenta los bonos de cada arma';
+      };
+      setBrief();
+      const changed = () => { save(); setBrief(); drawSummary(); };
+      const num = (k) => el('input', { type: 'number', class: 'num', min: 0, step: 0.1, value: c[k] || 0,
+        onchange: (e) => { c[k] = Math.max(0, Number(e.target.value) || 0); e.target.value = c[k]; changed(); } });
+      const field = ([k, label, help]) => el('label', { class: 'ctx-field', title: help },
+        el('span', { class: 'stat-label' }, label), el('div', { class: 'row', style: { gap: '4px', flexWrap: 'nowrap' } }, num(k), el('span', { class: 'muted' }, '%')),
+        el('span', { class: 'muted small' }, help));
+      const target = el('select', { onchange: (e) => { c.target = e.target.value; changed(); } },
+        el('option', { value: 'armor' }, 'Armadura'), el('option', { value: 'health' }, 'Salud'));
+      target.value = c.target;
+      const cover = el('input', { type: 'checkbox', checked: !!c.outOfCover, onchange: (e) => { c.outOfCover = e.target.checked; changed(); } });
+      const amp = el('input', { type: 'text', value: c.amp, placeholder: 'ej: 20, 25',
+        onchange: (e) => { c.amp = e.target.value; changed(); } });
+
+      const details = el('details', { open: c.open, ontoggle: (e) => { c.open = e.target.open; save(); } },
+        el('summary', null, el('strong', null, 'Tu build'), ' ', brief),
+        el('p', { class: 'muted small' }, 'Cargá lo que suma el resto de tu equipo. Los números de cada arma (núcleos, atributo, mods y Expertise) ya se cuentan solos. Cuando exista el módulo de Builds, esto se va a poder tomar de un build guardado.'),
+        el('div', { class: 'ctx-grid' }, CTX_FIELDS.map(field)),
+        el('div', { class: 'ctx-grid' },
+          el('label', { class: 'ctx-field', title: 'Talentos que dicen "increases total weapon damage"' },
+            el('span', { class: 'stat-label' }, 'Daño total de arma'), el('div', { class: 'row', style: { gap: '4px', flexWrap: 'nowrap' } }, num('twd'), el('span', { class: 'muted' }, '%')),
+            el('span', { class: 'muted small' }, 'Talentos "total weapon damage" activos, sumados')),
+          el('label', { class: 'ctx-field', title: 'Talentos que dicen "amplifies": cada uno multiplica aparte' },
+            el('span', { class: 'stat-label' }, 'Amplificados'), amp,
+            el('span', { class: 'muted small' }, 'Uno por talento activo, separados por coma')),
+          el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Le pegás a'), target,
+            el('span', { class: 'muted small' }, 'Usa daño a armadura o a salud')),
+          el('label', { class: 'proto-toggle', style: { alignSelf: 'center' } }, cover, el('span', null, 'Objetivo fuera de cobertura'))),
+        el('div', { class: 'row' }, el('button', { class: 'btn btn-ghost btn-sm', onclick: () => {
+          Object.assign(c, CTX_DEFAULT, { open: true }); save(); drawContext(); drawSummary();
+        } }, 'Poner en cero')));
+      ctxBox.replaceChildren(details);
     }
 
     /* ---------- Columna del medio: comparación stat por stat ---------- */
@@ -633,10 +754,11 @@ App.register({
       const has = (v) => v !== undefined && v !== null && !isNaN(v);
       const both = has(a) && has(b);
       let win = null;
-      if (both && Math.abs(b - a) >= 0.05) win = (o.lower ? b < a : b > a) ? 'B' : 'A';
+      if (both && !o.neutral && Math.abs(b - a) >= 0.05) win = (o.lower ? b < a : b > a) ? 'B' : 'A';
       const show = (v) => has(v) ? (o.format ? o.format(v) : td2.fmt(fmtStat, v)) : '—';
       let note;
       if (!both && (has(a) || has(b))) note = el('div', { class: 'cr-diff muted' }, 'solo en ' + (has(a) ? 'A' : 'B'));
+      else if (both && o.neutral && Math.abs(b - a) >= 0.005) note = el('div', { class: 'cr-diff muted' }, 'B ' + (b > a ? '+' : '−') + (o.format ? o.format(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a))));
       else if (both && !win) note = el('div', { class: 'cr-diff muted' }, 'igual');
       else if (win) {
         const d = o.format ? o.format(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a));
@@ -679,8 +801,7 @@ App.register({
           if (a === undefined && bb === undefined) continue;   // ej: el catálogo no trae el headshot base de los rifles de tirador
           cells.push(...cmpRow(label, a, bb, 'x', { lower, format: pct ? undefined : int }));
         }
-        const dps = (T) => T.base ? T.base.dmg * T.base.rpm / 60 : undefined;
-        cells.push(...cmpRow('Daño base / s *', dps(A), dps(B), 'x', { format: int }));
+        cells.push(...damageRows(pair, A, B, int));
       }
 
       const stats = [...new Set([...A.totals.keys(), ...B.totals.keys()])]
@@ -716,7 +837,9 @@ App.register({
         el('p', { class: 'muted small cmp-foot' },
           'En verde, el valor que gana. Suma núcleos, atributos y mods; talentos y bonos de set no se puntúan porque dependen de tu build. ' +
           'La calidad de tiradas se mide contra el máximo vigente (el de Prototype si corresponde). ' +
-          (isGear ? '' : 'Los stats incluyen los mods; el daño headshot suma la base del arma y todos sus bonos (los rifles de tirador no tienen headshot innato: es su núcleo 2). * Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
+          (isGear ? '' : 'Los stats incluyen los mods; el daño headshot suma la base del arma y todos sus bonos (los rifles de tirador no tienen headshot innato: es su núcleo 2). ' +
+            'El daño suma esta arma (núcleos, atributo, mods, Expertise) más "Tu build". * Promedio al cuerpo con tu probabilidad de crítico; el DPS usa ese promedio y el sostenido incluye la recarga. ' +
+            'Fórmula según las mediciones de la comunidad (The Gear Spreadsheet).')));
     }
 
     /* ---------- Mis piezas guardadas ---------- */
@@ -782,6 +905,7 @@ App.register({
     function draw() {
       if (!cat) return;
       drawToolbar();
+      drawContext();
       drawColumns();
       drawSummary();
       drawSaved();
@@ -816,7 +940,7 @@ App.register({
             return el('span', { class: 'tag', title: where.join('\n') || 'No aparece en ninguna fuente', style: { color: where.length ? 'var(--ok)' : 'var(--danger)' } },
               (where.length ? '✔ ' : '✖ ') + item + (groups.length ? ' · ' + groups.join(', ') : ''));
           }))) : null,
-        el('p', { class: 'muted small', style: { margin: 0 } }, 'Los máximos de los atributos no consideran Expertise ni Prototype.')].filter(Boolean));
+      ].filter(Boolean));
     }
 
     async function init(force) {

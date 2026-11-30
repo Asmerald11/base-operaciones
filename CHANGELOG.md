@@ -4,6 +4,15 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.5.5 — 30/11/2026
+- Nuevo `core/danio.js`: la fórmula de daño del juego, compartida para que la use también el futuro módulo de Builds. Grupos de bonos: daño de arma (suma), daño total de arma (multiplicador propio), cada amplificado por separado, fuera de cobertura, a armadura o a salud, y crítico + headshot sumados. Tope de crítico 60% y daño crítico base 25%. Los DPS coinciden con los de The Gear Spreadsheet.
+- Comparador (armas): daño por bala de A y B (cuerpo, crítico, headshot, headshot crítico y promedio con tu % de crítico), daño por cargador, tiempo para vaciarlo, DPS en ráfaga y DPS sostenido con recarga. El cargador infinito no recarga.
+- Comparador: caja "Tu build" para cargar lo que suma el resto de tu equipo (daño de arma, crítico, headshot, fuera de cobertura, armadura/salud, daño total y amplificados). Se guarda y la comparten A y B.
+- Comparador: aviso cuando la probabilidad de crítico pasa el tope de 60%.
+- Comparador: etiqueta en cada talento según cómo suma al daño (amplificado, daño total, daño de arma, crítico, headshot o habilidad).
+- Los atributos de cadencia, recarga, tamaño de cargador y alcance ahora también modifican la base del arma, como ya hacían los mods.
+- Se quitó la fila "Daño base / s" (la reemplaza el DPS en ráfaga) y un aviso viejo que decía que no se consideraba Expertise ni Prototype.
+
 ## 0.5.4 — 30/11/2026
 - Comparador: Expertise por pieza y arma (grado 0–30). En armas suma +1% de daño por grado; en equipo, +1% de armadura de la pieza. Aparece como fila en la comparación.
 - Comparador: Prototype. Al activarlo, cada atributo va del máximo normal al máximo Prototype (~1,5×, con las excepciones de The Gear Spreadsheet como Skill Haste 12% → 17% o el headshot de los rifles de tirador 111% → 166%). Skill Tier y los mods no cambian. Los exóticos no pueden ser Prototype.

@@ -326,7 +326,9 @@
       gearAttrMax, gearAttrOptions, gearModOptions, gearModMax, gearTalentOptions,
       weaponAttrOptions, weaponAttrMax, weaponCore2Options, weaponCore2Max, weaponTalentOptions,
       weaponMods, weaponModOptions, weaponModByName, isFixedModSlot,
-      talentDesc, allGearTalents, allWeaponTalents
+      talentDesc, allGearTalents, allWeaponTalents,
+      // grupo de daño de cada talento según su redacción (ver core/danio.js)
+      talentTags: (name) => App.danio ? App.danio.talentTags(talentDesc(name)) : []
     };
   }
 

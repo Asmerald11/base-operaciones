@@ -235,3 +235,18 @@ textarea { resize: vertical; min-height: 90px; }
 
 .sync-box { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
 .sync-box select { padding: 6px 9px; }
+
+/* Comparador: contexto de daño y etiquetas de talentos */
+.ctx-box summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.ctx-box details[open] summary { margin-bottom: 8px; }
+.ctx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.ctx-field { display: flex; flex-direction: column; gap: 4px; }
+.ctx-field .num { width: 90px; }
+.cr-warn { grid-column: 1 / -1; font-size: 12px; color: var(--a-util); padding: 6px 4px; }
+.tal-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tal-tags .tag { cursor: help; }
+.tal-amp { color: #ff8a65; border-color: #ff8a65; }
+.tal-total { color: #ffb74d; border-color: #ffb74d; }
+.tal-wd { color: var(--a-off); border-color: var(--a-off); }
+.tal-crit, .tal-hs { color: #f06292; border-color: #f06292; }
+.tal-skill { color: var(--a-util); border-color: var(--a-util); }

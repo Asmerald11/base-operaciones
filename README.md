@@ -45,6 +45,7 @@ base-operaciones/
 ├── core/
 │   ├── app.js                ← núcleo: menú, guardado, datos online, actualización automática
 │   ├── site.js               ← detecta el repo y arma las direcciones de data/
+│   ├── danio.js              ← fórmula de daño de The Division 2 (compartida: Comparador y futuro Builds)
 │   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
 │   └── styles.css            ← estilos compartidos
 ├── modules/
@@ -67,6 +68,9 @@ base-operaciones/
 - Sliders por atributo con número exacto y % de la tirada.
 - Expertise (grado 0–30) y Prototype (rangos ~1,5× y augment con nivel) por pieza y arma.
 - Mods de equipo (máscara, chaleco, mochila) con slider, y mods de arma por ranura (solo los compatibles; los exóticos traen los suyos fijos). Los mods de arma que tocan la base (balas, cadencia, recarga, alcance) se aplican a la base.
+- Atributos de cadencia, recarga, cargador y alcance también se aplican a la base.
+- Daño por bala (cuerpo, crítico, headshot, headshot crítico y promedio), daño por cargador, DPS en ráfaga y sostenido. Cuenta los bonos del arma más "Tu build" (lo que suma el resto de tu equipo), contra armadura o salud y con o sin objetivo fuera de cobertura. Avisa si pasás el tope de crítico (60%).
+- Etiqueta en cada talento según cómo suma al daño: amplificado, daño total, daño de arma, crítico, headshot o habilidad.
 - "Guardar" arma tu inventario de piezas para cargarlas después en A o B.
 
 ## Agregar un módulo
@@ -81,6 +85,7 @@ base-operaciones/
 - **Catálogo** (armas, piezas, talentos, atributos, marcas): API de BuildStation, `buildstation.app/api/td2/v2/data/mx/…`. Respaldo: CSV del repo `mxswat/mx-division-builds` (versión vieja del juego).
 - **The Gear Spreadsheet** (en `data/gearsheet/`): el robot la descarga; todavía no la usa ningún módulo.
 - **Vendedores semanales**: enlace a [SHD Intel](https://shd.gg/vendors). Sus términos no permiten republicar su base de datos, así que la herramienta no copia esos datos: solo los abre en una pestaña nueva.
+- Fórmula de daño: mediciones de la comunidad (The Gear Spreadsheet, r/thedivision); se verificó contra los DPS de la planilla.
 - Rangos de Prototype: The Gear Spreadsheet. Augments: SHD Intel (shd.gg/prototype).
 
 ## Agregar un enlace al menú
