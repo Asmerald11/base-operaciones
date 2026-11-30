@@ -484,6 +484,18 @@ App.register({
       if (!p.talent && cur && cur.talent && item && item.talent === 'A' && curItem && curItem.talent === 'A') p.talent = cur.talent;
       return p;
     }
+    /** Agrega la sugerencia a la Lista de farmeo: sus atributos libres (los que elegiste o eligió el motor) al 90% como mínimo */
+    function farmPiece(slot, c) {
+      const b = current();
+      const round = (v) => v > 100 ? Math.round(v * 0.9) : Math.round(v * 0.9 * 10) / 10;
+      const reqs = [...c.piece.cores.filter((x) => x.choice && x.stat), ...c.piece.attrs.filter((x) => x.choice && x.stat)].map((x) => ({ stat: x.stat, min: round(x.val) }));
+      const curTalent = b.gear[slot] && b.gear[slot].talent;
+      const talent = c.piece.talent || (c.item.talent === 'A' && curTalent ? curTalent : '');
+      if (App.farmeo.has(c.piece.key) && !confirm(c.piece.name + ' ya está en tu Lista de farmeo. ¿Agregarla igual?')) return;
+      App.farmeo.add({ kind: 'gear', key: c.piece.key, name: c.piece.name, reqs, talent: c.item.talent === 'A' ? talent : '', priority: 'media',
+        note: 'Sugerida por el Asesor: ' + pctTxt(c.delta) + ' de ' + App.optimizador.METRICS[advResult ? advResult.metric : 'sustained'], buildId: b.id });
+      app.toast('Agregada a la Lista de farmeo: ' + c.piece.name, 'ok');
+    }
     function applyPiece(slot, piece) {
       const b = current();
       setPiece(b, 'gear', slot, suggested(b, slot, piece));
@@ -499,7 +511,7 @@ App.register({
         WEAPON_SLOTS.filter((w) => b.weapons[w]).map((w) => el('option', { value: w }, b.weapons[w].name + ' (' + WEAPON_SLOT_ES[w].toLowerCase() + ')')));
       wSel.value = ws;
       const mSel = el('select', { onchange: (e) => { st.adv.metric = e.target.value; store.set('state', st); runAdvisor(); } },
-        Object.entries(App.optimizador.METRICS).map(([k, v]) => el('option', { value: k }, v)));
+        Object.entries(App.optimizador.METRICS).map(([k, v]) => el('option', { value: k }, v.charAt(0).toUpperCase() + v.slice(1))));
       mSel.value = st.adv.metric;
       const r = advResult && advResult.buildId === b.id && advResult.ws === ws ? advResult : null;
       advisorBox.classList.toggle('is-stale', !!busy);
@@ -522,7 +534,9 @@ App.register({
             (c.item.brand && c.item.brand !== c.piece.name && c.item.brand !== 'Exotic' ? ' · ' + c.item.brand : '') +
             (c.free.length ? ' · libre: ' + c.free.join(', ') : ''))),
         el('span', { class: 'adv-delta ' + (c.delta > 0.05 ? 'up' : c.delta < -0.05 ? 'down' : '') }, Math.abs(c.delta) < 0.05 ? 'igual' : pctTxt(c.delta)),
-        el('button', { class: 'btn btn-sm', title: 'Poner esta pieza en el build', onclick: () => applyPiece(slot, c.piece) }, 'Poner'));
+        el('div', { class: 'row', style: { gap: '4px', flexWrap: 'nowrap' } },
+          c.source !== 'inventario' ? el('button', { class: 'btn btn-ghost btn-sm', title: 'Agregarla a la Lista de farmeo con estos atributos como mínimo (90% del valor)', onclick: () => farmPiece(slot, c) }, 'Farmear') : null,
+          el('button', { class: 'btn btn-sm', title: 'Poner esta pieza en el build', onclick: () => applyPiece(slot, c.piece) }, 'Poner')));
 
       const slotCards = r ? td2.SLOTS.map((slot) => {
         const res = r.slots[slot];
@@ -537,7 +551,7 @@ App.register({
 
       const combo = r && r.combo && Object.keys(r.combo.changes).length ? el('div', { class: 'adv-combo' },
         el('div', { class: 'row', style: { justifyContent: 'space-between' } },
-          el('strong', null, 'Build sugerido: ' + pctTxt(r.combo.delta) + ' de ' + App.optimizador.METRICS[r.metric].toLowerCase()),
+          el('strong', null, 'Build sugerido: ' + pctTxt(r.combo.delta) + ' de ' + App.optimizador.METRICS[r.metric]),
           el('button', { class: 'btn btn-sm', onclick: () => {
             const b2 = current();
             for (const [slot, c] of Object.entries(r.combo.changes)) setPiece(b2, 'gear', slot, suggested(b2, slot, c.piece));
@@ -618,7 +632,7 @@ App.register({
       if (brands.length) L.push('Marcas y sets: ' + brands.join(' · ') + '.');
       if (r && r.slots) {
         L.push('');
-        L.push('### Sugerencias de mi motor local (criterio: ' + App.optimizador.METRICS[r.metric] + ' con ' + b.weapons[r.ws].name + ')');
+        L.push('### Sugerencias de mi motor local (criterio: ' + App.optimizador.METRICS[r.metric] + ' de ' + b.weapons[r.ws].name + ')');
         for (const s of td2.SLOTS) {
           const top = r.slots[s].list.filter((c) => c.delta > 0.05).slice(0, 3);
           if (top.length) L.push('- ' + td2.SLOT_ES[s] + ': ' + top.map((c) => c.piece.name + ' ' + pctTxt(c.delta) + (c.source === 'inventario' ? ' (de mi inventario)' : '')).join(', '));

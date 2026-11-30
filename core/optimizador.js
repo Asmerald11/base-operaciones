@@ -8,7 +8,8 @@
         const tarea = opt.run({ gear, weapon, opts, metric }, (resultado) => …);  tarea.cancel();
    ========================================================= */
 (() => {
-  const METRICS = { sustained: 'DPS sostenido', avg: 'Promedio por bala', headCrit: 'Headshot crítico' };
+  // en minúscula para usarlas dentro de frases ("+5% de DPS sostenido"); los selectores ponen la mayúscula
+  const METRICS = { sustained: 'DPS sostenido', avg: 'promedio por bala', headCrit: 'headshot crítico' };
   const TYPE_DAMAGE = /^(Assault Rifle|SMG|LMG|Rifle|Marksman Rifle|Shotgun|Pistol) Damage$/;
   const TOP = 5;         // mejores por ranura que se muestran
   const KEEP = 8;        // mejores por ranura que entran a la búsqueda combinada

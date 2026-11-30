@@ -4,6 +4,14 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.7.0 — 30/11/2026
+- Nuevo módulo **Lista de farmeo**: las piezas y armas que estás buscando, con las tiradas mínimas que te sirven (slider por stat, arranca en 90% del máximo), talento, prioridad, nota y para qué build.
+- Cruza la lista con tu Inventario: avisa cuando ya tenés una que cumple ("¿La marcás como conseguida?") o te dice cuánto le falta a la más cercana. Pestañas Buscando / Conseguidas / Todas.
+- Dónde se consigue cada cosa: nuevo `core/fuentes.js` lee de The Gear Spreadsheet el origen de nombradas, exóticas, sets y armas nombradas o exóticas (zona abierta, Zona Oscura, misiones, pases de temporada, eventos…), con las frases más comunes traducidas. Las piezas de marca y armas de catálogo indican el botín dirigido a buscar; lo que la planilla todavía no tiene, lo dice.
+- Builds, Asesor: botón **Farmear** en cada sugerencia del catálogo. La agrega a la lista con sus atributos al 90% como mínimo, el talento que corresponda y una nota con la mejora que daba.
+- Core: la Lista de farmeo vive en `core/inventario.js` (la usan el módulo y el Asesor). El editor comparte el logo de marca.
+- Texto: los criterios del Asesor se leen bien dentro de las frases ("de DPS sostenido").
+
 ## 0.6.6 — 30/11/2026
 - Builds: nuevo panel **Asesor** debajo del build. Elegís un arma del build y qué optimizar (DPS sostenido, promedio por bala o headshot crítico).
 - Motor local (`core/optimizador.js`), gratis y en vivo: en cada ranura prueba todas las piezas del catálogo (tiradas perfectas; los atributos libres toman el stat que más daño suma, sin repetir atributos en la misma pieza) y las de tu inventario (tiradas reales), con todo tu build como contexto. Muestra las 5 mejores por ranura con su % de mejora, lo mejor de tu inventario y un botón "Poner".

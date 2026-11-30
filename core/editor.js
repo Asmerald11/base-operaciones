@@ -493,7 +493,7 @@
       return wk;
     }
 
-    return { selectEl, itemPicker, statRow, talentBlock, upgradesBlock, gear, weapon, fillBaseGrid };
+    return { selectEl, itemPicker, statRow, talentBlock, upgradesBlock, gear, weapon, fillBaseGrid, brandLogo };
   }
 
   App.editor = { create };

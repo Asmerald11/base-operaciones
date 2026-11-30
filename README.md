@@ -48,10 +48,11 @@ base-operaciones/
 │   ├── danio.js              ← fórmula de daño de The Division 2 (compartida)
 │   ├── piezas.js             ← cálculos de piezas y armas: totales, Prototype, base efectiva, tirada a mejorar
 │   ├── editor.js             ← editor de piezas y armas (lo usan Comparador y Builds)
-│   ├── inventario.js         ← inventario de piezas guardadas (compartido)
+│   ├── inventario.js         ← inventario y lista de farmeo (compartidos)
 │   ├── especializaciones.js  ← árbol de las especializaciones (The Gear Spreadsheet)
 │   ├── mis-builds.js         ← builds guardados, reloj SHD y bonos fuera del equipo (compartido)
 │   ├── optimizador.js        ← Asesor: motor local de piezas óptimas
+│   ├── fuentes.js            ← de dónde sale cada pieza (The Gear Spreadsheet)
 │   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
 │   └── styles.css            ← estilos compartidos
 ├── modules/
@@ -59,6 +60,7 @@ base-operaciones/
 │   ├── notas.js              ← notas rápidas con etiquetas
 │   ├── enlaces.js            ← enlaces externos del menú (vendedores semanales en SHD Intel)
 │   ├── comparador.js         ← comparador de piezas y armas
+│   ├── farmeo.js             ← lista de farmeo: lo que buscás, con tiradas mínimas y dónde sale
 │   ├── builds.js             ← builds completos: 6 piezas, 3 armas, bonos de marca y set
 │   └── _plantilla.js         ← base para módulos nuevos
 ├── scripts/
@@ -81,6 +83,13 @@ base-operaciones/
 - "A mejorar": marca la tirada más baja de cada pieza y dice si conviene recalibrarla u optimizarla; en armas, cuánto daño ganás al llevarla al máximo.
 - "Tu build" puede salir de un build guardado: en armas, el daño es el mismo que en Builds; en equipo, muestra cómo cambia el daño del build con A o con B en esa ranura.
 - "Guardar" manda la pieza al Inventario (compartido con Builds) para cargarla después en A o B.
+
+## Lista de farmeo
+
+- Anotá lo que buscás (pieza o arma) con la tirada mínima que te sirve, talento, prioridad y build.
+- Te avisa cuando una pieza de tu Inventario ya cumple, o cuánto le falta a la más cercana.
+- Muestra dónde se consigue cada nombrada, exótica, set y arma (The Gear Spreadsheet).
+- El Asesor de Builds agrega sugerencias con el botón "Farmear".
 
 ## Builds
 

@@ -38,3 +38,25 @@
     take: (entry) => copy(entry.build)
   };
 })();
+
+/* =========================================================
+   Lista de farmeo (compartida): lo que estás buscando.
+   Cada entrada: { id, kind: 'gear'|'weapon', key, name, reqs: [{ stat, min }], talent, priority, note, buildId, status, created, got }
+   La usa el módulo Lista de farmeo; el Asesor de Builds agrega entradas.
+   ========================================================= */
+(() => {
+  const store = App.store('farmeo');
+  const list = () => store.get('list', []);
+  const write = (items) => { store.set('list', items); App.emit('farmeo', items); };
+  App.farmeo = {
+    list,
+    add(entry) {
+      const e = Object.assign({ reqs: [], talent: '', priority: 'media', note: '', buildId: '', status: 'buscando' }, entry, { id: App.uid(), created: Date.now() });
+      write([e, ...list()]);
+      return e;
+    },
+    update(id, patch) { write(list().map((e) => e.id === id ? Object.assign({}, e, patch) : e)); },
+    remove(id) { write(list().filter((e) => e.id !== id)); },
+    has: (key) => list().some((e) => e.key === key && e.status === 'buscando')
+  };
+})();
