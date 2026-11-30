@@ -18,6 +18,17 @@ App.register({
     let saved = store.get('saved', []);
     const save = () => store.set('state', st);
 
+    // Piezas guardadas antes de esta versión tenían un solo núcleo y un solo mod
+    function upgradeGear(b) {
+      if (!b || b.cores) return b;
+      b.cores = b.core && b.core.stat !== undefined ? [Object.assign({ choice: !b.core.stat }, b.core)] : [];
+      b.mods = b.mod ? [b.mod] : [];
+      delete b.core; delete b.mod;
+      return b;
+    }
+    for (const pair of Object.values(st.gear)) { upgradeGear(pair.A); upgradeGear(pair.B); }
+    for (const sv of saved) if (sv.mode === 'gear') upgradeGear(sv.build);
+
     const pairFor = () => st.mode === 'gear'
       ? (st.gear[st.slot] = st.gear[st.slot] || { A: null, B: null })
       : (st.weapon[st.wtype] = st.weapon[st.wtype] || { A: null, B: null });
@@ -32,6 +43,9 @@ App.register({
 
     /* ---------- Utilidades de UI ---------- */
     function selectEl(options, value, onchange, placeholder) {
+      // Si el valor guardado ya no está en el catálogo (ej: un stat que el juego quitó), se muestra igual
+      const has = options.some((o) => (typeof o === 'string' ? o : o.value) === value);
+      if (value && !has) options = [...options, { value, label: value + ' (no está en el catálogo actual)' }];
       const s = el('select', { onchange: (e) => onchange(e.target.value) },
         placeholder !== undefined ? el('option', { value: '' }, placeholder) : null,
         options.map((o) => typeof o === 'string' ? el('option', { value: o }, o) : el('option', { value: o.value }, o.label)));
@@ -118,9 +132,9 @@ App.register({
       return {
         key: item.key,
         name: item.custom ? 'Mi ' + td2.SLOT_ES[item.slot].toLowerCase() : item.name,
-        core: { stat: item.core, val: item.core ? td2.CORE_MAX[item.core] : 0 },
+        cores: item.cores.map((c) => td2.isChoice(c) ? { stat: '', val: 0, choice: true } : { stat: c, val: td2.CORE_MAX[c] }),
         attrs: item.attrs.map((a) => td2.isChoice(a) ? { stat: '', val: 0, choice: a } : { stat: a, val: cat.gearAttrMax(a, item.quality) }),
-        mod: item.mod ? { stat: '', val: 0, choice: item.mod } : null,
+        mods: item.mods.map((m) => ({ stat: '', val: 0, choice: m })),
         talent: item.talent && item.talent !== 'A' ? item.talent : ''
       };
     }
@@ -149,14 +163,16 @@ App.register({
           onchange: (e) => { b.name = e.target.value.trim() || b.name; save(); drawSummary(); } }));
       }
 
-      // Núcleo
-      body.append(statRow({
-        label: 'Núcleo', stat: b.core.stat,
-        options: item.core ? null : Object.keys(td2.CORE_MAX),
-        max: td2.CORE_MAX[b.core.stat] || 1, val: b.core.val,
-        onStat: (s) => { b.core = { stat: s, val: td2.CORE_MAX[s] || 0 }; save(); draw(); },
-        onVal: (v) => { b.core.val = v; save(); drawSummary(); }
-      }));
+      // Núcleos (algunos exóticos traen varios)
+      b.cores.forEach((c, i) => {
+        body.append(statRow({
+          label: b.cores.length > 1 ? 'Núcleo ' + (i + 1) : 'Núcleo', stat: c.stat,
+          options: c.choice ? Object.keys(td2.CORE_MAX) : null,
+          max: td2.CORE_MAX[c.stat] || 1, val: c.val,
+          onStat: (s) => { b.cores[i] = { stat: s, val: td2.CORE_MAX[s] || 0, choice: true }; save(); draw(); },
+          onVal: (v) => { c.val = v; save(); drawSummary(); }
+        }));
+      });
 
       // Atributos
       b.attrs.forEach((a, i) => {
@@ -170,15 +186,15 @@ App.register({
         }));
       });
 
-      // Mod
-      if (b.mod) {
+      // Mods (algunas máscaras traen dos ranuras)
+      b.mods.forEach((m, i) => {
         body.append(statRow({
-          label: 'Mod', stat: b.mod.stat, options: cat.gearModOptions(b.mod.choice),
-          max: b.mod.stat ? cat.gearModMax(b.mod.stat) : 1, val: b.mod.val,
-          onStat: (s) => { b.mod = { stat: s, val: cat.gearModMax(s), choice: b.mod.choice }; save(); draw(); },
-          onVal: (v) => { b.mod.val = v; save(); drawSummary(); }
+          label: b.mods.length > 1 ? 'Mod ' + (i + 1) : 'Mod', stat: m.stat, options: cat.gearModOptions(m.choice),
+          max: m.stat ? cat.gearModMax(m.stat) : 1, val: m.val,
+          onStat: (s) => { b.mods[i] = { stat: s, val: cat.gearModMax(s), choice: m.choice }; save(); draw(); },
+          onVal: (v) => { m.val = v; save(); drawSummary(); }
         }));
-      }
+      });
 
       // Talento
       if (item.talent) {
@@ -192,9 +208,12 @@ App.register({
       // Bonos de marca / set
       const bonus = cat.brands[item.brand];
       if (bonus && bonus.length) {
-        body.append(el('div', { class: 'small muted' },
+        body.append(el('div', { class: 'small muted stack', style: { gap: '4px' } },
           el('div', { class: 'stat-label' }, item.quality === 'Gearset' ? 'Bonos del set' : 'Bonos de marca'),
-          bonus.filter(Boolean).map((x, i) => el('div', null, (i + 1) + ' pieza' + (i ? 's' : '') + ': +' + x.val.toLocaleString('es-AR') + '% ' + x.stat))));
+          bonus.map((t) => el('div', null,
+            el('strong', null, t.pieces + (t.pieces === 1 ? ' pieza: ' : ' piezas: ')),
+            t.bonuses.map((x) => '+' + x.val.toLocaleString('es-AR') + '% ' + x.stat).join(' · '),
+            t.talent ? el('div', { style: { whiteSpace: 'pre-wrap' } }, (t.bonuses.length ? '' : 'Talento: ') + t.talent) : null))));
       }
       return body;
     }
@@ -204,9 +223,9 @@ App.register({
       if (!b) return { totals: out, quality: null };
       const item = gearItem(b.key);
       const entries = [];
-      if (b.core.stat) entries.push([b.core.stat, b.core.val, td2.CORE_MAX[b.core.stat] || 1]);
+      for (const c of b.cores) if (c.stat) entries.push([c.stat, c.val, td2.CORE_MAX[c.stat] || 1]);
       for (const a of b.attrs) if (a.stat) entries.push([a.stat, a.val, cat.gearAttrMax(a.stat, item ? item.quality : 'High End')]);
-      if (b.mod && b.mod.stat) entries.push([b.mod.stat, b.mod.val, cat.gearModMax(b.mod.stat)]);
+      for (const m of b.mods) if (m.stat) entries.push([m.stat, m.val, cat.gearModMax(m.stat)]);
       for (const [s, v] of entries) out.set(s, (out.get(s) || 0) + v);
       const rolls = entries.filter(([s, , m]) => !(td2.FLAT.has(s) && m <= 1));
       const quality = rolls.length ? Math.round(rolls.reduce((acc, [, v, m]) => acc + v / m, 0) / rolls.length * 100) : null;
@@ -447,12 +466,14 @@ App.register({
           '⚠ No se pudo usar BuildStation' + (partial ? ' para todas las tablas' : '') + ': se usa el CSV viejo del repo, que no trae ítems recientes (St. Elmo\'s, Memento, Heartbreaker…). ' +
           (App.site.online ? 'Si recién publicaste la herramienta, corré el robot una vez desde la pestaña Actions de GitHub.' : 'Publicada en GitHub Pages, el robot trae los datos nuevos.') +
           ' Mientras tanto, usá "Pieza / Arma personalizada".'),
-        i.checks ? el('div', { class: 'row small' }, el('span', { class: 'muted' }, 'Robot — dónde aparece cada ítem:'),
-          Object.entries(i.checks).map(([item, where]) => {
+        i.checks ? el('details', { class: 'small' },
+          el('summary', { class: 'muted', style: { cursor: 'pointer' } },
+            'Diagnóstico del robot: ' + Object.values(i.checks).filter((w) => w.length).length + ' de ' + Object.keys(i.checks).length + ' ítems clave encontrados'),
+          el('div', { class: 'row', style: { marginTop: '8px' } }, Object.entries(i.checks).map(([item, where]) => {
             const groups = [...new Set(where.map((w) => w.split('/')[0]))].map((g) => ({ buildstation: 'BuildStation', gearsheet: 'Gear Spreadsheet', vendors: 'vendedores' })[g] || g);
             return el('span', { class: 'tag', title: where.join('\n') || 'No aparece en ninguna fuente', style: { color: where.length ? 'var(--ok)' : 'var(--danger)' } },
               (where.length ? '✔ ' : '✖ ') + item + (groups.length ? ' · ' + groups.join(', ') : ''));
-          })) : null,
+          }))) : null,
         el('p', { class: 'muted small', style: { margin: 0 } }, 'Los máximos de los atributos no consideran Expertise ni Prototype.')].filter(Boolean));
     }
 
