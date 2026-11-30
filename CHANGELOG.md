@@ -4,6 +4,11 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.6.4 — 30/11/2026
+- Cada archivo de la página se carga con la versión en la dirección (`?v=0.6.4`). Cuando sale una versión nueva, el navegador baja todos los archivos juntos y no mezcla viejos con nuevos.
+- La versión de la herramienta sale de ese `?v=` de `index.html`: es la única fuente (la etiqueta de arriba a la izquierda la toma de ahí).
+- Aviso de versión nueva: si la página está abierta y se publica otra versión, aparece arriba un aviso con el botón "Recargar". Se revisa al abrir y en cada actualización automática.
+
 ## 0.6.3 — 30/11/2026
 - Builds: la especialización pasa a ser una ranura más (debajo de las armas). Al elegirla se abre su editor: pestañas con las 6 especializaciones (o ninguna) y el árbol completo para armar nodo por nodo: árbol universal, kit de armadura, talentos, pasivas, habilidad y mods, mod de arma, granada, pistola y arma de especialización. Botones "Árbol completo" y "Vaciar árbol".
 - Cada nodo indica si "Suma al build" (cambia tus números), si es de "Grupo" o "Condicional" (quedan anotados, no se suman solos) y con qué nodo es excluyente (Overclocked CPU / Enhanced Diagnostics de Technician).

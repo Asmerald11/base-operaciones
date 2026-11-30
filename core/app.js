@@ -8,6 +8,10 @@
   'use strict';
 
   const PREFIX = 'bdo:';          // prefijo de todas las claves en localStorage
+  // La versión sale del "?v=" con que index.html carga este archivo (única fuente)
+  const VERSION = (() => {
+    try { return new URL(document.currentScript.src).searchParams.get('v') || 'dev'; } catch (e) { return 'dev'; }
+  })();
   const modules = [];
   const links = [];               // enlaces externos del menú (abren en otra pestaña)
   const listeners = {};
@@ -290,6 +294,27 @@
     lastRefresh = Date.now();
     App.emit('refresh', { reason });
     drawSyncStatus();
+    checkNewVersion();
+  }
+
+  /* ---------- Aviso de versión nueva ----------
+     Lee index.html sin caché y compara su "?v=" con la versión cargada. Si se publicó otra, ofrece recargar. */
+  let newVersionShown = false;
+  async function checkNewVersion() {
+    if (newVersionShown || VERSION === 'dev' || location.protocol === 'file:') return;
+    try {
+      const res = await fetch('index.html?_=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const m = (await res.text()).match(/core\/app\.js\?v=([^"'&\s]+)/);
+      if (!m || m[1] === VERSION) return;
+      newVersionShown = true;
+      const bar = el('div', { class: 'update-bar', role: 'status' },
+        el('span', null, 'Hay una versión nueva de la herramienta (v' + m[1] + '; tenés la v' + VERSION + ').'),
+        el('button', { class: 'btn btn-sm', onclick: () => location.reload() }, 'Recargar'),
+        el('button', { class: 'btn btn-ghost btn-sm', 'aria-label': 'Cerrar aviso', onclick: () => bar.remove() }, '✕'));
+      const main = document.querySelector('.main');
+      if (main) main.prepend(bar);
+    } catch (e) { /* sin conexión: se prueba en la próxima vuelta */ }
   }
 
   function drawSyncStatus() {
@@ -334,7 +359,7 @@
 
   /* ---------- API pública ---------- */
   const App = {
-    version: '0.6.3',
+    version: VERSION,
 
     /** Registra un módulo: { id, name, icon, description, order, render(container, ctx) } */
     register(mod) {
@@ -416,5 +441,6 @@
     App.on('data:updated', drawSyncStatus);
     setupAutoRefresh();
     route();
+    setTimeout(checkNewVersion, 3000);
   });
 })();

@@ -90,6 +90,12 @@ base-operaciones/
 - Reloj SHD (al máximo, personalizado o sin reloj).
 - Especialización como ranura propia, con su árbol completo para activar nodo por nodo; los nodos que suman stats cambian el daño del build.
 
+## Publicar una versión nueva
+
+1. Cambiá el `?v=` en **todas** las líneas de `index.html` (estilos y scripts) por la versión nueva. Esa es la versión de la herramienta.
+2. Anotá los cambios en `CHANGELOG.md`.
+3. Al subirlo, las páginas abiertas muestran el aviso "Hay una versión nueva" con el botón Recargar.
+
 ## Agregar un módulo
 
 1. Copiá `modules/_plantilla.js` → `modules/mi-modulo.js`.

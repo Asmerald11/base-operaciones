@@ -332,3 +332,7 @@ textarea { resize: vertical; min-height: 90px; }
 .spec-name { font-weight: 600; }
 .spec-tags { display: flex; gap: 4px; flex-wrap: wrap; }
 .spec-tag-adds { color: var(--ok); border-color: var(--ok); }
+
+/* Aviso de versión nueva */
+.update-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 28px 0; padding: 10px 14px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); }
+.update-bar span { flex: 1; min-width: 200px; }
