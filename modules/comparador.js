@@ -184,7 +184,8 @@ App.register({
       const type = stat ? typeOf(stat) : '';
       const head = el('div', { class: 'stat-head' },
         el('span', { class: 'stat-label' }, label),
-        options ? selectEl(options, stat, onStat, placeholder || '— Elegí atributo —') : el('span', { class: 'stat-name a-dot t-' + type }, stat || '—'));
+        options ? selectEl(options, stat, onStat, placeholder || '— Elegí atributo —') : el('span', { class: 'stat-name a-dot t-' + type }, stat || '—'),
+        o.weakKey ? el('span', { class: 'weak-badge', title: 'La tirada más baja de la pieza: la candidata a recalibrar u optimizar' }, 'A mejorar') : null);
       if (!stat) return el('div', { class: 'stat-row' }, head);
       if (td2.FLAT.has(stat) && max <= 1) {
         return el('div', { class: 'stat-row' }, head, el('div', { class: 'muted small' }, 'Valor fijo: ' + td2.fmt(stat, max)));
@@ -207,6 +208,7 @@ App.register({
       const row = el('div', { class: 'stat-row' }, head,
         el('div', { class: 'slider-line' }, range, num,
           el('span', { class: 'muted small' }, (min ? td2.fmt(stat, min) + ' – ' : 'máx ') + td2.fmt(stat, max)), pct));
+      if (o.weakKey && o.side) weakRows[o.side].set(o.weakKey, row);
       const p = Math.round((val / max) * 100);
       pct.textContent = p + '%';
       pct.className = 'pct ' + (p >= 95 ? 'p-top' : p >= 80 ? 'p-good' : 'p-low');
@@ -339,6 +341,7 @@ App.register({
       const b = pair[side];
       const item = b ? gearItem(b.key) : null;
       const body = el('div', { class: 'stack' });
+      weakRows[side] = new Map(); weakBoxes[side] = null;
 
       body.append(itemPicker(cat.gearItems.filter((i) => i.slot === st.slot), b && b.key,
         (key) => { pair[side] = defaultGear(gearItem(key)); save(); draw(); },
@@ -365,7 +368,7 @@ App.register({
         body.append(statRow({
           label: b.cores.length > 1 ? 'Núcleo ' + (i + 1) : 'Núcleo', stat: c.stat,
           options: c.choice ? Object.keys(td2.CORE_MAX) : null,
-          ...range(c.stat, td2.CORE_MAX[c.stat] || 1, b, item), val: c.val,
+          ...range(c.stat, td2.CORE_MAX[c.stat] || 1, b, item), val: c.val, side, weakKey: 'core' + i,
           onStat: (s) => { b.cores[i] = { stat: s, val: range(s, td2.CORE_MAX[s] || 0, b, item).max, choice: true }; save(); draw(); },
           onVal: (v) => { c.val = v; save(); drawSummary(); }
         }));
@@ -377,11 +380,13 @@ App.register({
         body.append(statRow({
           label: 'Atributo ' + (i + 1), stat: a.stat,
           options: a.choice ? cat.gearAttrOptions(a.choice) : null,
-          ...r, val: a.val,
+          ...r, val: a.val, side, weakKey: 'attr' + i,
           onStat: (s) => { b.attrs[i] = { stat: s, val: range(s, cat.gearAttrMax(s, item.quality), b, item).max, choice: a.choice }; save(); draw(); },
           onVal: (v) => { a.val = v; save(); drawSummary(); }
         }));
       });
+
+      body.append(weakBoxes[side] = el('div', { class: 'weak-box', hidden: true }));
 
       // Mods (algunas máscaras traen dos ranuras)
       b.mods.forEach((m, i) => {
@@ -522,6 +527,7 @@ App.register({
       const b = pair[side];
       const w = b ? weaponItem(b.key) : null;
       const body = el('div', { class: 'stack' });
+      weakRows[side] = new Map(); weakBoxes[side] = null;
 
       body.append(itemPicker(cat.weapons.filter((x) => x.type === st.wtype), b && b.key,
         (key) => { pair[side] = defaultWeapon(weaponItem(key)); save(); draw(); }, 'Buscar arma: nombre, modelo o talento'));
@@ -554,22 +560,23 @@ App.register({
       }
 
       body.append(statRow({
-        label: 'Núcleo 1', stat: b.core1.stat, ...range(b.core1.stat, w.core1Max, b, w), val: b.core1.val,
+        label: 'Núcleo 1', stat: b.core1.stat, ...range(b.core1.stat, w.core1Max, b, w), val: b.core1.val, side, weakKey: 'core1',
         onVal: (v) => { b.core1.val = v; save(); drawSummary(); }
       }));
       const core2Max = w.custom ? cat.weaponCore2Max(w.type, b.core2.stat) : w.core2Max;
       body.append(statRow({
         label: 'Núcleo 2', stat: b.core2.stat, options: w.custom ? cat.weaponCore2Options(w.type) : null,
-        ...range(b.core2.stat, core2Max || 1, b, w), val: b.core2.val,
+        ...range(b.core2.stat, core2Max || 1, b, w), val: b.core2.val, side, weakKey: 'core2',
         onStat: (s) => { b.core2 = { stat: s, val: range(s, cat.weaponCore2Max(w.type, s), b, w).max }; save(); draw(); },
         onVal: (v) => { b.core2.val = v; save(); drawSummary(); }
       }));
       body.append(statRow({
         label: 'Atributo', stat: b.attr.stat, options: b.attr.choice ? cat.weaponAttrOptions(w.type) : null,
-        ...range(b.attr.stat, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1, b, w), val: b.attr.val,
+        ...range(b.attr.stat, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1, b, w), val: b.attr.val, side, weakKey: 'attr',
         onStat: (s) => { b.attr = { stat: s, val: range(s, cat.weaponAttrMax(s), b, w).max, choice: true }; save(); draw(); },
         onVal: (v) => { b.attr.val = v; save(); drawSummary(); }
       }));
+      body.append(weakBoxes[side] = el('div', { class: 'weak-box', hidden: true }));
       body.append(talentBlock('Talento', b.talent,
         w.talent === 'A' && !w.custom ? cat.weaponTalentOptions(w.type) : null,
         (t) => { b.talent = t; save(); draw(); },
@@ -745,6 +752,71 @@ App.register({
       ctxBox.replaceChildren(details);
     }
 
+    /* ---------- Tirada a mejorar (recalibrar u optimizar) ---------- */
+    const weakRows = { A: new Map(), B: new Map() };
+    const weakBoxes = { A: null, B: null };
+
+    /** La tirada más baja de la pieza (núcleos y atributos; los mods se cambian, no se recalibran) */
+    function weakestRoll(b, isGear) {
+      if (!b) return null;
+      const item = isGear ? gearItem(b.key) : weaponItem(b.key);
+      if (!item) return null;
+      const list = [];
+      const push = (key, x, baseMax, golden) => {
+        if (!x || !x.stat || !baseMax) return;
+        if (td2.FLAT.has(x.stat) && baseMax <= 1) return;           // Skill Tier: no tiene tirada
+        const r = range(x.stat, baseMax, b, item);
+        list.push({ key, stat: x.stat, val: x.val || 0, max: r.max, pct: (x.val || 0) / r.max, golden });
+      };
+      if (isGear) {
+        b.cores.forEach((c, i) => push('core' + i, c, td2.CORE_MAX[c.stat]));
+        b.attrs.forEach((a, i) => push('attr' + i, a, a.stat ? cat.gearAttrMax(a.stat, item.quality) : 0, item.quality === 'Named' && !a.choice));
+      } else {
+        push('core1', b.core1, item.core1Max);
+        push('core2', b.core2, item.custom ? cat.weaponCore2Max(item.type, b.core2.stat) : item.core2Max);
+        push('attr', b.attr, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 0, item.quality === 'Named' && !b.attr.choice);
+      }
+      if (!list.length) return null;
+      const low = list.reduce((m, x) => x.pct < m.pct ? x : m);
+      if (low.pct >= 0.95) return { ok: true };
+      low.action = item.quality === 'Exotic' ? 'exotic' : isProto(b, item) ? 'proto' : low.golden ? 'golden' : 'recal';
+      if (!isGear) low.gain = maxGain(b, low.key, low.max);
+      return low;
+    }
+
+    /** Cuánto mejora el daño del arma si esa tirada llega al máximo (con "Tu build") */
+    function maxGain(b, key, max) {
+      const now = damageOf(b, weaponTotals(b));
+      const copy = JSON.parse(JSON.stringify(b));
+      copy[key].val = max;
+      const best = damageOf(copy, weaponTotals(copy));
+      if (!now || !best || !now.sustained) return null;
+      const avg = (best.avg / now.avg - 1) * 100, sustained = (best.sustained / now.sustained - 1) * 100;
+      return sustained >= 0.05 || avg >= 0.05 ? { avg, sustained } : null;
+    }
+
+    const WEAK_ACTION = {
+      recal: 'Recalibrala si tu biblioteca tiene una mejor, u optimizala hasta el 100%.',
+      golden: 'Es la parte dorada de la pieza nombrada: no se recalibra, solo se optimiza.',
+      exotic: 'Los exóticos no se recalibran: lo que queda es optimizarla.',
+      proto: 'Es Prototype: una tirada normal de la biblioteca queda por debajo de su mínimo, así que conviene optimizar.'
+    };
+    function showWeak(side, wk) {
+      for (const [key, row] of weakRows[side]) row.classList.toggle('stat-weak', !!(wk && !wk.ok && wk.key === key));
+      const box = weakBoxes[side];
+      if (!box || !box.isConnected) return;
+      box.hidden = !wk;
+      if (!wk) return;
+      if (wk.ok) { box.className = 'weak-box ok'; box.replaceChildren(el('strong', null, '✔ Todas las tiradas están al 95% o más.'), el('span', { class: 'muted small' }, ' No vale la pena gastar en recalibrar.')); return; }
+      box.className = 'weak-box';
+      app.fill(box,
+        el('div', null, el('strong', null, 'A mejorar: '), wk.stat + ' al ' + Math.round(wk.pct * 100) + '% ',
+          el('span', { class: 'muted' }, '(' + td2.fmt(wk.stat, wk.val) + ' de ' + td2.fmt(wk.stat, wk.max) + ')')),
+        wk.gain ? el('div', { class: 'small' }, 'Al máximo: +' + (Math.round(wk.gain.avg * 10) / 10).toLocaleString('es-AR') + '% de daño promedio por bala y +' +
+          (Math.round(wk.gain.sustained * 10) / 10).toLocaleString('es-AR') + '% de DPS sostenido.') : null,
+        el('div', { class: 'muted small' }, WEAK_ACTION[wk.action] + (wk.action === 'recal' ? ' Ojo: cada pieza se recalibra en una sola ranura, y una tirada optimizada ya no se puede recalibrar.' : '')));
+    }
+
     /* ---------- Columna del medio: comparación stat por stat ---------- */
     const qClass = (q) => 'pct ' + (q >= 95 ? 'p-top' : q >= 80 ? 'p-good' : 'p-low');
 
@@ -787,6 +859,9 @@ App.register({
         return;
       }
 
+      const weak = { A: weakestRoll(pair.A, isGear), B: weakestRoll(pair.B, isGear) };
+      for (const side of ['A', 'B']) showWeak(side, weak[side]);
+
       const cells = [];
       if (!isGear) {
         // la ficha de cada columna también se actualiza en vivo
@@ -824,6 +899,12 @@ App.register({
       cells.push(cmpSep(''));
       const q = (v) => v === null ? el('span', { class: 'muted' }, '—') : el('span', { class: qClass(v) }, v + '%');
       cells.push(el('div', { class: 'cr-a' }, q(A.quality)), el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, 'Calidad de tiradas')), el('div', { class: 'cr-b' }, q(B.quality)));
+      const weakText = (x, wk) => !x ? '—' : !wk ? 'Sin tiradas' : wk.ok ? 'Todo ≥95%' : wk.stat + ' ' + Math.round(wk.pct * 100) + '%';
+      cells.push(el('div', { class: 'cr-a cr-text' }, weakText(pair.A, weak.A)), el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, 'Tirada a mejorar')), el('div', { class: 'cr-b cr-text' }, weakText(pair.B, weak.B)));
+      if (!isGear && ((weak.A && weak.A.gain) || (weak.B && weak.B.gain))) {
+        const g = (wk) => wk && wk.gain ? wk.gain.sustained : undefined;
+        cells.push(...cmpRow('Al máximo: DPS sostenido', g(weak.A), g(weak.B), 'x', { neutral: true, format: (v) => '+' + (Math.round(v * 10) / 10).toLocaleString('es-AR') + '%' }));
+      }
       const tal = (x) => x && x.talent ? x.talent : '—';
       cells.push(el('div', { class: 'cr-a cr-text' }, tal(pair.A)), el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, 'Talento')), el('div', { class: 'cr-b cr-text' }, tal(pair.B)));
 

@@ -71,6 +71,7 @@ base-operaciones/
 - Atributos de cadencia, recarga, cargador y alcance también se aplican a la base.
 - Daño por bala (cuerpo, crítico, headshot, headshot crítico y promedio), daño por cargador, DPS en ráfaga y sostenido. Cuenta los bonos del arma más "Tu build" (lo que suma el resto de tu equipo), contra armadura o salud y con o sin objetivo fuera de cobertura. Avisa si pasás el tope de crítico (60%).
 - Etiqueta en cada talento según cómo suma al daño: amplificado, daño total, daño de arma, crítico, headshot o habilidad.
+- "A mejorar": marca la tirada más baja de cada pieza y dice si conviene recalibrarla u optimizarla; en armas, cuánto daño ganás al llevarla al máximo.
 - "Guardar" arma tu inventario de piezas para cargarlas después en A o B.
 
 ## Agregar un módulo

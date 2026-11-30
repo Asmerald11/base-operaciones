@@ -4,6 +4,17 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.5.6 — 30/11/2026
+- Comparador: marca en cada pieza y arma la tirada más baja (núcleos y atributos) con "A mejorar", y una caja que dice qué hacer con ella:
+  - recalibrarla si tu biblioteca tiene una mejor, u optimizarla hasta el 100%;
+  - si es la parte dorada de una pieza nombrada, solo optimizar;
+  - si es exótica, solo optimizar;
+  - si es Prototype, conviene optimizar (una tirada normal de la biblioteca queda debajo de su mínimo).
+- En armas calcula cuánto ganás si esa tirada llega al máximo: % de daño promedio por bala y de DPS sostenido, con "Tu build".
+- Si todas las tiradas están al 95% o más, avisa que no vale la pena gastar en recalibrar.
+- Nuevas filas en la comparación: "Tirada a mejorar" y, en armas, "Al máximo: DPS sostenido".
+- Los mods de equipo no se marcan: se cambian por otro, no se recalibran.
+
 ## 0.5.5 — 30/11/2026
 - Nuevo `core/danio.js`: la fórmula de daño del juego, compartida para que la use también el futuro módulo de Builds. Grupos de bonos: daño de arma (suma), daño total de arma (multiplicador propio), cada amplificado por separado, fuera de cobertura, a armadura o a salud, y crítico + headshot sumados. Tope de crítico 60% y daño crítico base 25%. Los DPS coinciden con los de The Gear Spreadsheet.
 - Comparador (armas): daño por bala de A y B (cuerpo, crítico, headshot, headshot crítico y promedio con tu % de crítico), daño por cargador, tiempo para vaciarlo, DPS en ráfaga y DPS sostenido con recarga. El cargador infinito no recarga.
