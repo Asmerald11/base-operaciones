@@ -1,0 +1,40 @@
+# Robot de datos: baja BuildStation, The Gear Spreadsheet y los vendedores, y los guarda en data/.
+name: Actualizar datos
+
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-datos
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Bajar datos
+        run: node scripts/actualizar-datos.mjs
+
+      - name: Guardar cambios en el repo
+        run: |
+          git config user.name "robot-de-datos"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "Sin cambios: no hace falta guardar nada."
+          else
+            git commit -m "Datos actualizados $(date -u +'%Y-%m-%d %H:%M') UTC"
+            git push
+          fi
