@@ -124,15 +124,17 @@
         gearItems.push({
           key: slot + '|' + name + '|' + r.quality,
           slot, name, quality: r.quality, brand: r.brand,
-          core: CORE_MAX[r.core] !== undefined ? r.core : '',
-          attrs: [r.attribute1, r.attribute2].filter(Boolean),
-          mod: r.mod || '',
+          // varios núcleos (ej: Memento = Weapon Damage + Armor + Skill Tier); 'A' = elegir
+          cores: [r.core, r.core2, r.core3].filter(Boolean).map((c) => CORE_MAX[c] !== undefined ? c : 'A'),
+          attrs: [r.attribute1, r.attribute2, r.attribute3].filter(Boolean),
+          mods: [r.mod, r.mod2].filter(Boolean),
           talent: r.talent || ''
         });
       }
       gearItems.push({
         key: slot + '|__custom__', slot, name: 'Pieza personalizada', quality: 'Custom', brand: '', custom: true,
-        core: '', attrs: ['A', 'A'], mod: 'A', talent: slot === 'Chest' || slot === 'Backpack' ? 'A' : ''
+        cores: ['A'], attrs: ['A', 'A'], mods: ['Mask', 'Chest', 'Backpack'].includes(slot) ? ['A'] : [],
+        talent: slot === 'Chest' || slot === 'Backpack' ? 'A' : ''
       });
     }
 
@@ -167,13 +169,21 @@
       return raw.gearTalents.filter((r) => r.slot === slot && r.quality === 'A').map((r) => r.talent).sort();
     }
 
-    /* --- Marcas y sets: bonos por cantidad de piezas --- */
+    /* --- Marcas y sets: bonos por cantidad de piezas ---
+       "Marca0" = bono de 1 pieza, "Marca1" = 2 piezas… Los sets arrancan en 1 (2 piezas)
+       y el último suele ser el talento del set (stat = "Talent"). */
     const brands = {};
     for (const r of raw.brands) {
       const m = (r.brand || '').match(/^(.*?)(\d+)$/);
-      if (!m || !r.stat) continue;
-      (brands[m[1]] = brands[m[1]] || [])[Number(m[2])] = { stat: r.stat, val: Number(r.val) || 0 };
+      if (!m) continue;
+      const bonuses = [];
+      if (r.stat && r.stat !== 'Talent') bonuses.push({ stat: r.stat, val: num(r.val) });
+      if (r.stat1) bonuses.push({ stat: r.stat1, val: num(r.val1) });
+      const talent = (r.talent || '').trim();
+      if (!bonuses.length && !talent) continue;
+      (brands[m[1]] = brands[m[1]] || []).push({ pieces: Number(m[2]) + 1, bonuses, talent });
     }
+    for (const list of Object.values(brands)) list.sort((a, b) => a.pieces - b.pieces);
 
     /* --- Armas --- */
     const weapons = raw.weapons.filter((r) => r.name && r.weapontype).map((r) => ({
