@@ -1,0 +1,75 @@
+# Base de Operaciones
+
+Herramienta web modular para The Division 2 (y lo que quieras sumarle): vendedores semanales, comparador de piezas y armas, notas. Corre en el navegador, publicada gratis en GitHub Pages, y un **robot de GitHub** le trae los datos nuevos solo.
+
+## Cómo funciona
+
+```
+BuildStation + vendedores ──(cada 3 h)──▶ robot de GitHub ──▶ carpeta data/ del repo
+                                                                     │
+                       la página lee data/ al abrirse y cada 15 min ◀┘
+```
+
+- El **robot** (`.github/workflows/actualizar-datos.yml`) corre cada 3 horas en los servidores de GitHub. Baja las tablas de BuildStation (la base que usa el constructor de mxswat), las pestañas de **The Gear Spreadsheet** (la planilla del canal #build-advice del Discord, la más al día) y los vendedores semanales, y los guarda en `data/`. Al final hace un diagnóstico: busca ítems clave (St. Elmo's Engine, Memento, Iron Will…) y anota en qué fuente aparece cada uno. Solo guarda si algo cambió. Si una fuente falla, conserva la última copia buena.
+- La **página** pide los datos cada vez que se abre y después cada 15 minutos (se cambia abajo a la izquierda). Si hay datos nuevos, avisa y redibuja sin perder tus filtros.
+- Si el robot todavía no corrió, la página prueba las fuentes directas y, como último recurso, los CSV viejos de mxswat. Cada módulo dice qué fuente está usando.
+
+## Publicarla (una sola vez, ~10 minutos)
+
+1. **Creá el repo.** En GitHub: botón **New repository** → nombre `base-operaciones` → **Public** (GitHub Pages gratis necesita repo público) → sin README → **Create repository**.
+2. **Subí los archivos.** En el repo vacío, tocá **uploading an existing file**. Arrastrá **todo el contenido** de esta carpeta (no la carpeta en sí): `index.html`, `config.js`, `core/`, `modules/`, `scripts/`, `.github/` y este README. Abajo, **Commit changes**.
+   - Revisá que exista `.github/workflows/actualizar-datos.yml` en el repo: es el robot.
+3. **Activá GitHub Pages.** **Settings** → **Pages** → en *Build and deployment*, Source: **Deploy from a branch** → Branch: **main** y carpeta **/ (root)** → **Save**. En 1 o 2 minutos queda en `https://TU-USUARIO.github.io/base-operaciones/`.
+4. **Corré el robot por primera vez.** Pestaña **Actions** → si pregunta, habilitá los workflows → **Actualizar datos** → **Run workflow**. Tarda menos de un minuto.
+   - En el registro vas a ver una línea por archivo: `✔` bajó bien, `✖` falló. Si **todas** las de BuildStation fallan, avisame: significa que BuildStation también bloquea al robot.
+5. **Abrí la página.** En el Comparador, arriba tiene que decir *"datos de BuildStation traídos por el robot"*.
+
+Desde ahí no hay que hacer nada más: el robot sigue solo cada 3 horas.
+
+### Pasar tus datos de la versión local a la online
+
+Tus notas, alertas y piezas guardadas viven en cada navegador. En la versión local usá **Exportar datos**, y en la online, **Importar datos**. Lo mismo para pasarlos de la PC al celular.
+
+### Bueno saber
+
+- GitHub pausa los robots programados de un repo sin actividad durante 60 días. Los guardados del robot cuentan como actividad, pero si los datos no cambian en dos meses, entrá a **Actions** y reactivalo.
+- Para un robot más o menos frecuente, cambiá la línea `cron` del workflow (`'17 */3 * * *'` = cada 3 horas).
+- Si usás otro dominio o una rama distinta de `main`, completá `config.js`.
+
+## Estructura
+
+```
+base-operaciones/
+├── index.html                ← página principal: acá se enchufan los módulos
+├── config.js                 ← opcional: repo y rama si no se detectan solos
+├── core/
+│   ├── app.js                ← núcleo: menú, guardado, datos online, actualización automática
+│   ├── site.js               ← detecta el repo y arma las direcciones de data/
+│   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
+│   └── styles.css            ← estilos compartidos
+├── modules/
+│   ├── inicio.js             ← panel principal
+│   ├── notas.js              ← notas rápidas con etiquetas
+│   ├── vendedores.js         ← vendedores semanales con filtros y alertas
+│   ├── comparador.js         ← comparador de piezas y armas
+│   └── _plantilla.js         ← base para módulos nuevos
+├── scripts/
+│   └── actualizar-datos.mjs  ← lo que corre el robot (también: node scripts/actualizar-datos.mjs)
+├── data/                     ← lo crea el robot: tablas de BuildStation, vendedores y meta.json
+└── .github/workflows/
+    └── actualizar-datos.yml  ← el robot (cada 3 h y a mano desde Actions)
+```
+
+## Agregar un módulo
+
+1. Copiá `modules/_plantilla.js` → `modules/mi-modulo.js`.
+2. Cambiá `id`, `name`, `icon`, `description`, `order` y el contenido de `render()`.
+3. En `index.html`, sumá `<script src="modules/mi-modulo.js"></script>` debajo de los otros módulos.
+4. Para datos online usá `App.data.load(clave, fuentes, opciones)`; para el catálogo del juego, `App.td2.loadCatalog()`. Para actualizarte solo, escuchá `App.on('refresh', ...)` y devolvé en `render()` una función que corte la escucha.
+
+## Fuentes de datos
+
+- **Catálogo** (armas, piezas, talentos, atributos, marcas): API de BuildStation, `buildstation.app/api/td2/v2/data/mx/…`. Respaldo: CSV del repo `mxswat/mx-division-builds` (versión vieja del juego).
+- **The Gear Spreadsheet** (en `data/gearsheet/`): el robot ya la descarga; el paso siguiente es sumarla al catálogo del Comparador.
+- **Vendedores semanales**: los recopila Ruben Alamina (rubenalamina.mx) y los espeja mxswat. Los carga la comunidad a mano después del reset de los martes, así que pueden venir atrasados: el módulo muestra la fecha.
+- Los máximos de atributos no consideran Expertise ni Prototype.

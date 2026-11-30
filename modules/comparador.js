@@ -1,0 +1,491 @@
+/* Módulo: Comparador — dos piezas o armas lado a lado.
+   Elegís del catálogo, ajustás cada atributo con sliders y elegís talentos de un desplegable. */
+App.register({
+  id: 'comparador',
+  name: 'Comparador',
+  icon: '⚖',
+  description: 'Compará dos piezas o armas: catálogo, sliders de stats y talentos',
+  order: 30,
+
+  render(container, { store, app }) {
+    const el = app.el;
+    const td2 = App.td2;
+    const SIDES = ['A', 'B'];
+    let cat = null;
+    let alive = true;
+
+    const st = Object.assign({ mode: 'gear', slot: 'Chest', wtype: 'Assault Rifle', gear: {}, weapon: {} }, store.get('state', {}));
+    let saved = store.get('saved', []);
+    const save = () => store.set('state', st);
+
+    const pairFor = () => st.mode === 'gear'
+      ? (st.gear[st.slot] = st.gear[st.slot] || { A: null, B: null })
+      : (st.weapon[st.wtype] = st.weapon[st.wtype] || { A: null, B: null });
+
+    /* ---------- Estructura ---------- */
+    const infoBox = el('div', { class: 'card stack' }, el('p', { class: 'muted', style: { margin: 0 } }, 'Cargando catálogo de ítems…'));
+    const toolbar = el('div', { class: 'card stack', style: { marginTop: '14px' } });
+    const cols = el('div', { class: 'cmp-cols' });
+    const summary = el('div', { class: 'card stack', style: { marginTop: '14px' } });
+    const savedBox = el('div', { class: 'card stack', style: { marginTop: '14px' } });
+    container.append(infoBox, toolbar, cols, summary, savedBox);
+
+    /* ---------- Utilidades de UI ---------- */
+    function selectEl(options, value, onchange, placeholder) {
+      const s = el('select', { onchange: (e) => onchange(e.target.value) },
+        placeholder !== undefined ? el('option', { value: '' }, placeholder) : null,
+        options.map((o) => typeof o === 'string' ? el('option', { value: o }, o) : el('option', { value: o.value }, o.label)));
+      s.value = value || '';
+      return s;
+    }
+
+    function itemSelect(items, value, onchange, placeholder) {
+      const order = [...td2.QUALITY_ORDER, ...new Set(items.map((i) => i.quality).filter((q) => !td2.QUALITY_ORDER.includes(q)))];
+      const groups = order.map((q) => [q, items.filter((i) => i.quality === q)]).filter(([, list]) => list.length);
+      const s = el('select', { class: 'item-select', onchange: (e) => onchange(e.target.value) },
+        el('option', { value: '' }, placeholder),
+        groups.map(([q, list]) => el('optgroup', { label: td2.QUALITY_ES[q] || q },
+          list.sort((a, b) => a.name.localeCompare(b.name)).map((i) => el('option', { value: i.key }, i.name + (i.variant && i.variant !== i.name ? ' (' + i.variant + ')' : ''))))));
+      s.value = value || '';
+      return s;
+    }
+
+    const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+    const typeOf = (stat) => (cat && cat.attrType[stat]) || (/(Damage|Critical|Headshot|Rate of Fire|Handling|Accuracy|Stability)/.test(stat) ? 'O' : 'U');
+
+    /**
+     * Fila de atributo: nombre (fijo o desplegable) + slider + número + % del máximo.
+     * onVal no redibuja la columna (para que el slider no se trabe), solo el resumen.
+     */
+    function statRow(o) {
+      const { label, stat, options, max, val, onStat, onVal } = o;
+      const type = stat ? typeOf(stat) : '';
+      const head = el('div', { class: 'stat-head' },
+        el('span', { class: 'stat-label' }, label),
+        options ? selectEl(options, stat, onStat, '— Elegí atributo —') : el('span', { class: 'stat-name a-dot t-' + type }, stat || '—'));
+      if (!stat) return el('div', { class: 'stat-row' }, head);
+      if (td2.FLAT.has(stat) && max <= 1) {
+        return el('div', { class: 'stat-row' }, head, el('div', { class: 'muted small' }, 'Valor fijo: ' + td2.fmt(stat, max)));
+      }
+      const step = max > 100 ? 1 : 0.1;
+      const pct = el('span', { class: 'pct' });
+      const num = el('input', { type: 'number', class: 'num', min: 0, max, step, value: val });
+      const range = el('input', { type: 'range', class: 'range t-' + type, min: 0, max, step, value: val });
+      const sync = (v, from) => {
+        v = Math.max(0, Math.min(max, Number(v) || 0));
+        if (from !== range) range.value = v;
+        if (from !== num) num.value = step === 1 ? Math.round(v) : Math.round(v * 10) / 10;
+        const p = Math.round((v / max) * 100);
+        pct.textContent = p + '%';
+        pct.className = 'pct ' + (p >= 95 ? 'p-top' : p >= 80 ? 'p-good' : 'p-low');
+        onVal(v);
+      };
+      range.addEventListener('input', () => sync(range.value, range));
+      num.addEventListener('change', () => sync(num.value, num));
+      const row = el('div', { class: 'stat-row' }, head,
+        el('div', { class: 'slider-line' }, range, num, el('span', { class: 'muted small' }, 'máx ' + td2.fmt(stat, max)), pct));
+      const p = Math.round((val / max) * 100);
+      pct.textContent = p + '%';
+      pct.className = 'pct ' + (p >= 95 ? 'p-top' : p >= 80 ? 'p-good' : 'p-low');
+      return row;
+    }
+
+    function talentBlock(label, name, options, onChange, freeList) {
+      const desc = cat.talentDesc(name);
+      let control;
+      if (freeList) {
+        const id = 'tl-' + Math.random().toString(36).slice(2, 8);
+        control = el('div', null,
+          el('input', { type: 'text', list: id, value: name || '', placeholder: 'Escribí o elegí un talento',
+            onchange: (e) => onChange(e.target.value.trim()) }),
+          el('datalist', { id }, freeList.map((t) => el('option', { value: t }))));
+      } else if (options) {
+        control = selectEl(options, name, onChange, '— Elegí talento —');
+      } else {
+        control = el('strong', null, name || '—');
+      }
+      return el('div', { class: 'talent-box' },
+        el('div', { class: 'stat-label' }, label), control,
+        desc ? el('p', { class: 'muted small', style: { margin: '6px 0 0' } }, desc)
+          : name ? el('p', { class: 'muted small', style: { margin: '6px 0 0' } }, 'Sin descripción en el catálogo.') : null);
+    }
+
+    /* ---------- Equipo ---------- */
+    const gearItem = (key) => cat.gearItems.find((i) => i.key === key);
+
+    function defaultGear(item) {
+      if (!item) return null;
+      return {
+        key: item.key,
+        name: item.custom ? 'Mi ' + td2.SLOT_ES[item.slot].toLowerCase() : item.name,
+        core: { stat: item.core, val: item.core ? td2.CORE_MAX[item.core] : 0 },
+        attrs: item.attrs.map((a) => td2.isChoice(a) ? { stat: '', val: 0, choice: a } : { stat: a, val: cat.gearAttrMax(a, item.quality) }),
+        mod: item.mod ? { stat: '', val: 0, choice: item.mod } : null,
+        talent: item.talent && item.talent !== 'A' ? item.talent : ''
+      };
+    }
+
+    function gearColumn(side) {
+      const pair = pairFor();
+      const b = pair[side];
+      const item = b ? gearItem(b.key) : null;
+      const body = el('div', { class: 'stack' });
+
+      body.append(itemSelect(cat.gearItems.filter((i) => i.slot === st.slot), b && b.key,
+        (key) => { pair[side] = defaultGear(gearItem(key)); save(); draw(); },
+        '— Elegí ' + td2.SLOT_ES[st.slot].toLowerCase() + ' —'));
+
+      if (!b || !item) {
+        body.append(el('p', { class: 'muted small' }, 'Elegí una pieza del catálogo o "Pieza personalizada" para cargar una nueva.'));
+        return body;
+      }
+
+      body.append(el('div', { class: 'row small' },
+        el('span', { class: 'tag q-' + item.quality.replace(/\s/g, '') }, td2.QUALITY_ES[item.quality] || item.quality),
+        item.brand && item.brand !== 'Exotic' ? el('span', { class: 'muted' }, item.brand) : null));
+
+      if (item.custom) {
+        body.append(el('input', { type: 'text', value: b.name, placeholder: 'Nombre (ej: Striker\'s Mask)',
+          onchange: (e) => { b.name = e.target.value.trim() || b.name; save(); drawSummary(); } }));
+      }
+
+      // Núcleo
+      body.append(statRow({
+        label: 'Núcleo', stat: b.core.stat,
+        options: item.core ? null : Object.keys(td2.CORE_MAX),
+        max: td2.CORE_MAX[b.core.stat] || 1, val: b.core.val,
+        onStat: (s) => { b.core = { stat: s, val: td2.CORE_MAX[s] || 0 }; save(); draw(); },
+        onVal: (v) => { b.core.val = v; save(); drawSummary(); }
+      }));
+
+      // Atributos
+      b.attrs.forEach((a, i) => {
+        const max = a.stat ? cat.gearAttrMax(a.stat, item.quality) : 1;
+        body.append(statRow({
+          label: 'Atributo ' + (i + 1), stat: a.stat,
+          options: a.choice ? cat.gearAttrOptions(a.choice) : null,
+          max, val: Math.min(a.val, max),
+          onStat: (s) => { b.attrs[i] = { stat: s, val: cat.gearAttrMax(s, item.quality), choice: a.choice }; save(); draw(); },
+          onVal: (v) => { a.val = v; save(); drawSummary(); }
+        }));
+      });
+
+      // Mod
+      if (b.mod) {
+        body.append(statRow({
+          label: 'Mod', stat: b.mod.stat, options: cat.gearModOptions(b.mod.choice),
+          max: b.mod.stat ? cat.gearModMax(b.mod.stat) : 1, val: b.mod.val,
+          onStat: (s) => { b.mod = { stat: s, val: cat.gearModMax(s), choice: b.mod.choice }; save(); draw(); },
+          onVal: (v) => { b.mod.val = v; save(); drawSummary(); }
+        }));
+      }
+
+      // Talento
+      if (item.talent) {
+        const choose = item.talent === 'A';
+        body.append(talentBlock('Talento', b.talent,
+          choose && !item.custom ? cat.gearTalentOptions(item.slot) : null,
+          (t) => { b.talent = t; save(); draw(); },
+          item.custom ? cat.allGearTalents : null));
+      }
+
+      // Bonos de marca / set
+      const bonus = cat.brands[item.brand];
+      if (bonus && bonus.length) {
+        body.append(el('div', { class: 'small muted' },
+          el('div', { class: 'stat-label' }, item.quality === 'Gearset' ? 'Bonos del set' : 'Bonos de marca'),
+          bonus.filter(Boolean).map((x, i) => el('div', null, (i + 1) + ' pieza' + (i ? 's' : '') + ': +' + x.val.toLocaleString('es-AR') + '% ' + x.stat))));
+      }
+      return body;
+    }
+
+    function gearTotals(b) {
+      const out = new Map();
+      if (!b) return { totals: out, quality: null };
+      const item = gearItem(b.key);
+      const entries = [];
+      if (b.core.stat) entries.push([b.core.stat, b.core.val, td2.CORE_MAX[b.core.stat] || 1]);
+      for (const a of b.attrs) if (a.stat) entries.push([a.stat, a.val, cat.gearAttrMax(a.stat, item ? item.quality : 'High End')]);
+      if (b.mod && b.mod.stat) entries.push([b.mod.stat, b.mod.val, cat.gearModMax(b.mod.stat)]);
+      for (const [s, v] of entries) out.set(s, (out.get(s) || 0) + v);
+      const rolls = entries.filter(([s, , m]) => !(td2.FLAT.has(s) && m <= 1));
+      const quality = rolls.length ? Math.round(rolls.reduce((acc, [, v, m]) => acc + v / m, 0) / rolls.length * 100) : null;
+      return { totals: out, quality };
+    }
+
+    /* ---------- Armas ---------- */
+    const weaponItem = (key) => cat.weapons.find((w) => w.key === key);
+
+    function defaultWeapon(w) {
+      if (!w) return null;
+      return {
+        key: w.key,
+        name: w.custom ? 'Mi ' + lowerFirst(td2.WEAPON_ES[w.type] || w.type) : w.name,
+        base: Object.assign({}, w.base),
+        core1: { stat: w.core1, val: w.core1Max },
+        core2: { stat: w.core2, val: w.core2Max },
+        attr: td2.isChoice(w.attr) ? { stat: '', val: 0, choice: true } : { stat: w.attr, val: cat.weaponAttrMax(w.attr) },
+        talent: w.talent === 'A' ? '' : w.talent
+      };
+    }
+
+    function weaponColumn(side) {
+      const pair = pairFor();
+      const b = pair[side];
+      const w = b ? weaponItem(b.key) : null;
+      const body = el('div', { class: 'stack' });
+
+      body.append(itemSelect(cat.weapons.filter((x) => x.type === st.wtype), b && b.key,
+        (key) => { pair[side] = defaultWeapon(weaponItem(key)); save(); draw(); }, '— Elegí arma —'));
+
+      if (!b || !w) {
+        body.append(el('p', { class: 'muted small' }, 'Elegí un arma del catálogo o "Arma personalizada".'));
+        return body;
+      }
+
+      body.append(el('div', { class: 'row small' },
+        el('span', { class: 'tag q-' + w.quality.replace(/\s/g, '') }, td2.QUALITY_ES[w.quality] || w.quality),
+        w.variant && w.variant !== w.name ? el('span', { class: 'muted' }, 'Modelo: ' + w.variant) : null));
+
+      // Stats base (editables en personalizada)
+      const baseFields = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)'], ['range', 'Alcance (m)'], ['hsd', 'Daño headshot %']];
+      if (w.custom) {
+        body.append(el('input', { type: 'text', value: b.name, placeholder: 'Nombre (ej: St. Elmo\'s Engine)',
+          onchange: (e) => { b.name = e.target.value.trim() || b.name; save(); drawSummary(); } }));
+        body.append(el('div', { class: 'base-grid' }, baseFields.map(([k, label]) =>
+          el('label', { class: 'small' }, el('span', { class: 'muted' }, label),
+            el('input', { type: 'number', value: b.base[k], min: 0, onchange: (e) => { b.base[k] = Number(e.target.value) || 0; save(); drawSummary(); } })))));
+      } else {
+        body.append(el('div', { class: 'base-grid' }, baseFields.map(([k, label]) =>
+          el('div', { class: 'small' }, el('div', { class: 'muted' }, label), el('strong', null, b.base[k] ? b.base[k].toLocaleString('es-AR') : '—')))));
+      }
+
+      body.append(statRow({
+        label: 'Núcleo 1', stat: b.core1.stat, max: w.core1Max, val: b.core1.val,
+        onVal: (v) => { b.core1.val = v; save(); drawSummary(); }
+      }));
+      const core2Max = w.custom ? cat.weaponCore2Max(w.type, b.core2.stat) : w.core2Max;
+      body.append(statRow({
+        label: 'Núcleo 2', stat: b.core2.stat, options: w.custom ? cat.weaponCore2Options(w.type) : null,
+        max: core2Max || 1, val: b.core2.val,
+        onStat: (s) => { b.core2 = { stat: s, val: cat.weaponCore2Max(w.type, s) }; save(); draw(); },
+        onVal: (v) => { b.core2.val = v; save(); drawSummary(); }
+      }));
+      body.append(statRow({
+        label: 'Atributo', stat: b.attr.stat, options: b.attr.choice ? cat.weaponAttrOptions(w.type) : null,
+        max: b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1, val: b.attr.val,
+        onStat: (s) => { b.attr = { stat: s, val: cat.weaponAttrMax(s), choice: true }; save(); draw(); },
+        onVal: (v) => { b.attr.val = v; save(); drawSummary(); }
+      }));
+      body.append(talentBlock('Talento', b.talent,
+        w.talent === 'A' && !w.custom ? cat.weaponTalentOptions(w.type) : null,
+        (t) => { b.talent = t; save(); draw(); },
+        w.custom ? cat.allWeaponTalents : null));
+      return body;
+    }
+
+    function weaponTotals(b) {
+      const out = new Map();
+      if (!b) return { totals: out, quality: null };
+      const w = weaponItem(b.key);
+      const entries = [
+        [b.core1.stat, b.core1.val, w ? w.core1Max : 15],
+        [b.core2.stat, b.core2.val, w && !w.custom ? w.core2Max : cat.weaponCore2Max(w ? w.type : '', b.core2.stat)],
+        [b.attr.stat, b.attr.val, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1]
+      ].filter(([s, , m]) => s && m);
+      for (const [s, v] of entries) out.set(s, (out.get(s) || 0) + v);
+      const quality = entries.length ? Math.round(entries.reduce((acc, [, v, m]) => acc + v / m, 0) / entries.length * 100) : null;
+      return { totals: out, quality };
+    }
+
+    /* ---------- Resumen comparativo ---------- */
+    function diffCell(a, b, stat, lowerIsBetter) {
+      if (a === undefined || b === undefined) return el('td', { class: 'muted' }, '—');
+      const d = b - a;
+      if (Math.abs(d) < 0.05) return el('td', { class: 'muted' }, '=');
+      const good = lowerIsBetter ? d < 0 : d > 0;
+      return el('td', { class: good ? 'd-up' : 'd-down' }, (d > 0 ? '+' : '−') + td2.fmt(stat, Math.abs(d)).replace(/^-/, ''));
+    }
+
+    function drawSummary() {
+      if (!cat) return;
+      const pair = pairFor();
+      const isGear = st.mode === 'gear';
+      const calc = isGear ? gearTotals : weaponTotals;
+      const A = calc(pair.A), B = calc(pair.B);
+      const nameA = pair.A ? pair.A.name : 'A', nameB = pair.B ? pair.B.name : 'B';
+
+      const rows = [];
+      if (!isGear) {
+        const baseDefs = [['dmg', 'Daño base', 'Armor'], ['rpm', 'RPM', 'Armor'], ['mag', 'Cargador', 'Armor'], ['reload', 'Recarga (ms)', 'Armor', true], ['range', 'Alcance (m)', 'Armor'], ['hsd', 'Daño headshot %', '']];
+        for (const [k, label, fmtAs, lower] of baseDefs) {
+          const pick = (x) => x && (x.base[k] || k !== 'hsd') ? x.base[k] : undefined;
+          const a = pick(pair.A), b = pick(pair.B);
+          rows.push(el('tr', null, el('td', null, label),
+            el('td', null, a === undefined ? '—' : td2.fmt(fmtAs || 'x', a)), el('td', null, b === undefined ? '—' : td2.fmt(fmtAs || 'x', b)),
+            diffCell(a, b, fmtAs || 'x', lower)));
+        }
+        const dps = (x) => x ? x.base.dmg * x.base.rpm / 60 : undefined;
+        rows.push(el('tr', { class: 'row-calc' }, el('td', null, 'Daño base por segundo*'),
+          el('td', null, pair.A ? td2.fmt('Armor', dps(pair.A)) : '—'), el('td', null, pair.B ? td2.fmt('Armor', dps(pair.B)) : '—'),
+          diffCell(dps(pair.A), dps(pair.B), 'Armor')));
+      }
+
+      const stats = [...new Set([...A.totals.keys(), ...B.totals.keys()])]
+        .sort((x, y) => 'ODU'.indexOf(typeOf(x)) - 'ODU'.indexOf(typeOf(y)) || x.localeCompare(y));
+      for (const s of stats) {
+        const a = A.totals.get(s), b = B.totals.get(s);
+        rows.push(el('tr', null, el('td', null, el('span', { class: 'a-dot t-' + typeOf(s) }, s)),
+          el('td', null, a === undefined ? '—' : td2.fmt(s, a)), el('td', null, b === undefined ? '—' : td2.fmt(s, b)),
+          el('td', { class: a === undefined || b === undefined ? 'muted' : '' }, a === undefined || b === undefined ? 'solo en ' + (a === undefined ? 'B' : 'A') : '')));
+        if (a !== undefined && b !== undefined) rows[rows.length - 1].lastChild.replaceWith(diffCell(a, b, s));
+      }
+
+      const qCell = (q) => q === null ? '—' : el('span', { class: 'pct ' + (q >= 95 ? 'p-top' : q >= 80 ? 'p-good' : 'p-low') }, q + '%');
+      const talent = (x) => x && x.talent ? el('div', null, el('strong', null, x.talent), el('div', { class: 'muted small' }, cat.talentDesc(x.talent))) : el('span', { class: 'muted' }, '—');
+
+      app.fill(summary, 
+        el('h2', null, 'Comparación'),
+        (!pair.A && !pair.B) ? el('p', { class: 'muted' }, 'Elegí algo en las dos columnas para ver la comparación.') :
+          el('div', { class: 'table-wrap' },
+            el('table', { class: 'cmp-table' },
+              el('thead', null, el('tr', null, el('th', null, 'Stat'), el('th', null, 'A · ' + nameA), el('th', null, 'B · ' + nameB), el('th', null, 'B vs A'))),
+              el('tbody', null, rows,
+                el('tr', { class: 'row-calc' }, el('td', null, 'Calidad de tiradas'), el('td', null, qCell(A.quality)), el('td', null, qCell(B.quality)), el('td', null, ''))))),
+        (pair.A || pair.B) ? el('div', { class: 'cmp-talents' },
+          el('div', null, el('div', { class: 'stat-label' }, 'Talento A'), talent(pair.A)),
+          el('div', null, el('div', { class: 'stat-label' }, 'Talento B'), talent(pair.B))) : null,
+        el('p', { class: 'muted small', style: { margin: 0 } },
+          'Verde = B es mejor en ese stat. La comparación suma atributos; los talentos y bonos de set no se puntúan porque dependen de tu build. ' +
+          (isGear ? 'Máximos sin Expertise ni Prototype.' : '*Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
+    }
+
+    /* ---------- Mis piezas guardadas ---------- */
+    function drawSaved() {
+      const scope = (s) => s.mode === st.mode && (st.mode === 'gear' ? s.slot === st.slot : s.wtype === st.wtype);
+      const list = saved.filter(scope);
+      const where = st.mode === 'gear' ? td2.SLOT_ES[st.slot] : td2.WEAPON_ES[st.wtype];
+      savedBox.replaceChildren(
+        el('h2', null, 'Mis piezas guardadas · ' + where),
+        list.length ? el('div', { class: 'stack' }, list.map((s) => el('div', { class: 'row saved-row' },
+          el('strong', { style: { flex: 1 } }, s.build.name),
+          el('span', { class: 'muted small' }, new Date(s.saved).toLocaleDateString('es-AR')),
+          el('button', { class: 'btn btn-sm', onclick: () => { pairFor().A = JSON.parse(JSON.stringify(s.build)); save(); draw(); } }, '→ A'),
+          el('button', { class: 'btn btn-sm', onclick: () => { pairFor().B = JSON.parse(JSON.stringify(s.build)); save(); draw(); } }, '→ B'),
+          el('button', { class: 'btn btn-ghost btn-sm btn-danger', onclick: () => {
+            if (!confirm('¿Borrar "' + s.build.name + '"?')) return;
+            saved = saved.filter((x) => x.id !== s.id); store.set('saved', saved); drawSaved();
+          } }, 'Borrar'))))
+          : el('p', { class: 'muted small', style: { margin: 0 } }, 'Usá "Guardar" en una columna para tener tus piezas reales a mano y compararlas después.'));
+    }
+
+    function saveSide(side) {
+      const b = pairFor()[side];
+      if (!b) { app.toast('No hay nada para guardar en ' + side + '.', 'error'); return; }
+      const name = prompt('Nombre para guardarla:', b.name);
+      if (name === null) return;
+      const build = JSON.parse(JSON.stringify(b));
+      build.name = name.trim() || b.name;
+      saved.unshift({ id: app.uid(), mode: st.mode, slot: st.slot, wtype: st.wtype, saved: Date.now(), build });
+      store.set('saved', saved);
+      app.toast('Guardada en Mis piezas.', 'ok');
+      drawSaved();
+    }
+
+    /* ---------- Dibujo general ---------- */
+    function drawToolbar() {
+      const modeTabs = el('div', { class: 'tabs' }, [['gear', 'Equipo'], ['weapon', 'Armas']].map(([m, label]) =>
+        el('button', { class: 'tab' + (st.mode === m ? ' active' : ''), onclick: () => { st.mode = m; save(); draw(); } }, label)));
+      const sub = st.mode === 'gear'
+        ? el('div', { class: 'tabs' }, td2.SLOTS.map((s) =>
+            el('button', { class: 'tab tab-sm' + (st.slot === s ? ' active' : ''), onclick: () => { st.slot = s; save(); draw(); } }, td2.SLOT_ES[s])))
+        : el('div', { class: 'tabs' }, td2.WEAPON_TYPES.map((t) =>
+            el('button', { class: 'tab tab-sm' + (st.wtype === t ? ' active' : ''), onclick: () => { st.wtype = t; save(); draw(); } }, td2.WEAPON_ES[t])));
+      toolbar.replaceChildren(
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } }, modeTabs,
+          el('div', { class: 'row' },
+            el('button', { class: 'btn btn-sm', onclick: () => { const p = pairFor(); [p.A, p.B] = [p.B, p.A]; save(); draw(); } }, '⇄ Intercambiar'),
+            el('button', { class: 'btn btn-sm', onclick: () => { const p = pairFor(); p.B = p.A ? JSON.parse(JSON.stringify(p.A)) : null; save(); draw(); } }, 'Copiar A → B'),
+            el('button', { class: 'btn btn-ghost btn-sm', onclick: () => { const p = pairFor(); p.A = p.B = null; save(); draw(); } }, 'Vaciar'))),
+        sub);
+    }
+
+    function drawColumns() {
+      cols.replaceChildren(...SIDES.map((side) => el('div', { class: 'card cmp-col' },
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          el('h2', { style: { margin: 0 } }, 'Pieza ' + side),
+          el('button', { class: 'btn btn-ghost btn-sm', onclick: () => saveSide(side) }, '💾 Guardar')),
+        st.mode === 'gear' ? gearColumn(side) : weaponColumn(side))));
+    }
+
+    function draw() {
+      if (!cat) return;
+      drawToolbar();
+      drawColumns();
+      drawSummary();
+      drawSaved();
+    }
+
+    function drawInfo() {
+      const i = cat.info;
+      const src = i.sources || { buildstation: 0, total: 0 };
+      const live = src.buildstation === src.total && src.total > 0;
+      const partial = src.buildstation > 0 && !live;
+      const when = (iso) => new Date(iso).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      const sourceText = live && src.robot === src.total
+        ? ' · datos de BuildStation traídos por el robot' + (i.updatedAt ? ' · último cambio ' + when(i.updatedAt) : '')
+        : live ? ' · BuildStation' + (src.robot ? ' (robot + directo)' : ' (directo)')
+        : partial ? ' · BuildStation en ' + src.buildstation + ' de ' + src.total + ' tablas, el resto del CSV viejo'
+        : ' · CSV viejo de GitHub' + (i.updatedAt ? ' (último cambio ' + new Date(i.updatedAt).toLocaleDateString('es-AR') + ')' : '');
+      infoBox.replaceChildren(...[
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          el('div', null,
+            el('strong', null, 'Catálogo: ' + cat.gearItems.filter((x) => !x.custom).length + ' piezas · ' + cat.weapons.filter((x) => !x.custom).length + ' armas'),
+            el('span', { class: 'muted small' }, sourceText, i.offline ? ' · sin conexión: copia guardada' : '')),
+          el('button', { class: 'btn btn-sm', onclick: () => init(true) }, '↻ Actualizar catálogo')),
+        live ? null : el('p', { class: 'small', style: { margin: 0, color: 'var(--a-util)' } },
+          '⚠ No se pudo usar BuildStation' + (partial ? ' para todas las tablas' : '') + ': se usa el CSV viejo del repo, que no trae ítems recientes (St. Elmo\'s, Memento, Heartbreaker…). ' +
+          (App.site.online ? 'Si recién publicaste la herramienta, corré el robot una vez desde la pestaña Actions de GitHub.' : 'Publicada en GitHub Pages, el robot trae los datos nuevos.') +
+          ' Mientras tanto, usá "Pieza / Arma personalizada".'),
+        i.checks ? el('div', { class: 'row small' }, el('span', { class: 'muted' }, 'Robot — dónde aparece cada ítem:'),
+          Object.entries(i.checks).map(([item, where]) => {
+            const groups = [...new Set(where.map((w) => w.split('/')[0]))].map((g) => ({ buildstation: 'BuildStation', gearsheet: 'Gear Spreadsheet', vendors: 'vendedores' })[g] || g);
+            return el('span', { class: 'tag', title: where.join('\n') || 'No aparece en ninguna fuente', style: { color: where.length ? 'var(--ok)' : 'var(--danger)' } },
+              (where.length ? '✔ ' : '✖ ') + item + (groups.length ? ' · ' + groups.join(', ') : ''));
+          })) : null,
+        el('p', { class: 'muted small', style: { margin: 0 } }, 'Los máximos de los atributos no consideran Expertise ni Prototype.')].filter(Boolean));
+    }
+
+    async function init(force) {
+      infoBox.replaceChildren(el('p', { class: 'muted', style: { margin: 0 } }, force ? 'Actualizando catálogo…' : 'Cargando catálogo de ítems…'));
+      try {
+        cat = await td2.loadCatalog(force);
+        if (!alive) return;
+        drawInfo();
+        draw();
+        if (force) app.toast('Catálogo actualizado.', 'ok');
+      } catch (e) {
+        if (!alive) return;
+        infoBox.replaceChildren(el('h2', null, 'No se pudo cargar el catálogo'),
+          el('p', { class: 'muted' }, 'Revisá la conexión a internet y probá de nuevo. ' + e.message),
+          el('button', { class: 'btn', onclick: () => init(true) }, 'Reintentar'));
+      }
+    }
+
+    // Actualización automática: baja el catálogo de nuevo y solo redibuja si cambió
+    async function refresh() {
+      try {
+        const next = await td2.loadCatalog(true);   // también vuelve a leer el estado del robot
+        if (!alive) return;
+        const changed = !cat || next.info.signature !== cat.info.signature;
+        cat = next;
+        drawInfo();
+        if (changed) { draw(); app.toast('Catálogo: hay datos nuevos.', 'ok'); }
+      } catch (e) { /* se reintenta en la próxima vuelta */ }
+    }
+
+    init(false);
+    const off = app.on('refresh', refresh);
+    return () => { alive = false; off(); };
+  }
+});

@@ -1,0 +1,384 @@
+/* =========================================================
+   Base de Operaciones — núcleo
+   Registra módulos, maneja la navegación, el guardado local
+   y la exportación/importación de datos.
+   No hace falta tocar este archivo para agregar módulos.
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const PREFIX = 'bdo:';          // prefijo de todas las claves en localStorage
+  const modules = [];
+  const listeners = {};
+  let current = null;             // { mod, cleanup }
+  let started = false;
+
+  /* ---------- Guardado local por módulo ---------- */
+  function store(ns) {
+    const key = (k) => PREFIX + ns + ':' + k;
+    return {
+      get(k, fallback) {
+        try {
+          const raw = localStorage.getItem(key(k));
+          return raw === null ? fallback : JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      },
+      set(k, value) {
+        try {
+          localStorage.setItem(key(k), JSON.stringify(value));
+          return true;
+        } catch (e) {
+          App.toast('No se pudo guardar: el almacenamiento está lleno o bloqueado.', 'error');
+          return false;
+        }
+      },
+      remove(k) {
+        try { localStorage.removeItem(key(k)); } catch (e) { /* nada */ }
+      }
+    };
+  }
+
+  /* ---------- Helper para crear elementos sin innerHTML ---------- */
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') node.className = v;
+        else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
+        else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+        else if (k === 'value') node.value = v;
+        else node.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  /* ---------- Avisos ---------- */
+  function toast(message, type) {
+    const box = document.getElementById('toasts');
+    if (!box) return;
+    const t = el('div', { class: 'toast ' + (type || 'info') }, message);
+    box.append(t);
+    setTimeout(() => t.classList.add('out'), 2600);
+    setTimeout(() => t.remove(), 3000);
+  }
+
+  /* ---------- Datos online con caché ----------
+     App.data.load('clave', [fuente1, fuente2...], { ttlHours, force, timeout })
+     Cada fuente: { label, url, validate(payload)?, updatedAt()? }
+     Prueba las fuentes en orden; si todas fallan, devuelve lo último guardado. */
+  const cache = store('_cache');
+
+  async function fetchWithTimeout(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function toIso(value) {
+    if (!value) return null;
+    const d = new Date(value);
+    return isNaN(d) ? null : d.toISOString();
+  }
+
+  // Claves ya pedidas a internet en esta apertura de la página: cada vez que abrís la
+  // herramienta, el primer pedido de cada dato va a la fuente (la caché queda de respaldo).
+  const askedThisSession = new Set();
+
+  const data = {
+    async load(key, sources, opts) {
+      const o = Object.assign({ ttlHours: 6, force: false, timeout: 8000, format: 'json', freshOnOpen: true }, opts);
+      const cached = cache.get(key, null);
+      const fresh = cached && Date.now() - cached.fetchedAt < o.ttlHours * 3600e3;
+      const firstThisSession = o.freshOnOpen && !askedThisSession.has(key);
+      askedThisSession.add(key);
+      if (cached && fresh && !o.force && !firstThisSession) return Object.assign({}, cached, { fromCache: true });
+
+      const errors = [];
+      for (const src of sources) {
+        try {
+          const res = await fetchWithTimeout(src.url, src.timeout || o.timeout);
+          const payload = o.format === 'text' ? await res.text() : await res.json();
+          if (src.validate && !src.validate(payload)) throw new Error('formato inesperado');
+          let updated = toIso(res.headers.get('last-modified'));
+          if (src.updatedAt) {
+            try { updated = toIso(await src.updatedAt()) || updated; } catch (e) { /* sin fecha */ }
+          }
+          const changed = !cached || JSON.stringify(cached.data) !== JSON.stringify(payload);
+          const entry = { data: payload, source: src.label, url: src.url, fetchedAt: Date.now(), updatedAt: updated };
+          cache.set(key, entry);
+          lastSync = Date.now();
+          App.emit('data:updated', { key, changed });
+          return Object.assign({}, entry, { fromCache: false, changed });
+        } catch (e) {
+          errors.push(src.label + ': ' + (e.name === 'AbortError' ? 'tiempo agotado' : e.message));
+        }
+      }
+      if (cached) return Object.assign({}, cached, { fromCache: true, offline: true, errors });
+      const err = new Error('No se pudo descargar "' + key + '". ' + errors.join(' · '));
+      err.errors = errors;
+      throw err;
+    },
+
+    /** Lee de GitHub la fecha del último cambio de un archivo de un repo público */
+    async githubFileDate(repo, path, branch) {
+      const res = await fetchWithTimeout('https://api.github.com/repos/' + repo + '/commits?per_page=1&path=' + encodeURIComponent(path) + (branch ? '&sha=' + encodeURIComponent(branch) : ''), 6000);
+      const list = await res.json();
+      return list && list[0] && list[0].commit && list[0].commit.committer.date;
+    },
+
+    clear(key) { cache.remove(key); },
+
+    /** "hace 3 días", "hace 5 horas"… */
+    ago(iso) {
+      if (!iso) return 'fecha desconocida';
+      const mins = Math.round((Date.now() - new Date(iso)) / 60000);
+      if (mins < 60) return 'hace ' + Math.max(mins, 1) + ' min';
+      const hrs = Math.round(mins / 60);
+      if (hrs < 48) return 'hace ' + hrs + ' h';
+      return 'hace ' + Math.round(hrs / 24) + ' días';
+    },
+    daysSince(iso) { return iso ? (Date.now() - new Date(iso)) / 86400000 : Infinity; }
+  };
+
+  /* ---------- CSV → lista de objetos (respeta comillas) ---------- */
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; } else quoted = false;
+        } else field += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field || row.length) { row.push(field); rows.push(row); }
+    const head = (rows.shift() || []).map((h) => h.trim());
+    return rows
+      .filter((r) => r.some((v) => v.trim()))
+      .map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+  }
+
+  /* ---------- Exportar / importar ---------- */
+  function exportAll() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      // los datos descargados (caché) no se exportan: se vuelven a bajar solos
+      if (k && k.startsWith(PREFIX) && !k.startsWith(PREFIX + '_cache:')) data[k] = localStorage.getItem(k);
+    }
+    const payload = { app: 'base-operaciones', version: App.version, exported: new Date().toISOString(), data };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'base-operaciones-' + new Date().toISOString().slice(0, 10) + '.json' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Copia descargada.', 'ok');
+  }
+
+  function importAll(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const payload = JSON.parse(reader.result);
+        if (!payload || payload.app !== 'base-operaciones' || typeof payload.data !== 'object') {
+          throw new Error('formato');
+        }
+        if (!confirm('Esto reemplaza los datos actuales por los de la copia. ¿Seguir?')) return;
+        for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) localStorage.removeItem(k);
+        for (const [k, v] of Object.entries(payload.data)) if (k.startsWith(PREFIX)) localStorage.setItem(k, v);
+        toast('Datos importados.', 'ok');
+        route();
+      } catch (e) {
+        toast('El archivo no es una copia válida de Base de Operaciones.', 'error');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------- Navegación ---------- */
+  function sorted() {
+    return modules.slice().sort((a, b) => (a.order ?? 100) - (b.order ?? 100) || a.name.localeCompare(b.name));
+  }
+
+  function renderNav() {
+    const nav = document.getElementById('nav');
+    if (!nav) return;
+    const q = (document.getElementById('nav-search').value || '').trim().toLowerCase();
+    nav.replaceChildren();
+    for (const mod of sorted()) {
+      if (q && !(mod.name + ' ' + (mod.description || '')).toLowerCase().includes(q)) continue;
+      nav.append(el('a', {
+        href: '#/' + mod.id,
+        class: 'nav-item' + (current && current.mod.id === mod.id ? ' active' : ''),
+        title: mod.description || mod.name
+      }, el('span', { class: 'nav-icon' }, mod.icon || '•'), el('span', null, mod.name)));
+    }
+  }
+
+  function route() {
+    const id = decodeURIComponent(location.hash.replace(/^#\/?/, '')) || (sorted()[0] && sorted()[0].id);
+    const mod = modules.find((m) => m.id === id) || sorted()[0];
+    if (!mod) return;
+
+    if (current && typeof current.cleanup === 'function') {
+      try { current.cleanup(); } catch (e) { console.error(e); }
+    }
+
+    const view = document.getElementById('view');
+    view.replaceChildren();
+    document.getElementById('view-title').textContent = mod.name;
+    document.title = mod.name + ' · Base de Operaciones';
+    current = { mod, cleanup: null };
+
+    try {
+      current.cleanup = mod.render(view, { store: store(mod.id), app: App }) || null;
+    } catch (e) {
+      console.error(e);
+      view.replaceChildren(el('div', { class: 'card error-card' },
+        el('h2', null, 'Este módulo falló al cargar'),
+        el('p', null, String(e && e.message ? e.message : e))));
+    }
+
+    renderNav();
+    document.body.classList.remove('nav-open');
+  }
+
+  /* ---------- Actualización automática ----------
+     Cada N minutos (si la pestaña está visible) emite 'refresh'.
+     Los módulos que bajan datos escuchan: App.on('refresh', () => recargar(true)). */
+  const settings = store('_settings');
+  const REFRESH_OPTIONS = [0, 5, 15, 30, 60];
+  let refreshMinutes = settings.get('refreshMinutes', 15);
+  let lastSync = null;
+  let lastRefresh = Date.now();
+
+  function triggerRefresh(reason) {
+    lastRefresh = Date.now();
+    App.emit('refresh', { reason });
+    drawSyncStatus();
+  }
+
+  function drawSyncStatus() {
+    const box = document.getElementById('sync-status');
+    if (!box) return;
+    const parts = [];
+    parts.push(lastSync ? 'Última descarga ' + new Date(lastSync).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : 'Sin descargas todavía');
+    if (refreshMinutes) {
+      const left = Math.max(0, Math.ceil((lastRefresh + refreshMinutes * 60000 - Date.now()) / 60000));
+      parts.push('próxima en ' + left + ' min');
+    }
+    box.textContent = parts.join(' · ');
+  }
+
+  function setupAutoRefresh() {
+    const sel = document.getElementById('refresh-select');
+    if (sel) {
+      sel.replaceChildren(...REFRESH_OPTIONS.map((m) => el('option', { value: m }, m ? 'cada ' + m + ' min' : 'desactivada')));
+      sel.value = String(refreshMinutes);
+      sel.addEventListener('change', () => {
+        refreshMinutes = Number(sel.value);
+        settings.set('refreshMinutes', refreshMinutes);
+        lastRefresh = Date.now();
+        drawSyncStatus();
+      });
+    }
+    const now = document.getElementById('refresh-now');
+    if (now) now.addEventListener('click', () => triggerRefresh('manual'));
+
+    setInterval(() => {
+      if (refreshMinutes && !document.hidden && Date.now() - lastRefresh >= refreshMinutes * 60000) triggerRefresh('auto');
+      drawSyncStatus();
+    }, 30000);
+    // al volver a la pestaña, si ya tocaba actualizar, actualiza enseguida
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && refreshMinutes && Date.now() - lastRefresh >= refreshMinutes * 60000) triggerRefresh('visible');
+    });
+    // sin conexión → con conexión: actualiza
+    window.addEventListener('online', () => triggerRefresh('online'));
+    drawSyncStatus();
+  }
+
+  /* ---------- API pública ---------- */
+  const App = {
+    version: '0.4.0',
+
+    /** Registra un módulo: { id, name, icon, description, order, render(container, ctx) } */
+    register(mod) {
+      if (!mod || !mod.id || !mod.name || typeof mod.render !== 'function') {
+        console.error('Módulo inválido: necesita id, name y render()', mod);
+        return;
+      }
+      if (modules.some((m) => m.id === mod.id)) {
+        console.error('Ya existe un módulo con id "' + mod.id + '"');
+        return;
+      }
+      modules.push(mod);
+      if (started) renderNav();
+    },
+
+    modules: () => sorted(),
+    store,
+    data,
+    csv: parseCSV,
+    el,
+    /** Reemplaza el contenido de un nodo ignorando null/false (para hijos condicionales) */
+    fill: (node, ...children) => node.replaceChildren(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false)),
+    toast,
+    go: (id) => { location.hash = '#/' + id; },
+
+    /** Eventos entre módulos: App.on('evento', fn) / App.emit('evento', datos) */
+    on(evt, fn) {
+      (listeners[evt] = listeners[evt] || []).push(fn);
+      return () => { listeners[evt] = (listeners[evt] || []).filter((f) => f !== fn); };
+    },
+    emit(evt, data) {
+      for (const fn of listeners[evt] || []) {
+        try { fn(data); } catch (e) { console.error(e); }
+      }
+    },
+
+    /** Genera un id corto único */
+    uid: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+    refreshNow: () => triggerRefresh('manual')
+  };
+
+  window.App = App;
+
+  /* ---------- Arranque ---------- */
+  document.addEventListener('DOMContentLoaded', () => {
+    started = true;
+    document.getElementById('app-version').textContent = 'v' + App.version + ' · ' + modules.length + ' módulos';
+    document.getElementById('nav-search').addEventListener('input', renderNav);
+    document.getElementById('btn-export').addEventListener('click', exportAll);
+    document.getElementById('file-import').addEventListener('change', (e) => {
+      if (e.target.files[0]) importAll(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('menu-toggle').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+    window.addEventListener('hashchange', route);
+    App.on('data:updated', drawSyncStatus);
+    setupAutoRefresh();
+    route();
+  });
+})();

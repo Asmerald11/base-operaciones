@@ -1,0 +1,242 @@
+/* =========================================================
+   Base de Operaciones — catálogo de The Division 2
+   Baja y ordena la base de ítems de la comunidad (CSV de mxswat
+   en GitHub) para que cualquier módulo la use: App.td2.loadCatalog()
+   ========================================================= */
+(function () {
+  'use strict';
+
+  const REPO = 'mxswat/mx-division-builds';
+  const RAW = 'https://raw.githubusercontent.com/' + REPO + '/master/public/csv/';
+  const BS = 'https://buildstation.app/api/td2/v2/data/mx/';
+  // Cada tabla: nombre en la API de BuildStation (la que usa hoy el constructor de mxswat)
+  // y el CSV viejo del repo como respaldo.
+  const TABLES = {
+    weapons: ['weapon', 'weapons/Weapons.csv'],
+    weaponAttrs: ['weaponAttributes', 'weapons/WeaponAttributes.csv'],
+    weaponTalents: ['weaponTalents', 'weapons/WeaponTalents.csv'],
+    mask: ['mask', 'gear/Mask.csv'],
+    chest: ['chest', 'gear/Chest.csv'],
+    backpack: ['backpack', 'gear/Backpack.csv'],
+    gloves: ['gloves', 'gear/Gloves.csv'],
+    holster: ['holster', 'gear/Holster.csv'],
+    kneepads: ['kneepads', 'gear/Kneepads.csv'],
+    gearAttrs: ['gearAttributes', 'gear/Attributes.csv'],
+    gearMods: ['gearMods', 'gear/GearMods.csv'],
+    gearTalents: ['gearTalents', 'gear/GearTalents.csv'],
+    brands: ['brandsetBonuses', 'gear/BrandSetBonuses.csv']
+  };
+  const looksLikeCsv = (t) => typeof t === 'string' && !/^\s*</.test(t) && App.csv(t).length > 2;
+
+  /* Claves de columna normalizadas: "Item Name" → "itemname", "reload speed (ms)" → "reloadspeedms" */
+  const nk = (k) => String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const normRows = (rows) => rows.map((r) => {
+    const o = {};
+    for (const [k, v] of Object.entries(r)) if (k) o[nk(k)] = v;
+    return o;
+  });
+
+  const SLOTS = ['Mask', 'Chest', 'Backpack', 'Gloves', 'Holster', 'Kneepads'];
+  const SLOT_ES = { Mask: 'Máscara', Chest: 'Chaleco', Backpack: 'Mochila', Gloves: 'Guantes', Holster: 'Funda', Kneepads: 'Rodilleras' };
+  const WEAPON_TYPES = ['Assault Rifle', 'SMG', 'LMG', 'Rifle', 'Marksman Rifle', 'Shotgun', 'Pistol'];
+  const WEAPON_ES = { 'Assault Rifle': 'Rifle de asalto', SMG: 'Subfusil (SMG)', LMG: 'Ametralladora (LMG)', Rifle: 'Rifle', 'Marksman Rifle': 'Rifle de tirador (MMR)', Shotgun: 'Escopeta', Pistol: 'Pistola' };
+  const QUALITY_ES = { Exotic: 'Exótico', Named: 'Named', Gearset: 'Gear Set', 'High End': 'High End', Custom: 'Personalizada' };
+  const QUALITY_ORDER = ['Custom', 'Exotic', 'Named', 'Gearset', 'High End'];
+
+  // Máximos de los núcleos de equipo (sin Expertise)
+  const CORE_MAX = { 'Weapon Damage': 15, Armor: 170375, 'Skill Tier': 1 };
+  const CORE_TYPE = { 'Weapon Damage': 'O', Armor: 'D', 'Skill Tier': 'U' };
+  const FLAT = new Set(['Armor', 'Health', 'Armor Regeneration', 'Armor on Kill', 'Skill Tier']);
+
+  const isChoice = (v) => typeof v === 'string' && v.length === 1;   // A / O / D / U = elegir
+
+  function fmt(stat, val) {
+    if (val === null || val === undefined || isNaN(val)) return '—';
+    if (FLAT.has(stat)) return Math.round(val).toLocaleString('es-AR');
+    return (Math.round(val * 10) / 10).toLocaleString('es-AR') + '%';
+  }
+
+  let pending = null;
+
+  async function loadCatalog(force) {
+    if (pending && !force) return pending;
+    pending = (async () => {
+      const meta = await App.site.robotMeta(force);
+      const results = await Promise.all(Object.entries(TABLES).map(async ([k, [bsName, csvPath]]) => {
+        const res = await App.data.load('td2-tabla-' + k, [
+          ...App.site.robotSources('buildstation/' + bsName + '.csv', looksLikeCsv),
+          { label: 'BuildStation', url: BS + bsName, validate: looksLikeCsv, timeout: 10000 },
+          { label: 'GitHub (CSV viejo)', url: RAW + csvPath, validate: looksLikeCsv }
+        ], { format: 'text', ttlHours: 24, force });
+        return [k, normRows(App.csv(res.data)), res];
+      }));
+      const raw = Object.fromEntries(results.map(([k, rows]) => [k, rows]));
+      const offline = results.some(([, , res]) => res.offline);
+      const robot = results.filter(([, , res]) => App.site.isRobot(res.source)).length;
+      const direct = results.filter(([, , res]) => res.source === 'BuildStation').length;
+      const fromBS = robot + direct;
+      const sources = { robot, direct, buildstation: fromBS, total: results.length };
+      // fecha del último cambio de las tablas según el robot
+      let robotChanged = null;
+      if (meta && meta.files) {
+        for (const [, [bsName]] of Object.entries(TABLES)) {
+          const f = meta.files['buildstation/' + bsName + '.csv'];
+          if (f && f.changedAt && (!robotChanged || f.changedAt > robotChanged)) robotChanged = f.changedAt;
+        }
+      }
+
+      let updatedAt = null;
+      try {
+        if (fromBS === results.length) throw new Error('no hace falta');
+        const d = await App.data.load('td2-csv-date', [{
+          label: 'GitHub API',
+          url: 'https://api.github.com/repos/' + REPO + '/commits?per_page=1&path=public/csv',
+          validate: Array.isArray
+        }], { ttlHours: 24, force });
+        updatedAt = d.data[0] && d.data[0].commit.committer.date;
+      } catch (e) { /* sin fecha */ }
+
+      // Huella de los datos: permite saber si una actualización trajo algo nuevo
+      let h = 0;
+      for (const [, , res] of results) {
+        const t = String(res.data);
+        for (let i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0;
+        h = (h * 31 + t.length) | 0;
+      }
+      return build(raw, {
+        updatedAt: robot ? robotChanged : fromBS ? null : updatedAt,
+        robotRun: meta && meta.lastRun, checks: meta && meta.checks, offline, sources, signature: h
+      });
+    })();
+    pending.catch(() => { pending = null; });
+    return pending;
+  }
+
+  const num = (v) => Number(String(v || '').replace(/[^0-9.\-]/g, '')) || 0;
+
+  function build(raw, info) {
+    /* --- Equipo --- */
+    const gearItems = [];
+    for (const slot of SLOTS) {
+      for (const r of raw[slot.toLowerCase()] || []) {
+        const name = r.itemname || r.name;
+        if (!name) continue;
+        gearItems.push({
+          key: slot + '|' + name + '|' + r.quality,
+          slot, name, quality: r.quality, brand: r.brand,
+          core: CORE_MAX[r.core] !== undefined ? r.core : '',
+          attrs: [r.attribute1, r.attribute2].filter(Boolean),
+          mod: r.mod || '',
+          talent: r.talent || ''
+        });
+      }
+      gearItems.push({
+        key: slot + '|__custom__', slot, name: 'Pieza personalizada', quality: 'Custom', brand: '', custom: true,
+        core: '', attrs: ['A', 'A'], mod: 'A', talent: slot === 'Chest' || slot === 'Backpack' ? 'A' : ''
+      });
+    }
+
+    const gearAttrs = raw.gearAttrs.filter((r) => r.stat);
+    const attrType = {};
+    for (const r of [...gearAttrs, ...raw.gearMods]) if (r.stat && !attrType[r.stat]) attrType[r.stat] = r.type;
+    Object.assign(attrType, CORE_TYPE);
+
+    const qLetter = (quality) => ({ Named: 'N', Exotic: 'E' })[quality] || 'A';
+    function gearAttrMax(stat, quality) {
+      const q = qLetter(quality);
+      const row = gearAttrs.find((r) => r.stat === stat && r.quality === q) || gearAttrs.find((r) => r.stat === stat && r.quality === 'A') || gearAttrs.find((r) => r.stat === stat);
+      if (row) return Number(row.max) || 10;
+      if (CORE_MAX[stat] !== undefined) return CORE_MAX[stat];
+      return 10;
+    }
+    const uniqStats = (rows) => [...new Map(rows.map((r) => [r.stat, r])).values()];
+    function gearAttrOptions(letter) {
+      const base = uniqStats(gearAttrs.filter((r) => r.quality === 'A'));
+      return (letter === 'A' ? base : base.filter((r) => r.type === letter)).map((r) => r.stat);
+    }
+    function gearModOptions(letter) {
+      const base = uniqStats(raw.gearMods.filter((r) => r.stat));
+      const list = letter === 'A' || !letter ? base : base.filter((r) => r.type === letter);
+      return (list.length ? list : base).map((r) => r.stat);
+    }
+    function gearModMax(stat) {
+      const row = raw.gearMods.find((r) => r.stat === stat);
+      return row ? Number(row.max) || 10 : 10;
+    }
+    function gearTalentOptions(slot) {
+      return raw.gearTalents.filter((r) => r.slot === slot && r.quality === 'A').map((r) => r.talent).sort();
+    }
+
+    /* --- Marcas y sets: bonos por cantidad de piezas --- */
+    const brands = {};
+    for (const r of raw.brands) {
+      const m = (r.brand || '').match(/^(.*?)(\d+)$/);
+      if (!m || !r.stat) continue;
+      (brands[m[1]] = brands[m[1]] || [])[Number(m[2])] = { stat: r.stat, val: Number(r.val) || 0 };
+    }
+
+    /* --- Armas --- */
+    const weapons = raw.weapons.filter((r) => r.name && r.weapontype).map((r) => ({
+      key: r.weapontype + '|' + r.variant + '|' + r.name,
+      type: r.weapontype, variant: r.variant || '', name: r.name, quality: r.quality,
+      base: {
+        dmg: num(r.basedamage), rpm: num(r.rpm), mag: num(r.magsize),
+        reload: num(r.reloadspeedms), range: num(r.optimalrange), hsd: num(r.hsd)
+      },
+      core1: r.core1, core1Max: num(r.core1max) || 15,
+      core2: r.core2, core2Max: num(r.core2max),
+      attr: r.attribute1 || 'A',
+      talent: r.talent || 'A'
+    }));
+    for (const type of WEAPON_TYPES) {
+      const sample = weapons.find((w) => w.type === type && w.quality === 'High End') || weapons.find((w) => w.type === type);
+      weapons.push({
+        key: type + '|__custom__', type, variant: '', name: 'Arma personalizada', quality: 'Custom', custom: true,
+        base: Object.assign({}, sample ? sample.base : { dmg: 0, rpm: 0, mag: 0, reload: 0, range: 0, hsd: 0 }),
+        core1: sample ? sample.core1 : type + ' Damage', core1Max: sample ? sample.core1Max : 15,
+        core2: sample ? sample.core2 : '', core2Max: sample ? sample.core2Max : 0,
+        attr: 'A', talent: 'A'
+      });
+    }
+
+    const weaponAttrs = raw.weaponAttrs.filter((r) => r.stat);
+    function weaponAttrOptions(type) {
+      return [...new Set(weaponAttrs.filter((r) => r.quality === 'A' && (!r.weapontype || r.weapontype === type)).map((r) => r.stat))];
+    }
+    function weaponAttrMax(stat) {
+      const row = weaponAttrs.find((r) => r.stat === stat);
+      return row ? Number(row.max) || 10 : 10;
+    }
+    function weaponCore2Options(type) {
+      return [...new Set(weapons.filter((w) => w.type === type && w.core2).map((w) => w.core2))];
+    }
+    function weaponCore2Max(type, stat) {
+      const w = weapons.find((x) => x.type === type && x.core2 === stat);
+      return w ? w.core2Max : 10;
+    }
+    function weaponTalentOptions(type) {
+      return raw.weaponTalents.filter((r) => r.quality === 'A' && /x/i.test(r[nk(type)] || '')).map((r) => r.name).sort();
+    }
+
+    /* --- Descripción de cualquier talento por nombre --- */
+    const talentIndex = new Map();
+    for (const r of raw.gearTalents) if (r.talent) talentIndex.set(r.talent.toLowerCase(), r.desc || r.description || '');
+    for (const r of raw.weaponTalents) if (r.name) talentIndex.set(r.name.toLowerCase(), r.desc || r.description || '');
+    function talentDesc(name) {
+      if (!name) return '';
+      const n = name.toLowerCase().trim();
+      return talentIndex.get(n) || talentIndex.get(n.replace(/^perfect(ly)?\s+/, '')) || '';
+    }
+    const allGearTalents = [...new Set(raw.gearTalents.map((r) => r.talent).filter(Boolean))].sort();
+    const allWeaponTalents = [...new Set(raw.weaponTalents.map((r) => r.name).filter(Boolean))].sort();
+
+    return {
+      info, gearItems, weapons, brands, attrType,
+      gearAttrMax, gearAttrOptions, gearModOptions, gearModMax, gearTalentOptions,
+      weaponAttrOptions, weaponAttrMax, weaponCore2Options, weaponCore2Max, weaponTalentOptions,
+      talentDesc, allGearTalents, allWeaponTalents
+    };
+  }
+
+  App.td2 = { loadCatalog, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt };
+})();
