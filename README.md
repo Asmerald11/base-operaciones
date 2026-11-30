@@ -51,6 +51,7 @@ base-operaciones/
 │   ├── inventario.js         ← inventario de piezas guardadas (compartido)
 │   ├── especializaciones.js  ← árbol de las especializaciones (The Gear Spreadsheet)
 │   ├── mis-builds.js         ← builds guardados, reloj SHD y bonos fuera del equipo (compartido)
+│   ├── optimizador.js        ← Asesor: motor local de piezas óptimas
 │   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
 │   └── styles.css            ← estilos compartidos
 ├── modules/
@@ -89,6 +90,7 @@ base-operaciones/
 - Resumen: núcleos por color, atributos sumados, tirada promedio, bonos de marca y set activos y talentos.
 - Daño de cada arma con el build completo (piezas + bonos de marca y set activos), según la situación: armadura o salud, fuera de cobertura y talentos condicionales activos.
 - Un solo exótico de armadura y un solo exótico de arma, como en el juego.
+- Asesor: prueba todas las piezas del catálogo y de tu inventario en cada ranura y te dice cuáles suben más el daño, con un build sugerido. Botones para copiar un análisis o un pedido de combos raros y pegarlo en el chat de Claude.
 - Reloj SHD (al máximo, personalizado o sin reloj).
 - Especialización como ranura propia, con su árbol completo para activar nodo por nodo; los nodos que suman stats cambian el daño del build.
 

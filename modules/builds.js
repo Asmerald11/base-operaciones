@@ -11,7 +11,7 @@ App.register({
   render(container, { store, app }) {
     const el = app.el;
     const td2 = App.td2;
-    let cat = null, model = null, ed = null, handle = null;
+    let cat = null, model = null, ed = null, handle = null, opt = null;
     let alive = true;
 
     const MB = App.misBuilds;      // datos de builds compartidos (core/mis-builds.js)
@@ -78,8 +78,9 @@ App.register({
     const editorCol = el('div', { class: 'card bld-editor' });
     const summaryCol = el('div', { class: 'card bld-summary' });
     const grid = el('div', { class: 'bld-grid' }, slotsCol, editorCol, summaryCol);
+    const advisorBox = el('div', { class: 'card bld-advisor', style: { marginTop: '14px' } });
     container.classList.add('view-wide');
-    container.append(infoBox, header, grid);
+    container.append(infoBox, header, grid, advisorBox);
 
     /* ---------- Lista de builds ---------- */
     function drawHeader() {
@@ -442,6 +443,236 @@ App.register({
       ];
     }
 
+    /* ---------- Asesor: motor local de piezas óptimas + pedidos para Claude ---------- */
+    let advTask = null, advTimer = null, advResult = null, advKey = '';
+    st.adv = Object.assign({ weapon: '', metric: 'sustained' }, st.adv || {});
+    const pctTxt = (x) => (x >= 0 ? '+' : '−') + (Math.round(Math.abs(x) * 10) / 10).toLocaleString('es-AR') + '%';
+    const advWeaponSlot = (b) => { const ws = WEAPON_SLOTS.filter((w) => b.weapons[w]); return ws.includes(st.adv.weapon) ? st.adv.weapon : ws[0] || ''; };
+
+    // espera a que dejes de tocar el build y recalcula solo si algo cambió
+    function scheduleAdvisor() {
+      clearTimeout(advTimer);
+      // mientras recalcula, las sugerencias viejas se ven atenuadas y sin botones (eran para el build anterior)
+      advisorBox.classList.add('is-stale');
+      const stEl = advisorBox.querySelector('.adv-status');
+      if (stEl) stEl.textContent = 'Actualizando…';
+      advTimer = setTimeout(runAdvisor, 600);
+    }
+    function runAdvisor() {
+      const b = current();
+      if (!b || !opt) { advisorBox.hidden = true; return; }
+      advisorBox.hidden = false;
+      const ws = advWeaponSlot(b);
+      if (!ws) { advResult = null; drawAdvisor('Cargá un arma en el build para que el Asesor calcule qué piezas suben su daño.'); return; }
+      const key = JSON.stringify([b.id, b.gear, b.weapons[ws], b.situation, b.spec, MB.watchVals(watch), st.adv.metric, App.inventario.list().length]);
+      if (key === advKey && advResult) { drawAdvisor(); return; }
+      if (advTask) advTask.cancel();
+      const t0 = performance.now();
+      drawAdvisor(null, true);
+      advTask = opt.run({ gear: b.gear, weapon: b.weapons[ws], opts: optsFor(b), metric: st.adv.metric }, (res) => {
+        advTask = null; advKey = key;
+        advResult = Object.assign(res, { ws, ms: performance.now() - t0, buildId: b.id });
+        if (alive) drawAdvisor();
+      });
+    }
+
+    /** Copia la pieza sugerida; si no trae talento fijo, conserva el talento que tenías en esa ranura */
+    function suggested(b, slot, piece) {
+      const p = JSON.parse(JSON.stringify(piece));
+      const cur = b.gear[slot];
+      const item = model.gearItem(p.key), curItem = cur ? model.gearItem(cur.key) : null;
+      if (!p.talent && cur && cur.talent && item && item.talent === 'A' && curItem && curItem.talent === 'A') p.talent = cur.talent;
+      return p;
+    }
+    function applyPiece(slot, piece) {
+      const b = current();
+      setPiece(b, 'gear', slot, suggested(b, slot, piece));
+      saveAll(); draw();
+      app.toast(td2.SLOT_ES[slot] + ': ' + piece.name, 'ok');
+    }
+
+    function drawAdvisor(message, busy) {
+      const b = current();
+      if (!b) return;
+      const ws = advWeaponSlot(b);
+      const wSel = el('select', { onchange: (e) => { st.adv.weapon = e.target.value; store.set('state', st); runAdvisor(); } },
+        WEAPON_SLOTS.filter((w) => b.weapons[w]).map((w) => el('option', { value: w }, b.weapons[w].name + ' (' + WEAPON_SLOT_ES[w].toLowerCase() + ')')));
+      wSel.value = ws;
+      const mSel = el('select', { onchange: (e) => { st.adv.metric = e.target.value; store.set('state', st); runAdvisor(); } },
+        Object.entries(App.optimizador.METRICS).map(([k, v]) => el('option', { value: k }, v)));
+      mSel.value = st.adv.metric;
+      const r = advResult && advResult.buildId === b.id && advResult.ws === ws ? advResult : null;
+      advisorBox.classList.toggle('is-stale', !!busy);
+      const status = busy ? 'Calculando…' : r ? 'Listo · ' + Math.round(r.ms) + ' ms' : '';
+
+      const head = el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+        el('div', null, el('h2', { style: { margin: 0 } }, 'Asesor'),
+          el('span', { class: 'muted small' }, 'Prueba cada pieza del catálogo (con tiradas perfectas) y de tu inventario (con sus tiradas reales) en cada ranura, y mide el daño del arma elegida con todo tu build.')),
+        el('div', { class: 'row' },
+          ws ? el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Arma'), wSel) : null,
+          ws ? el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Optimizar'), mSel) : null,
+          el('span', { class: 'muted small adv-status', style: { alignSelf: 'flex-end' } }, status)));
+
+      const row = (slot, c) => el('div', { class: 'adv-row' },
+        el('div', { class: 'adv-name' },
+          el('strong', null, c.piece.name),
+          el('span', { class: 'muted small' }, (c.source === 'inventario' ? 'tu inventario · ' : '') +
+            (c.source !== 'inventario' && current().gear[slot] && current().gear[slot].key === c.piece.key ? 'la misma pieza con otros atributos · ' : '') +
+            (td2.QUALITY_ES[c.item.quality] || c.item.quality) +
+            (c.item.brand && c.item.brand !== c.piece.name && c.item.brand !== 'Exotic' ? ' · ' + c.item.brand : '') +
+            (c.free.length ? ' · libre: ' + c.free.join(', ') : ''))),
+        el('span', { class: 'adv-delta ' + (c.delta > 0.05 ? 'up' : c.delta < -0.05 ? 'down' : '') }, Math.abs(c.delta) < 0.05 ? 'igual' : pctTxt(c.delta)),
+        el('button', { class: 'btn btn-sm', title: 'Poner esta pieza en el build', onclick: () => applyPiece(slot, c.piece) }, 'Poner'));
+
+      const slotCards = r ? td2.SLOTS.map((slot) => {
+        const res = r.slots[slot];
+        const best = res.list[0];
+        return el('div', { class: 'adv-slot' },
+          el('div', { class: 'row', style: { justifyContent: 'space-between' } }, el('span', { class: 'stat-label' }, td2.SLOT_ES[slot]),
+            best && best.delta > 0.05 ? el('span', { class: 'tag spec-tag-adds' }, 'hasta ' + pctTxt(best.delta)) : el('span', { class: 'muted small' }, 'ya está bien')),
+          el('div', { class: 'muted small' }, 'Hoy: ' + (res.current ? res.current.name : 'vacía')),
+          res.list.map((c) => row(slot, c)),
+          res.inv && !res.list.includes(res.inv) ? [el('div', { class: 'muted small', style: { marginTop: '4px' } }, 'Lo mejor de tu inventario:'), row(slot, res.inv)] : null);
+      }) : null;
+
+      const combo = r && r.combo && Object.keys(r.combo.changes).length ? el('div', { class: 'adv-combo' },
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          el('strong', null, 'Build sugerido: ' + pctTxt(r.combo.delta) + ' de ' + App.optimizador.METRICS[r.metric].toLowerCase()),
+          el('button', { class: 'btn btn-sm', onclick: () => {
+            const b2 = current();
+            for (const [slot, c] of Object.entries(r.combo.changes)) setPiece(b2, 'gear', slot, suggested(b2, slot, c.piece));
+            saveAll(); draw(); app.toast('Cambios del Asesor aplicados.', 'ok');
+          } }, 'Aplicar todo')),
+        el('div', { class: 'small' }, Object.entries(r.combo.changes).map(([slot, c]) => td2.SLOT_ES[slot] + ' → ' + c.piece.name + (c.source === 'inventario' ? ' (inventario)' : '')).join(' · ')),
+        el('div', { class: 'muted small' }, 'Combina cambios de a uno y de a dos entre los mejores de cada ranura, así encuentra bonos de marca o set que una sola pieza no activa. Es una aproximación: no prueba todas las combinaciones.')) : null;
+
+      app.fill(advisorBox, head,
+        message ? el('p', { class: 'muted' }, message) : null,
+        combo,
+        slotCards ? el('div', { class: 'adv-grid' }, slotCards) : (busy ? el('p', { class: 'muted small' }, 'Probando piezas…') : null),
+        r ? el('p', { class: 'muted small', style: { margin: 0 } }, 'Las del catálogo se miden con tiradas perfectas y cada atributo libre en el stat que más daño suma ("libre" = ese atributo no cambia el daño: elegilo para defensa o habilidades). No mide talentos de chaleco y mochila ni talentos condicionales: esos los evalúa Claude.') : null,
+        aiBox(b, r));
+    }
+
+    /* --- Pedidos para Claude: análisis contra el meta y combos raros --- */
+    function pieceLine(p, kind) {
+      if (!p) return 'vacía';
+      const item = kind === 'gear' ? model.gearItem(p.key) : model.weaponItem(p.key);
+      const stat = (x) => x && x.stat ? x.stat + ' ' + td2.fmt(x.stat, x.val) : null;
+      const parts = [p.name + (item ? ' (' + (td2.QUALITY_ES[item.quality] || item.quality) +
+        (item.brand && item.brand !== 'Exotic' && item.brand !== p.name ? ', ' + item.brand : '') +
+        (kind === 'weapon' ? ', ' + (td2.WEAPON_ES[item.type] || item.type) : '') + ')' : '')];
+      if (kind === 'gear') {
+        const c = p.cores.map(stat).filter(Boolean), a = p.attrs.map(stat).filter(Boolean), m = p.mods.map(stat).filter(Boolean);
+        if (c.length) parts.push('núcleo: ' + c.join(', '));
+        if (a.length) parts.push('atributos: ' + a.join(', '));
+        if (m.length) parts.push('mod: ' + m.join(', '));
+      } else {
+        parts.push('núcleos: ' + [stat(p.core1), stat(p.core2)].filter(Boolean).join(', '));
+        if (stat(p.attr)) parts.push('atributo: ' + stat(p.attr));
+        const mods = Object.entries(p.mods || {}).filter(([, v]) => v).map(([k, v]) => td2.MOD_SLOT_ES[k] + ' ' + v);
+        if (mods.length) parts.push('mods: ' + mods.join(', '));
+      }
+      if (p.talent) parts.push('talento: ' + p.talent);
+      if (p.expertise) parts.push('Expertise ' + p.expertise);
+      if (p.proto) parts.push('Prototype' + (p.augment && p.augment.id ? ' (augment ' + p.augment.id + ' nivel ' + p.augment.level + ')' : ''));
+      return parts.join(' · ');
+    }
+
+    function buildReport(b, r, kind) {
+      const n = (v) => Math.round(v).toLocaleString('es-AR');
+      const sit = b.situation;
+      const amps = App.danio.parseAmp(sit.amp);
+      const specAdds = specBonusText(specBonuses(b));
+      const L = [];
+      L.push('Sos un experto en builds de The Division 2. Hoy es ' + new Date().toLocaleDateString('es-AR') + ': usá la búsqueda web para trabajar con el estado actual del juego (temporada, cambios de balance y meta vigentes) y citá tus fuentes.');
+      L.push('');
+      L.push('## Mi build: ' + b.name);
+      L.push('Situación: ' + (sit.target === 'armor' ? 'contra armadura' : 'contra salud') + (sit.outOfCover ? ', objetivo fuera de cobertura' : '') +
+        (sit.twd ? ', daño total de arma activo ' + sit.twd + '%' : '') + (amps.length ? ', amplificados activos ' + amps.join(' y ') + '%' : '') + '.');
+      L.push('Reloj SHD: ' + (watch.mode === 'max' ? 'al máximo (nivel 1000)' : watch.mode === 'off' ? 'sin reloj' : 'personalizado') +
+        '. Especialización: ' + (b.spec.name || 'ninguna') + (specAdds.length ? ' (suma: ' + specAdds.join(', ') + ')' : '') + '.');
+      L.push('');
+      L.push('### Equipo');
+      for (const s of td2.SLOTS) L.push('- ' + td2.SLOT_ES[s] + ': ' + pieceLine(b.gear[s], 'gear'));
+      L.push('');
+      L.push('### Armas');
+      for (const w of WEAPON_SLOTS) L.push('- ' + WEAPON_SLOT_ES[w] + ': ' + pieceLine(b.weapons[w], 'weapon'));
+      L.push('');
+      L.push('### Números calculados por mi herramienta (fórmula de la comunidad, The Gear Spreadsheet)');
+      for (const w of WEAPON_SLOTS) {
+        const d = damageFor(b, w);
+        if (!d) continue;
+        L.push('- ' + b.weapons[w].name + ': cuerpo ' + n(d.body) + ', crítico ' + n(d.crit) + ', headshot ' + n(d.head) + ', headshot crítico ' + n(d.headCrit) + ', promedio por bala ' + n(d.avg) +
+          ' | prob. de crítico ' + d.chc.toFixed(1) + '%' + (d.chcExcess > 0 ? ' (pasa el tope de 60%: ' + d.chcRaw.toFixed(1) + '%)' : '') +
+          ', daño crítico ' + d.chd.toFixed(1) + '%, headshot ' + d.hsd.toFixed(1) + '%' +
+          ' | RPM ' + n(d.base.rpm) + ', cargador ' + n(d.base.mag) + ', recarga ' + (d.base.reload / 1000).toFixed(2) + ' s | DPS en ráfaga ' + n(d.burst) + ', DPS sostenido ' + n(d.sustained));
+      }
+      const totals = new Map();
+      for (const s of td2.SLOTS) if (b.gear[s]) for (const [k, v] of model.gearTotals(b.gear[s]).totals) totals.set(k, (totals.get(k) || 0) + v);
+      if (totals.size) L.push('Atributos sumados del equipo: ' + [...totals].map(([k, v]) => k + ' ' + td2.fmt(k, v)).join(', ') + '.');
+      const brands = model.brandCounts(b.gear).map((x) => {
+        const on = x.tiers.filter((t) => t.on).map((t) => t.bonuses.map((y) => '+' + y.val + '% ' + y.stat).join(' y ') || 'talento de set');
+        return x.brand + ' ' + x.n + ' pieza' + (x.n === 1 ? '' : 's') + (on.length ? ' (activos: ' + on.join('; ') + ')' : '');
+      });
+      if (brands.length) L.push('Marcas y sets: ' + brands.join(' · ') + '.');
+      if (r && r.slots) {
+        L.push('');
+        L.push('### Sugerencias de mi motor local (criterio: ' + App.optimizador.METRICS[r.metric] + ' con ' + b.weapons[r.ws].name + ')');
+        for (const s of td2.SLOTS) {
+          const top = r.slots[s].list.filter((c) => c.delta > 0.05).slice(0, 3);
+          if (top.length) L.push('- ' + td2.SLOT_ES[s] + ': ' + top.map((c) => c.piece.name + ' ' + pctTxt(c.delta) + (c.source === 'inventario' ? ' (de mi inventario)' : '')).join(', '));
+        }
+        if (r.combo && Object.keys(r.combo.changes).length) L.push('- Build sugerido: ' + Object.entries(r.combo.changes).map(([s, c]) => td2.SLOT_ES[s] + ' → ' + c.piece.name).join(', ') + ' (' + pctTxt(r.combo.delta) + ').');
+        L.push('El motor no evalúa talentos de chaleco y mochila ni talentos condicionales: eso te lo dejo a vos.');
+      }
+      L.push('');
+      L.push('## Qué te pido');
+      if (kind === 'analisis') {
+        L.push('1. Buscá en internet builds actuales parecidos a este (mismo estilo de arma o mismas marcas/sets) y compará: qué tienen ellos que yo no, y si mi build está al día con los cambios recientes.');
+        L.push('2. Decime qué piezas, talentos o atributos cambiarías, en orden de impacto, y por qué. Contrastalo con los números y las sugerencias del motor: si no coincidís con el motor, explicá la razón (por ejemplo, un talento que el motor no mide).');
+        L.push('3. Revisá si me sobra crítico, si me falta headshot o si conviene otro reparto entre núcleos rojos, azules y amarillos para la actividad que corresponda.');
+        L.push('4. Cerrá con una tabla por ranura: pieza actual → recomendada → motivo.');
+      } else {
+        L.push('Proponé entre 3 y 5 combinaciones poco comunes pero fuertes que partan de este build (o lo reemplacen en parte): cosas que en papel no parecen consistentes pero que en ciertos escenarios pueden ser divertidas y muy potentes. Evitá el meta obvio.');
+        L.push('Para cada una: piezas y talentos exactos, la sinergia que la hace funcionar, en qué escenario brilla (solo, Legendario, raid, Incursión, Conflicto…), cómo se juega, sus riesgos y una estimación de su daño frente a mis números actuales.');
+        L.push('Buscá en internet si alguien ya la probó y citá las fuentes; si es una idea propia sin pruebas, decilo.');
+      }
+      L.push('Respondé en español.');
+      return L.join('\n');
+    }
+
+    async function copyText(text) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+        const ta = el('textarea', { style: { position: 'fixed', opacity: '0' } });
+        ta.value = text; document.body.append(ta); ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+        ta.remove();
+        return ok;
+      }
+    }
+
+    function aiBox(b, r) {
+      const preview = el('textarea', { class: 'adv-preview', readonly: true, rows: 10 });
+      const show = el('details', { class: 'bld-sit' }, el('summary', null, 'Ver el último pedido'), preview);
+      const go = async (kind) => {
+        const text = buildReport(b, r, kind);
+        preview.value = text;
+        const ok = await copyText(text);
+        app.toast(ok ? 'Copiado. Pegalo en el chat de Claude.' : 'No se pudo copiar solo: abrí "Ver el último pedido" y copialo a mano.', ok ? 'ok' : 'error');
+      };
+      return el('div', { class: 'adv-ai' },
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          el('div', null, el('strong', null, 'Claude'),
+            el('div', { class: 'muted small' }, 'Arma un pedido con tu build, los números y las sugerencias del motor. Pegalo en el chat de Claude: busca en internet el meta actual, compara y te propone cambios.')),
+          el('div', { class: 'row' },
+            el('button', { class: 'btn btn-sm', onclick: () => go('analisis') }, 'Copiar análisis para Claude'),
+            el('button', { class: 'btn btn-sm', onclick: () => go('combos') }, 'Copiar combos raros para Claude'),
+            el('a', { class: 'btn btn-ghost btn-sm', href: 'https://claude.ai/new', target: '_blank', rel: 'noopener' }, 'Abrir Claude ↗'))),
+        show);
+    }
+
     /* ---------- Dibujo ---------- */
     function draw() {
       if (!cat) return;
@@ -451,6 +682,7 @@ App.register({
       drawSlots();
       drawEditor();
       drawSummary();
+      scheduleAdvisor();
     }
     // al mover un slider: solo lo que cambia en vivo (sin redibujar el editor)
     function drawLive() {
@@ -458,11 +690,13 @@ App.register({
       drawSummary();
       if (handle) handle.refresh();
       drawDamageBox();
+      scheduleAdvisor();
     }
 
     function setCatalog(next) {
       cat = next;
       model = App.piezas.create(cat);
+      opt = App.optimizador.create(model);
       ed = App.editor.create(model, {
         changed: (full) => { saveAll(); full ? draw() : drawLive(); },
         // el resto del build como contexto de daño del arma elegida (para "A mejorar")
@@ -505,6 +739,6 @@ App.register({
     init(false);
     const off = app.on('refresh', refresh);
     const offInv = app.on('inventario', () => { if (cat && current()) drawEditor(); });
-    return () => { alive = false; off(); offInv(); container.classList.remove('view-wide'); };
+    return () => { alive = false; off(); offInv(); if (advTask) advTask.cancel(); clearTimeout(advTimer); container.classList.remove('view-wide'); };
   }
 });

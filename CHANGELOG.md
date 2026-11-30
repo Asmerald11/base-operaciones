@@ -4,6 +4,14 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.6.6 — 30/11/2026
+- Builds: nuevo panel **Asesor** debajo del build. Elegís un arma del build y qué optimizar (DPS sostenido, promedio por bala o headshot crítico).
+- Motor local (`core/optimizador.js`), gratis y en vivo: en cada ranura prueba todas las piezas del catálogo (tiradas perfectas; los atributos libres toman el stat que más daño suma, sin repetir atributos en la misma pieza) y las de tu inventario (tiradas reales), con todo tu build como contexto. Muestra las 5 mejores por ranura con su % de mejora, lo mejor de tu inventario y un botón "Poner".
+- "Build sugerido": combina cambios de a uno y de a dos entre los mejores de cada ranura (así encuentra bonos de marca o set que una sola pieza no activa) y después reajusta los atributos libres mirando el conjunto, para no pasarse del tope de crítico. Botón "Aplicar todo". Es aproximado.
+- Respeta la regla de un exótico de armadura. Al poner una pieza que no trae talento fijo, conserva el talento que tenías en esa ranura. Recalcula cuando dejás de tocar el build; mientras tanto las sugerencias viejas se ven atenuadas y sin botones.
+- Claude: botones "Copiar análisis para Claude" y "Copiar combos raros para Claude". Arman un pedido con tu build completo, los números calculados y las sugerencias del motor, listo para pegar en el chat de Claude (que busca en internet el meta actual). El análisis compara con builds actuales y propone cambios por ranura; los combos piden combinaciones poco comunes pero fuertes, con escenario, riesgos y fuentes.
+- Core: búsqueda de ítems por clave indexada (más rápida).
+
 ## 0.6.5 — 30/11/2026
 - Comparador: "Tu build" se puede tomar de un build guardado en Builds (selector "Tomar de"). Usa sus 6 piezas, bonos de marca y set, reloj SHD, especialización y situación; lo cargado a mano queda como alternativa.
 - Comparador, armas: con un build elegido, el daño de A y de B es el mismo que mostraría Builds con esa arma (también cadencia, recarga y cargador que suma el equipo, y "A mejorar").

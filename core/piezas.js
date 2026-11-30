@@ -47,7 +47,8 @@
     }
 
     /* ---------- Equipo ---------- */
-    const gearItem = (key) => cat.gearItems.find((i) => i.key === key);
+    const gearIndex = new Map(cat.gearItems.map((i) => [i.key, i]));   // búsqueda rápida (el Asesor la usa miles de veces)
+    const gearItem = (key) => gearIndex.get(key);
 
     function defaultGear(item) {
       if (!item) return null;
@@ -77,7 +78,8 @@
     }
 
     /* ---------- Armas ---------- */
-    const weaponItem = (key) => cat.weapons.find((w) => w.key === key);
+    const weaponIndex = new Map(cat.weapons.map((w) => [w.key, w]));
+    const weaponItem = (key) => weaponIndex.get(key);
 
     function defaultWeapon(w) {
       if (!w) return null;
