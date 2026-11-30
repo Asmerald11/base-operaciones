@@ -317,3 +317,18 @@ textarea { resize: vertical; min-height: 90px; }
 .bld-watch-row { display: grid; grid-template-columns: 1fr 70px auto; gap: 6px; align-items: center; }
 .bld-watch-row .num { width: 70px !important; }
 .bld-summary .proto-toggle > span:nth-child(2) { color: inherit; }
+
+/* Builds: árbol de especialización */
+.spec-tabs { flex-wrap: wrap; }
+.spec-section { display: flex; flex-direction: column; gap: 6px; }
+.spec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.spec-node { display: flex; gap: 10px; text-align: left; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: inherit; font: inherit; cursor: pointer; opacity: .65; }
+.spec-node:hover { border-color: var(--accent); opacity: .9; }
+.spec-node.on { opacity: 1; border-color: var(--line); }
+.spec-node.on.adds { border-color: var(--ok); }
+.spec-check { width: 18px; height: 18px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; color: var(--ok); margin-top: 2px; }
+.spec-node.on .spec-check { border-color: var(--ok); }
+.spec-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.spec-name { font-weight: 600; }
+.spec-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+.spec-tag-adds { color: var(--ok); border-color: var(--ok); }

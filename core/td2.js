@@ -25,8 +25,7 @@
     gearAttrs: ['gearAttributes', 'gear/Attributes.csv'],
     gearMods: ['gearMods', 'gear/GearMods.csv'],
     gearTalents: ['gearTalents', 'gear/GearTalents.csv'],
-    brands: ['brandsetBonuses', 'gear/BrandSetBonuses.csv'],
-    specs: ['specialization', 'general/Specialization.csv']
+    brands: ['brandsetBonuses', 'gear/BrandSetBonuses.csv']
   };
   // Tablas que suman pero no son imprescindibles: si fallan, el catálogo carga igual
   const EXTRA = {
@@ -65,10 +64,6 @@
     { group: 'Habilidades', stats: [['Skill Damage', 10], ['Repair Skills', 10], ['Skill Haste', 10], ['Skill Duration', 20]] },
     { group: 'Manejo', stats: [['Reload Speed %', 10], ['Accuracy', 10], ['Ammo Capacity', 20], ['Stability', 10]] }
   ];
-  /* Especialización: el árbol universal (presente en todas) da +15% de daño a cada tipo de arma.
-     Algunos bonos de especialización solo valen para ciertas armas (The Gear Spreadsheet). */
-  const SPEC_UNIVERSAL = 15;
-  const SPEC_ONLY = { 'Sharpshooter|Headshot Damage': ['Rifle', 'Marksman Rifle'] };
   const FLAT = new Set(['Armor', 'Health', 'Armor Regeneration', 'Armor on Kill', 'Skill Tier']);
 
   /* --- Expertise y Prototype ---
@@ -360,27 +355,19 @@
       return f && !MISSING.has(f) ? BRAND_ICONS + f : null;
     }
 
-    /* --- Especializaciones: bonos fijos de cada una --- */
-    const specs = {};
-    for (const r of raw.specs || []) {
-      const name = (r.name || '').trim();
-      if (!name || !r.stat) continue;
-      (specs[name] = specs[name] || []).push({ stat: r.stat.trim(), val: num(r.val) });
-    }
-
     return {
       info, gearItems, weapons, brands, attrType,
       gearAttrMax, gearAttrOptions, gearModOptions, gearModMax, gearTalentOptions,
       weaponAttrOptions, weaponAttrMax, weaponCore2Options, weaponCore2Max, weaponTalentOptions,
       weaponMods, weaponModOptions, weaponModByName, isFixedModSlot,
-      talentDesc, allGearTalents, allWeaponTalents, brandIcon, specs,
+      talentDesc, allGearTalents, allWeaponTalents, brandIcon,
       // grupo de daño de cada talento según su redacción (ver core/danio.js)
       talentTags: (name) => App.danio ? App.danio.talentTags(talentDesc(name)) : []
     };
   }
 
   App.td2 = {
-    loadCatalog, WATCH, SPEC_UNIVERSAL, SPEC_ONLY, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, MOD_SLOTS, MOD_SLOT_ES, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt,
+    loadCatalog, WATCH, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, MOD_SLOTS, MOD_SLOT_ES, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt,
     EXPERTISE_MAX, protoMax, AUGMENTS, augmentValue, augmentText
   };
 })();

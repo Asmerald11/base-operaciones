@@ -4,6 +4,13 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.6.3 — 30/11/2026
+- Builds: la especialización pasa a ser una ranura más (debajo de las armas). Al elegirla se abre su editor: pestañas con las 6 especializaciones (o ninguna) y el árbol completo para armar nodo por nodo: árbol universal, kit de armadura, talentos, pasivas, habilidad y mods, mod de arma, granada, pistola y arma de especialización. Botones "Árbol completo" y "Vaciar árbol".
+- Cada nodo indica si "Suma al build" (cambia tus números), si es de "Grupo" o "Condicional" (quedan anotados, no se suman solos) y con qué nodo es excluyente (Overclocked CPU / Enhanced Diagnostics de Technician).
+- Datos del árbol: nuevo `core/especializaciones.js`, armado a partir de The Gear Spreadsheet. Reemplaza la tabla de bonos fijos de especialización de BuildStation que usaba la 0.6.2.
+- El resumen muestra qué suma la especialización y lleva a su editor; el reloj SHD queda ahí.
+- Migración: los builds de la 0.6.2 conservan su especialización (con el árbol completo) y si tenían el universal apagado, sigue apagado.
+
 ## 0.6.2 — 30/11/2026
 - Builds: reloj SHD (de la cuenta, vale para todos los builds): al máximo (nivel 1000), personalizado stat por stat o sin reloj. Valores máximos de The Gear Spreadsheet: daño de arma 10%, headshot 20%, probabilidad de crítico 10%, daño crítico 20% y velocidad de recarga 10% entran en el daño; los defensivos, de habilidades y de manejo se muestran.
 - Builds: especialización por build, con sus bonos fijos del catálogo, y "Árbol universal completo" (+15% de daño a cada tipo de arma, activado por defecto). El +15% de headshot de Sharpshooter solo cuenta para rifles y rifles de tirador, como indica The Gear Spreadsheet.

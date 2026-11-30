@@ -17,8 +17,9 @@ App.register({
     const WEAPON_SLOTS = ['primary', 'secondary', 'sidearm'];
     // contra qué le pegás y qué talentos condicionales contás como activos (se guarda por build)
     const SIT_DEFAULT = { target: 'armor', outOfCover: false, twd: 0, amp: '' };
-    // especialización del build; el árbol universal da +15% de daño a cada tipo de arma
-    const SPEC_DEFAULT = { name: '', universal: true };
+    // especialización del build: cuál es y qué nodos del árbol están activos (por defecto, el universal completo)
+    const SP = App.specs;
+    const newSpec = () => ({ name: '', nodes: SP.fullTree('') });
     // el reloj SHD es de la cuenta: vale para todos los builds
     const watch = Object.assign({ mode: 'max', vals: {} }, store.get('watch', {}));
     const saveWatch = () => store.set('watch', watch);
@@ -32,14 +33,25 @@ App.register({
       gear: Object.fromEntries(td2.SLOTS.map((s) => [s, null])),
       weapons: Object.fromEntries(WEAPON_SLOTS.map((w) => [w, null])),
       situation: Object.assign({}, SIT_DEFAULT),
-      spec: Object.assign({}, SPEC_DEFAULT)
+      spec: newSpec()
     });
     let builds = store.get('list', []);
     const st = Object.assign({ current: null, sel: 'gear:Chest' }, store.get('state', {}));
     for (const b of builds) {
       for (const s of td2.SLOTS) App.piezas.upgradeGear(b.gear[s]);
       b.situation = Object.assign({}, SIT_DEFAULT, b.situation || {});
-      b.spec = Object.assign({}, SPEC_DEFAULT, b.spec || {});
+      b.spec = upgradeSpec(b.spec);
+    }
+
+    /** Builds de la 0.6.2: { name, universal } → árbol con nodos */
+    function upgradeSpec(sp) {
+      if (sp && sp.nodes) return sp;
+      const old = sp || {};
+      const name = SP.NAMES.find((n) => (old.name || '').startsWith(n)) || '';
+      const out = { name, nodes: SP.fullTree(name) };
+      if (old.universal === false) for (const n of SP.UNIVERSAL) out.nodes[n.id] = false;
+      if (/Heals/.test(old.name || '')) SP.toggle(out, 'te-diag', true);
+      return out;
     }
 
     /* ---------- Reloj SHD y especialización: bonos fuera del equipo ---------- */
@@ -49,14 +61,7 @@ App.register({
       if (watch.mode === 'max') return WATCH_MAX();
       return Object.assign(WATCH_MAX(), watch.vals);
     }
-    const specKey = (name) => name.split(' - ')[0];
-    function specBonuses(b) {
-      const sp = b.spec || SPEC_DEFAULT;
-      const out = [];
-      if (sp.universal) for (const t of td2.WEAPON_TYPES) out.push({ stat: t + ' Damage', val: td2.SPEC_UNIVERSAL, src: 'Árbol universal' });
-      if (sp.name) for (const x of cat.specs[sp.name] || []) out.push({ stat: x.stat, val: x.val, types: td2.SPEC_ONLY[specKey(sp.name) + '|' + x.stat], src: sp.name });
-      return out;
-    }
+    const specBonuses = (b) => SP.bonuses(b.spec);
     /** Todo lo que suma fuera de las piezas, para el cálculo de daño */
     const extrasFor = (b) => [
       ...Object.entries(watchVals()).filter(([, v]) => v).map(([stat, val]) => ({ stat, val, src: 'Reloj SHD' })),
@@ -72,6 +77,7 @@ App.register({
       store.set('state', st);
     };
     const selParts = () => { const [kind, key] = st.sel.split(':'); return { kind, key }; };
+    const isSpecSel = () => st.sel === 'spec:main';
     const pieceAt = (b, kind, key) => kind === 'gear' ? b.gear[key] : b.weapons[key];
     const setPiece = (b, kind, key, v) => { if (kind === 'gear') b.gear[key] = v; else b.weapons[key] = v; };
     const itemOf = (kind, p) => p ? (kind === 'gear' ? model.gearItem(p.key) : model.weaponItem(p.key)) : null;
@@ -168,7 +174,25 @@ App.register({
         el('div', { class: 'stat-label' }, 'Equipo'),
         el('div', { class: 'bld-slot-list' }, td2.SLOTS.map((s) => slotCard(b, 'gear', s))),
         el('div', { class: 'stat-label', style: { marginTop: '12px' } }, 'Armas'),
-        el('div', { class: 'bld-slot-list' }, WEAPON_SLOTS.map((w) => slotCard(b, 'weapon', w))));
+        el('div', { class: 'bld-slot-list' }, WEAPON_SLOTS.map((w) => slotCard(b, 'weapon', w))),
+        el('div', { class: 'stat-label', style: { marginTop: '12px' } }, 'Especialización'),
+        el('div', { class: 'bld-slot-list' }, specCard(b)));
+    }
+
+    function specCard(b) {
+      const sp = b.spec;
+      const nodes = SP.allNodes(sp.name);
+      const on = nodes.filter((n) => sp.nodes[n.id]).length;
+      return el('button', {
+        class: 'bld-slot' + (isSpecSel() ? ' active' : '') + (sp.name ? '' : ' empty'),
+        onclick: () => {
+          st.sel = 'spec:main'; saveAll(); drawSlots(); drawEditor();
+          if (window.innerWidth <= 760) editorCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      },
+        el('span', { class: 'bld-slot-label' }, 'Especialización'),
+        el('span', { class: 'bld-slot-name' }, sp.name || 'Ninguna'),
+        el('span', { class: 'bld-slot-meta' }, el('span', { class: 'muted small' }, on + ' de ' + nodes.length + ' nodos activos')));
     }
 
     /* ---------- Editor de la ranura elegida ---------- */
@@ -176,6 +200,7 @@ App.register({
       const b = current();
       handle = null;
       if (!b) { app.fill(editorCol, el('p', { class: 'muted' }, 'Creá un build para empezar.')); return; }
+      if (isSpecSel()) { dmgBox = null; drawSpecEditor(b); return; }
       const { kind, key } = selParts();
       const piece = pieceAt(b, kind, key);
       const onReplace = (nb) => { setPiece(b, kind, key, nb); saveAll(); draw(); };
@@ -220,6 +245,65 @@ App.register({
         kind === 'weapon' && piece ? (dmgBox = el('div', { class: 'bld-dmg' })) : (dmgBox = null));
       handle.refresh();
       drawDamageBox();
+    }
+
+    /* ---------- Editor de la especialización: árbol de nodos ---------- */
+    const TYPES_ES = (types) => types.map((t) => (td2.WEAPON_ES[t] || t).replace(/\s*\(.*\)/, '').toLowerCase() + 's').join(' y ');
+    function specBonusText(list) {
+      // agrupa iguales: los 7 "+15% daño de tipo" del universal se muestran juntos
+      const types = list.filter((x) => /^(Assault Rifle|SMG|LMG|Rifle|Marksman Rifle|Shotgun|Pistol) Damage$/.test(x.stat) && !x.types);
+      const rest = list.filter((x) => !types.includes(x));
+      const out = [];
+      if (types.length === 7 && types.every((x) => x.val === types[0].val)) out.push('+' + types[0].val + '% de daño a cada tipo de arma');
+      else rest.unshift(...types);
+      for (const x of rest) out.push('+' + x.val.toLocaleString('es-AR') + (td2.FLAT.has(x.stat) ? ' ' : '% ') + x.stat + (x.types ? ' (solo ' + TYPES_ES(x.types) + ')' : ''));
+      return out;
+    }
+
+    function drawSpecEditor(b) {
+      const sp = b.spec;
+      const changed = (full) => { saveAll(); if (full) { drawSlots(); drawSpecEditor(b); drawSummary(); } else drawLive(); };
+      const choose = (name) => {
+        // conserva lo elegido en el universal; el árbol nuevo arranca completo
+        const keep = Object.fromEntries(SP.UNIVERSAL.map((n) => [n.id, sp.nodes[n.id]]));
+        sp.name = name;
+        sp.nodes = Object.assign(SP.fullTree(name), keep);
+        changed(true);
+      };
+      const nodeCard = (n) => {
+        const on = !!sp.nodes[n.id];
+        const other = (n.excl || []).map((x) => SP.allNodes(sp.name).find((m) => m.id === x)).filter(Boolean);
+        return el('button', {
+          class: 'spec-node' + (on ? ' on' : '') + (n.stats ? ' adds' : ''), 'aria-pressed': on ? 'true' : 'false',
+          onclick: () => { SP.toggle(sp, n.id, !on); changed(true); }
+        },
+          el('span', { class: 'spec-check', 'aria-hidden': 'true' }, on ? '✓' : ''),
+          el('span', { class: 'spec-body' },
+            el('span', { class: 'spec-name' }, n.name),
+            el('span', { class: 'muted small' }, n.desc),
+            el('span', { class: 'spec-tags' },
+              n.stats ? el('span', { class: 'tag spec-tag-adds' }, 'Suma al build') : null,
+              n.note === 'grupo' ? el('span', { class: 'tag', title: 'Lo aprovecha el grupo; no cambia tus números' }, 'Grupo') : null,
+              n.note === 'condicional' ? el('span', { class: 'tag', title: 'Depende de lo que hagas en combate; no se suma solo' }, 'Condicional') : null,
+              other.length ? el('span', { class: 'tag', title: 'Solo uno de los dos puede estar activo' }, 'No va con ' + other.map((m) => m.name).join(', ')) : null)));
+      };
+      const section = (title, nodes) => nodes.length ? el('div', { class: 'spec-section' },
+        el('div', { class: 'stat-label' }, title), el('div', { class: 'spec-grid' }, nodes.map(nodeCard))) : null;
+      const tree = SP.TREES[sp.name] || [];
+      const adds = specBonusText(specBonuses(b));
+      app.fill(editorCol,
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          el('h2', { style: { margin: 0 } }, 'Especialización'),
+          el('div', { class: 'row' },
+            el('button', { class: 'btn btn-sm', onclick: () => { sp.nodes = SP.fullTree(sp.name); changed(true); } }, 'Árbol completo'),
+            el('button', { class: 'btn btn-ghost btn-sm', onclick: () => { sp.nodes = {}; changed(true); } }, 'Vaciar árbol'))),
+        el('div', { class: 'tabs spec-tabs' },
+          el('button', { class: 'tab tab-sm' + (!sp.name ? ' active' : ''), onclick: () => choose('') }, 'Ninguna'),
+          SP.NAMES.map((n) => el('button', { class: 'tab tab-sm' + (sp.name === n ? ' active' : ''), onclick: () => choose(n) }, n))),
+        el('div', { class: 'weak-box ok' }, el('strong', null, 'Suma al build: '), adds.length ? adds.join(' · ') : 'nada todavía'),
+        section(SP.CAT_ES.universal, SP.UNIVERSAL),
+        sp.name ? SP.CATS.map((c) => section(SP.CAT_ES[c], tree.filter((n) => n.cat === c))) : el('p', { class: 'muted small' }, 'Elegí una especialización para ver su árbol. El universal vale igual sin especialización.'),
+        el('p', { class: 'muted small', style: { margin: 0 } }, 'Árbol según The Gear Spreadsheet. Solo los nodos marcados "Suma al build" cambian tus números; los de grupo y los condicionales quedan anotados.'));
     }
 
     /* ---------- Daño de las armas con este build ---------- */
@@ -331,23 +415,15 @@ App.register({
           el('span', { class: 'muted small' }, '/ ' + max + '%'))))))) : null;
 
       const sp = b.spec;
-      const sSel = el('select', { onchange: (e) => { sp.name = e.target.value; changed(); } },
-        el('option', { value: '' }, 'Sin especialización'), Object.keys(cat.specs).sort().map((n) => el('option', { value: n }, n)));
-      sSel.value = sp.name;
-      const uni = el('input', { type: 'checkbox', checked: !!sp.universal, onchange: (e) => { sp.universal = e.target.checked; changed(); } });
-      const TYPES_ES = (types) => types.map((t) => (td2.WEAPON_ES[t] || t).toLowerCase()).join(' y ');
-      const specList = sp.name ? (cat.specs[sp.name] || []).map((x) => {
-        const only = td2.SPEC_ONLY[specKey(sp.name) + '|' + x.stat];
-        return '+' + x.val.toLocaleString('es-AR') + (td2.FLAT.has(x.stat) ? ' ' : '% ') + x.stat + (only ? ' (solo ' + TYPES_ES(only) + ')' : '');
-      }) : [];
+      const specAdds = specBonusText(specBonuses(b));
       return [
         el('div', { class: 'cr-sep' }, 'Reloj SHD y especialización'),
         el('div', { class: 'bld-sit-grid' },
           el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Reloj SHD'), wSel),
-          el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Especialización'), sSel)),
+          el('div', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Especialización'),
+            el('button', { class: 'btn btn-sm', onclick: () => { st.sel = 'spec:main'; saveAll(); drawSlots(); drawEditor(); } }, (sp.name || 'Ninguna') + ' · editar árbol'))),
         custom,
-        el('label', { class: 'proto-toggle small' }, uni, el('span', null, 'Árbol universal completo'), el('span', { class: 'muted small' }, '+15% de daño a cada tipo de arma')),
-        specList.length ? el('div', { class: 'muted small' }, specList.join(' · ')) : null,
+        el('div', { class: 'muted small' }, specAdds.length ? 'Especialización: ' + specAdds.join(' · ') : 'La especialización no suma stats.'),
         el('div', { class: 'muted small' }, watch.mode === 'off' ? 'Sin bonos del reloj.' : 'Reloj: ' + Object.entries(watchVals()).filter(([s]) => /^(Weapon Damage|Headshot Damage|Critical|Reload)/.test(s)).map(([s, v]) => '+' + v + '% ' + s).join(' · ') + ' (y los defensivos, de habilidades y de manejo).')
       ];
     }
