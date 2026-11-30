@@ -2,6 +2,15 @@
 
 Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se probó.
 
+## 0.7.0 — 30/11/2026
+- Comparador de armas: modificaciones (óptica, bajo cañón, cargador y boca). Cada ranura muestra solo los mods compatibles con esa arma, con su efecto; los de especialización llevan su etiqueta (ej. [Technician]).
+- Los exóticos traen sus mods propios puestos y fijos (ej. St. Elmo's Engine: Conductor Rail, Insulated Grip, Insulated Magazine, Overcharged Muzzle).
+- Los mods que tocan la base se aplican a la base: balas extra al cargador, cadencia a las RPM, velocidad de recarga al tiempo de recarga y alcance al alcance óptimo (la ficha muestra "30 → 50"). El resto suma a los stats de la comparación ("Atributos y mods").
+- Efectos sin número (cargador infinito, puntero de Technician) se muestran como nota.
+- En recarga, la diferencia se muestra con "−" porque gana el que tarda menos.
+- Equipo: la fila de mod dice "Elegí mod" en lugar de "Elegí atributo".
+- Las armas guardadas antes de esta versión reciben sus mods por defecto automáticamente.
+
 ## 0.6.0 — 30/11/2026
 - Comparador en 3 columnas: Pieza A | Comparación | Pieza B, centrado en la página.
 - Columna del medio: cada stat lado a lado (A a la izquierda, B a la derecha), con el valor que gana en verde y la diferencia debajo; calidad de tiradas y talentos al final. Se mantiene a la vista al bajar (pantallas anchas).

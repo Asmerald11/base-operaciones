@@ -15,6 +15,7 @@
     weapons: ['weapon', 'weapons/Weapons.csv'],
     weaponAttrs: ['weaponAttributes', 'weapons/WeaponAttributes.csv'],
     weaponTalents: ['weaponTalents', 'weapons/WeaponTalents.csv'],
+    weaponMods: ['weaponMods', 'weapons/WeaponMods.csv'],
     mask: ['mask', 'gear/Mask.csv'],
     chest: ['chest', 'gear/Chest.csv'],
     backpack: ['backpack', 'gear/Backpack.csv'],
@@ -42,6 +43,9 @@
   const WEAPON_ES = { 'Assault Rifle': 'Rifle de asalto', SMG: 'Subfusil (SMG)', LMG: 'Ametralladora (LMG)', Rifle: 'Rifle', 'Marksman Rifle': 'Rifle de tirador (MMR)', Shotgun: 'Escopeta', Pistol: 'Pistola' };
   const QUALITY_ES = { Exotic: 'Exótico', Named: 'Named', Gearset: 'Gear Set', 'High End': 'High End', Custom: 'Personalizada' };
   const QUALITY_ORDER = ['Custom', 'Exotic', 'Named', 'Gearset', 'High End'];
+  // Ranuras de mods de arma
+  const MOD_SLOTS = ['Optic', 'Under Barrel', 'Magazine', 'Muzzle'];
+  const MOD_SLOT_ES = { Optic: 'Óptica', 'Under Barrel': 'Bajo cañón', Magazine: 'Cargador', Muzzle: 'Boca' };
 
   // Máximos de los núcleos de equipo (sin Expertise)
   const CORE_MAX = { 'Weapon Damage': 15, Armor: 170375, 'Skill Tier': 1 };
@@ -185,6 +189,22 @@
     }
     for (const list of Object.values(brands)) list.sort((a, b) => a.pieces - b.pieces);
 
+    /* --- Mods de arma: lista normalizada (antes que las armas, que la usan) --- */
+    const splitTypes = (t) => String(t || '').split('/').map((x) => x.trim()).filter(Boolean);
+    const weaponMods = (raw.weaponMods || []).filter((r) => r.slot && r.name).map((r) => {
+      const effects = [];
+      const posStat = (r.pos || '').trim(), negStat = (r.neg || '').trim();
+      if (posStat) effects.push({ stat: posStat, val: num(r.valpos) });
+      if (negStat) effects.push({ stat: negStat, val: -Math.abs(num(r.valneg)) });
+      const spec = (r.spec || '').trim();
+      return { slot: r.slot.trim(), type: (r.type || '').trim(), name: r.name.trim(), effects, spec: spec === 'A' || spec === '-' ? '' : spec, generic: spec !== '' && spec !== '-' };
+    });
+    // algunos nombres vienen con variantes o errores de tipeo en la fuente
+    const MOD_STAT_FIX = { 'Rafe of Fire': 'Rate of Fire', 'Weapon Stability': 'Stability', 'Reload Speed %': 'Reload Speed' };
+    for (const m of weaponMods) for (const e of m.effects) e.stat = MOD_STAT_FIX[e.stat] || e.stat;
+    // tipos "genéricos" (los usa cualquier arma compatible); los demás son exclusivos de un exótico
+    const genericTypes = new Set(weaponMods.filter((m) => m.generic).map((m) => m.slot + '|' + m.type));
+
     /* --- Armas --- */
     const weapons = raw.weapons.filter((r) => r.name && r.weapontype).map((r) => ({
       key: r.weapontype + '|' + r.variant + '|' + r.name,
@@ -196,17 +216,41 @@
       core1: r.core1, core1Max: num(r.core1max) || 15,
       core2: r.core2, core2Max: num(r.core2max),
       attr: r.attribute1 || 'A',
-      talent: r.talent || 'A'
+      talent: r.talent || 'A',
+      // tipos de mod que acepta cada ranura (ej: "Neutral / Short / Long"); vacío = sin ranura
+      modSlots: {
+        Optic: splitTypes(r.optics), 'Under Barrel': splitTypes(r.underbarrel),
+        Magazine: splitTypes(r.magazine), Muzzle: splitTypes(r.muzzle)
+      }
     }));
     for (const type of WEAPON_TYPES) {
       const sample = weapons.find((w) => w.type === type && w.quality === 'High End') || weapons.find((w) => w.type === type);
+      // el arma personalizada acepta cualquier tipo de mod que use su clase de arma (sin los exclusivos de exóticos)
+      const modSlots = {};
+      for (const slot of MOD_SLOTS) {
+        modSlots[slot] = [...new Set(weapons.filter((w) => w.type === type).flatMap((w) => w.modSlots[slot]))].filter((t) => genericTypes.has(slot + '|' + t));
+      }
       weapons.push({
-        key: type + '|__custom__', type, variant: '', name: 'Arma personalizada', quality: 'Custom', custom: true,
+        key: type + '|__custom__', type, variant: '', name: 'Arma personalizada', quality: 'Custom', custom: true, modSlots,
         base: Object.assign({}, sample ? sample.base : { dmg: 0, rpm: 0, mag: 0, reload: 0, range: 0, hsd: 0 }),
         core1: sample ? sample.core1 : type + ' Damage', core1Max: sample ? sample.core1Max : 15,
         core2: sample ? sample.core2 : '', core2Max: sample ? sample.core2Max : 0,
         attr: 'A', talent: 'A'
       });
+    }
+
+    /* --- Mods de arma --- */
+    function weaponModByName(slot, name) {
+      return weaponMods.find((m) => m.slot === slot && m.name === name) || null;
+    }
+    function weaponModOptions(w, slot) {
+      const types = (w && w.modSlots && w.modSlots[slot]) || [];
+      return weaponMods.filter((m) => m.slot === slot && types.includes(m.type));
+    }
+    /** Ranura fija: el arma solo acepta sus mods propios (exóticos) → vienen puestos y no se cambian */
+    function isFixedModSlot(w, slot) {
+      const types = (w && w.modSlots && w.modSlots[slot]) || [];
+      return types.length > 0 && types.every((t) => !genericTypes.has(slot + '|' + t));
     }
 
     const weaponAttrs = raw.weaponAttrs.filter((r) => r.stat);
@@ -244,9 +288,10 @@
       info, gearItems, weapons, brands, attrType,
       gearAttrMax, gearAttrOptions, gearModOptions, gearModMax, gearTalentOptions,
       weaponAttrOptions, weaponAttrMax, weaponCore2Options, weaponCore2Max, weaponTalentOptions,
+      weaponMods, weaponModOptions, weaponModByName, isFixedModSlot,
       talentDesc, allGearTalents, allWeaponTalents
     };
   }
 
-  App.td2 = { loadCatalog, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt };
+  App.td2 = { loadCatalog, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, MOD_SLOTS, MOD_SLOT_ES, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt };
 })();

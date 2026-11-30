@@ -65,6 +65,7 @@ base-operaciones/
 - 3 columnas: Pieza A | Comparación | Pieza B (en celular se apilan).
 - Buscador de ítems por nombre, modelo, marca o talento.
 - Sliders por atributo con número exacto y % de la tirada.
+- Mods de equipo (máscara, chaleco, mochila) con slider, y mods de arma por ranura (solo los compatibles; los exóticos traen los suyos fijos). Los mods de arma que tocan la base (balas, cadencia, recarga, alcance) se aplican a la base.
 - "Guardar" arma tu inventario de piezas para cargarlas después en A o B.
 
 ## Agregar un módulo

@@ -175,11 +175,11 @@ App.register({
      * onVal no redibuja la columna (para que el slider no se trabe), solo el resumen.
      */
     function statRow(o) {
-      const { label, stat, options, max, val, onStat, onVal } = o;
+      const { label, stat, options, max, val, onStat, onVal, placeholder } = o;
       const type = stat ? typeOf(stat) : '';
       const head = el('div', { class: 'stat-head' },
         el('span', { class: 'stat-label' }, label),
-        options ? selectEl(options, stat, onStat, '— Elegí atributo —') : el('span', { class: 'stat-name a-dot t-' + type }, stat || '—'));
+        options ? selectEl(options, stat, onStat, placeholder || '— Elegí atributo —') : el('span', { class: 'stat-name a-dot t-' + type }, stat || '—'));
       if (!stat) return el('div', { class: 'stat-row' }, head);
       if (td2.FLAT.has(stat) && max <= 1) {
         return el('div', { class: 'stat-row' }, head, el('div', { class: 'muted small' }, 'Valor fijo: ' + td2.fmt(stat, max)));
@@ -292,7 +292,7 @@ App.register({
       // Mods (algunas máscaras traen dos ranuras)
       b.mods.forEach((m, i) => {
         body.append(statRow({
-          label: b.mods.length > 1 ? 'Mod ' + (i + 1) : 'Mod', stat: m.stat, options: cat.gearModOptions(m.choice),
+          label: b.mods.length > 1 ? 'Mod ' + (i + 1) : 'Mod', stat: m.stat, options: cat.gearModOptions(m.choice), placeholder: '— Elegí mod —',
           max: m.stat ? cat.gearModMax(m.stat) : 1, val: m.val,
           onStat: (s) => { b.mods[i] = { stat: s, val: cat.gearModMax(s), choice: m.choice }; save(); draw(); },
           onVal: (v) => { m.val = v; save(); drawSummary(); }
@@ -347,8 +347,64 @@ App.register({
         core1: { stat: w.core1, val: w.core1Max },
         core2: { stat: w.core2, val: w.core2Max },
         attr: td2.isChoice(w.attr) ? { stat: '', val: 0, choice: true } : { stat: w.attr, val: cat.weaponAttrMax(w.attr) },
-        talent: w.talent === 'A' ? '' : w.talent
+        talent: w.talent === 'A' ? '' : w.talent,
+        mods: defaultWeaponMods(w)
       };
+    }
+
+    /** Mods iniciales: en las ranuras fijas (exóticos) va su mod propio; el resto, vacío */
+    function defaultWeaponMods(w) {
+      const mods = {};
+      for (const slot of td2.MOD_SLOTS) {
+        const opts = cat.weaponModOptions(w, slot);
+        mods[slot] = cat.isFixedModSlot(w, slot) && opts[0] ? opts[0].name : '';
+      }
+      return mods;
+    }
+
+    /** Armas guardadas antes de la 0.7.0 no tenían mods */
+    function upgradeWeapon(b) {
+      if (!b || b.mods) return b;
+      const w = weaponItem(b.key);
+      b.mods = w ? defaultWeaponMods(w) : {};
+      return b;
+    }
+
+    const MOD_BASE = { 'Extra Rounds': 'mag', 'Rate of Fire': 'rpm', 'Reload Speed': 'reload', 'Optimal Range': 'range' };
+    const MOD_NOTE = new Set(['Infinite Mag', 'Technician Laser Pointer']);
+    const modLabel = (e) => e.stat === 'Extra Rounds' ? (e.val > 0 ? '+' : '−') + Math.abs(e.val) + ' balas'
+      : MOD_NOTE.has(e.stat) ? ({ 'Infinite Mag': 'Cargador infinito', 'Technician Laser Pointer': 'Puntero láser de Technician' })[e.stat]
+      : (e.val > 0 ? '+' : '−') + (Math.round(Math.abs(e.val) * 10) / 10).toLocaleString('es-AR') + '% ' + e.stat;
+    const modText = (m) => m.effects.length ? m.effects.map(modLabel).join(' · ') : 'Sin bonificación';
+
+    /**
+     * Aplica los mods al arma: lo que toca la base (balas extra, cadencia, recarga, alcance) cambia la base;
+     * el resto se suma como stat. Devuelve la base efectiva, los stats de mods y las notas especiales.
+     */
+    function weaponEffective(b) {
+      const base = Object.assign({}, b.base);
+      const pct = { rpm: 0, reload: 0, range: 0 };
+      const stats = new Map();
+      const notes = [];
+      const w = weaponItem(b.key);
+      for (const slot of td2.MOD_SLOTS) {
+        const name = b.mods && b.mods[slot];
+        if (!name) continue;
+        const m = cat.weaponModByName(slot, name);
+        if (!m) continue;
+        for (const e of m.effects) {
+          const target = MOD_BASE[e.stat];
+          if (target === 'mag') base.mag += e.val;
+          else if (target) pct[target] += e.val;
+          else if (MOD_NOTE.has(e.stat)) notes.push(modLabel(e));
+          else if (e.val) stats.set(e.stat, (stats.get(e.stat) || 0) + e.val);
+        }
+      }
+      base.rpm = base.rpm * (1 + pct.rpm / 100);
+      base.range = base.range * (1 + pct.range / 100);
+      // velocidad de recarga +X% = el tiempo se divide por (1 + X/100)
+      base.reload = pct.reload ? base.reload / (1 + pct.reload / 100) : base.reload;
+      return { base, stats, notes, w };
     }
 
     function weaponColumn(side) {
@@ -378,8 +434,15 @@ App.register({
           el('label', { class: 'small' }, el('span', { class: 'muted' }, label),
             el('input', { type: 'number', value: b.base[k], min: 0, onchange: (e) => { b.base[k] = Number(e.target.value) || 0; save(); drawSummary(); } })))));
       } else {
-        body.append(el('div', { class: 'base-grid' }, baseFields.map(([k, label]) =>
-          el('div', { class: 'small' }, el('div', { class: 'muted' }, label), el('strong', null, b.base[k] ? b.base[k].toLocaleString('es-AR') : '—')))));
+        const eff = weaponEffective(b).base;
+        const show = (v) => Math.round(v).toLocaleString('es-AR');
+        body.append(el('div', { class: 'base-grid' }, baseFields.map(([k, label]) => {
+          const changed = Math.round(eff[k]) !== Math.round(b.base[k]);
+          return el('div', { class: 'small' }, el('div', { class: 'muted' }, label),
+            !b.base[k] ? el('strong', null, '—')
+              : changed ? el('span', { title: 'Con modificaciones' }, el('span', { class: 'muted' }, show(b.base[k]) + ' → '), el('strong', { class: 'mod-up' }, show(eff[k])))
+              : el('strong', null, show(b.base[k])));
+        })));
       }
 
       body.append(statRow({
@@ -403,7 +466,33 @@ App.register({
         w.talent === 'A' && !w.custom ? cat.weaponTalentOptions(w.type) : null,
         (t) => { b.talent = t; save(); draw(); },
         w.custom ? cat.allWeaponTalents : null));
+      body.append(weaponModsBlock(b, w));
       return body;
+    }
+
+    /** Ranuras de modificaciones del arma: solo muestra los mods compatibles */
+    function weaponModsBlock(b, w) {
+      b.mods = b.mods || defaultWeaponMods(w);
+      const rows = td2.MOD_SLOTS.map((slot) => {
+        const label = el('span', { class: 'stat-label' }, td2.MOD_SLOT_ES[slot]);
+        const opts = cat.weaponModOptions(w, slot);
+        if (!opts.length) return el('div', { class: 'mod-row' }, label, el('span', { class: 'muted small' }, 'Sin ranura'));
+        const current = b.mods[slot] ? cat.weaponModByName(slot, b.mods[slot]) : null;
+        if (cat.isFixedModSlot(w, slot)) {
+          const m = current || opts[0];
+          return el('div', { class: 'mod-row' }, label,
+            el('div', null, el('div', null, m.name, el('span', { class: 'tag', style: { marginLeft: '6px' } }, 'fijo')), el('div', { class: 'muted small' }, modText(m))));
+        }
+        const sel = el('select', { onchange: (e) => { b.mods[slot] = e.target.value; save(); draw(); } },
+          el('option', { value: '' }, '— Sin mod —'),
+          opts.map((m) => el('option', { value: m.name }, m.name + (m.spec ? ' [' + m.spec + ']' : '') + ' · ' + modText(m))));
+        sel.value = b.mods[slot] || '';
+        return el('div', { class: 'mod-row' }, label, el('div', { class: 'stack', style: { gap: '4px' } }, sel,
+          current ? el('div', { class: 'muted small' }, modText(current) + (current.spec ? ' · requiere ' + current.spec : '')) : null));
+      });
+      const notes = weaponEffective(b).notes;
+      return el('div', { class: 'mods-box' }, el('div', { class: 'stat-label' }, 'Modificaciones'), rows,
+        notes.length ? el('div', { class: 'small', style: { color: 'var(--a-util)' } }, 'Efecto especial: ' + notes.join(' · ')) : null);
     }
 
     function weaponTotals(b) {
@@ -417,7 +506,10 @@ App.register({
       ].filter(([s, , m]) => s && m);
       for (const [s, v] of entries) out.set(s, (out.get(s) || 0) + v);
       const quality = entries.length ? Math.round(entries.reduce((acc, [, v, m]) => acc + v / m, 0) / entries.length * 100) : null;
-      return { totals: out, quality };
+      // los mods suman a los stats, pero no cuentan para la calidad de tiradas (tienen valor fijo)
+      const eff = weaponEffective(b);
+      for (const [s, v] of eff.stats) out.set(s, (out.get(s) || 0) + v);
+      return { totals: out, quality, base: eff.base, notes: eff.notes };
     }
 
     /* ---------- Columna del medio: comparación stat por stat ---------- */
@@ -436,7 +528,8 @@ App.register({
       else if (both && !win) note = el('div', { class: 'cr-diff muted' }, 'igual');
       else if (win) {
         const d = o.format ? o.format(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a));
-        note = el('div', { class: 'cr-diff' }, win === 'A' ? '◀ A +' + d : 'B +' + d + ' ▶');
+        const sign = o.lower ? '−' : '+';   // en recarga, gana el que tarda menos
+        note = el('div', { class: 'cr-diff' }, win === 'A' ? '◀ A ' + sign + d : 'B ' + sign + d + ' ▶');
       }
       return [
         el('div', { class: 'cr-a' + (win === 'A' ? ' win' : '') }, show(a)),
@@ -465,17 +558,18 @@ App.register({
         cells.push(cmpSep('Base del arma'));
         const int = (v) => Math.round(v).toLocaleString('es-AR');
         const baseDefs = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)', true], ['range', 'Alcance (m)'], ['hsd', 'Daño headshot', false, true]];
+        // base con los mods aplicados (balas extra, cadencia, recarga, alcance)
+        const pick = (T, x, k) => x && T.base && (T.base[k] || k !== 'hsd') ? T.base[k] : undefined;
         for (const [k, label, lower, pct] of baseDefs) {
-          const pick = (x) => x && (x.base[k] || k !== 'hsd') ? x.base[k] : undefined;
-          cells.push(...cmpRow(label, pick(pair.A), pick(pair.B), 'x', { lower, format: pct ? undefined : int }));
+          cells.push(...cmpRow(label, pick(A, pair.A, k), pick(B, pair.B, k), 'x', { lower, format: pct ? undefined : int }));
         }
-        const dps = (x) => x ? x.base.dmg * x.base.rpm / 60 : undefined;
-        cells.push(...cmpRow('Daño base / s *', dps(pair.A), dps(pair.B), 'x', { format: int }));
+        const dps = (T) => T.base ? T.base.dmg * T.base.rpm / 60 : undefined;
+        cells.push(...cmpRow('Daño base / s *', dps(A), dps(B), 'x', { format: int }));
       }
 
       const stats = [...new Set([...A.totals.keys(), ...B.totals.keys()])]
         .sort((x, y) => 'ODU'.indexOf(typeOf(x)) - 'ODU'.indexOf(typeOf(y)) || x.localeCompare(y));
-      if (stats.length) cells.push(cmpSep('Atributos'));
+      if (stats.length) cells.push(cmpSep(isGear ? 'Atributos' : 'Atributos y mods'));
       for (const s of stats) cells.push(...cmpRow(s, A.totals.get(s), B.totals.get(s), s, { type: typeOf(s) }));
 
       cells.push(cmpSep(''));
@@ -493,7 +587,7 @@ App.register({
         el('div', { class: 'cmp-rows' }, cells),
         el('p', { class: 'muted small cmp-foot' },
           'En verde, el valor que gana. Suma núcleos, atributos y mods; talentos y bonos de set no se puntúan porque dependen de tu build. ' +
-          (isGear ? 'Máximos sin Expertise ni Prototype.' : '* Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
+          (isGear ? 'Máximos sin Expertise ni Prototype.' : 'La base del arma incluye las modificaciones. * Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
     }
 
     /* ---------- Mis piezas guardadas ---------- */
@@ -601,6 +695,8 @@ App.register({
       try {
         cat = await td2.loadCatalog(force);
         if (!alive) return;
+        for (const pair of Object.values(st.weapon)) { upgradeWeapon(pair.A); upgradeWeapon(pair.B); }
+        for (const sv of saved) if (sv.mode === 'weapon') upgradeWeapon(sv.build);
         drawInfo();
         draw();
         if (force) app.toast('Catálogo actualizado.', 'ok');
