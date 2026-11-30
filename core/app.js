@@ -9,6 +9,7 @@
 
   const PREFIX = 'bdo:';          // prefijo de todas las claves en localStorage
   const modules = [];
+  const links = [];               // enlaces externos del menú (abren en otra pestaña)
   const listeners = {};
   let current = null;             // { mod, cleanup }
   let started = false;
@@ -225,14 +226,26 @@
     const nav = document.getElementById('nav');
     if (!nav) return;
     const q = (document.getElementById('nav-search').value || '').trim().toLowerCase();
+    const matches = (x) => !q || (x.name + ' ' + (x.description || '')).toLowerCase().includes(q);
     nav.replaceChildren();
-    for (const mod of sorted()) {
-      if (q && !(mod.name + ' ' + (mod.description || '')).toLowerCase().includes(q)) continue;
-      nav.append(el('a', {
-        href: '#/' + mod.id,
-        class: 'nav-item' + (current && current.mod.id === mod.id ? ' active' : ''),
-        title: mod.description || mod.name
-      }, el('span', { class: 'nav-icon' }, mod.icon || '•'), el('span', null, mod.name)));
+    // módulos y enlaces externos, juntos y ordenados por "order"
+    const entries = [...sorted().map((m) => ({ type: 'module', item: m })), ...links.map((l) => ({ type: 'link', item: l }))]
+      .sort((a, b) => (a.item.order ?? 100) - (b.item.order ?? 100) || a.item.name.localeCompare(b.item.name));
+    for (const { type, item } of entries) {
+      if (!matches(item)) continue;
+      if (type === 'module') {
+        nav.append(el('a', {
+          href: '#/' + item.id,
+          class: 'nav-item' + (current && current.mod.id === item.id ? ' active' : ''),
+          title: item.description || item.name
+        }, el('span', { class: 'nav-icon' }, item.icon || '•'), el('span', null, item.name)));
+      } else {
+        nav.append(el('a', {
+          href: item.url, target: '_blank', rel: 'noopener noreferrer',
+          class: 'nav-item nav-external',
+          title: (item.description ? item.description + ' — ' : '') + 'Se abre en una pestaña nueva'
+        }, el('span', { class: 'nav-icon' }, item.icon || '↗'), el('span', null, item.name), el('span', { class: 'nav-ext', 'aria-hidden': 'true' }, '↗')));
+      }
     }
   }
 
@@ -321,7 +334,7 @@
 
   /* ---------- API pública ---------- */
   const App = {
-    version: '0.4.0',
+    version: '0.5.0',
 
     /** Registra un módulo: { id, name, icon, description, order, render(container, ctx) } */
     register(mod) {
@@ -338,6 +351,18 @@
     },
 
     modules: () => sorted(),
+
+    /** Agrega un enlace externo al menú: { id, name, url, icon, description, order } */
+    registerLink(link) {
+      if (!link || !link.id || !link.name || !/^https?:\/\//.test(link.url || '')) {
+        console.error('Enlace inválido: necesita id, name y una url http(s)', link);
+        return;
+      }
+      if (links.some((l) => l.id === link.id)) return;
+      links.push(link);
+      if (started) renderNav();
+    },
+    links: () => links.slice().sort((a, b) => (a.order ?? 100) - (b.order ?? 100)),
     store,
     data,
     csv: parseCSV,
@@ -365,9 +390,20 @@
 
   window.App = App;
 
+  /* ---------- Limpieza de datos de versiones anteriores ---------- */
+  // El módulo Vendedores se quitó en la 0.5.0: se borran su configuración y su caché.
+  function cleanupRemoved() {
+    try {
+      for (const k of Object.keys(localStorage)) {
+        if (k.startsWith(PREFIX + 'vendedores:') || k.startsWith(PREFIX + '_cache:vendors-')) localStorage.removeItem(k);
+      }
+    } catch (e) { /* sin acceso al almacenamiento: no pasa nada */ }
+  }
+
   /* ---------- Arranque ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     started = true;
+    cleanupRemoved();
     document.getElementById('app-version').textContent = 'v' + App.version + ' · ' + modules.length + ' módulos';
     document.getElementById('nav-search').addEventListener('input', renderNav);
     document.getElementById('btn-export').addEventListener('click', exportAll);

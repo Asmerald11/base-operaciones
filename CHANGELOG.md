@@ -2,6 +2,13 @@
 
 Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se probó.
 
+## 0.5.0 — 30/11/2026
+- Se quita el módulo Vendedores semanales: su fuente (rubenalamina.mx) no se actualiza desde el 22/10/2026.
+- En su lugar, un enlace en el menú lateral y en Inicio a los vendedores de esta semana en SHD Intel (shd.gg/vendors), que se abre en una pestaña nueva. No se copian sus datos porque sus términos no permiten republicar su base.
+- Núcleo: soporte para enlaces externos en el menú (`App.registerLink`, archivo `modules/enlaces.js`).
+- Robot: deja de bajar los vendedores; se borra `data/vendors`.
+- Limpieza: se quitan los estilos que solo usaba Vendedores y la página borra del navegador su configuración y caché vieja.
+
 ## 0.4.1 — 29/11/2026
 - Comparador: soporte para piezas con varios núcleos (Memento, NinjaBike, Harrier Pride, Core Strength, Sarru), tercer atributo (Claws Out, Ammo Dump) y segunda ranura de mod (Chill Out).
 - Comparador: bonos de gear set corregidos (2/3/4 piezas) y talento del set visible.

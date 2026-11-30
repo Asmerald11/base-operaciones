@@ -1,16 +1,16 @@
 # Base de Operaciones
 
-Herramienta web modular para The Division 2 (y lo que quieras sumarle): vendedores semanales, comparador de piezas y armas, notas. Corre en el navegador, publicada gratis en GitHub Pages, y un **robot de GitHub** le trae los datos nuevos solo.
+Herramienta web modular para The Division 2 (y lo que quieras sumarle): comparador de piezas y armas, notas y accesos directos (como los vendedores semanales en SHD Intel). Corre en el navegador, publicada gratis en GitHub Pages, y un **robot de GitHub** le trae los datos nuevos solo.
 
 ## Cómo funciona
 
 ```
-BuildStation + vendedores ──(cada 3 h)──▶ robot de GitHub ──▶ carpeta data/ del repo
+BuildStation + Gear Spreadsheet ──(cada 3 h)──▶ robot de GitHub ──▶ carpeta data/ del repo
                                                                      │
                        la página lee data/ al abrirse y cada 15 min ◀┘
 ```
 
-- El **robot** (`.github/workflows/actualizar-datos.yml`) corre cada 3 horas en los servidores de GitHub. Baja las tablas de BuildStation (la base que usa el constructor de mxswat), las pestañas de **The Gear Spreadsheet** (la planilla del canal #build-advice del Discord, la más al día) y los vendedores semanales, y los guarda en `data/`. Al final hace un diagnóstico: busca ítems clave (St. Elmo's Engine, Memento, Iron Will…) y anota en qué fuente aparece cada uno. Solo guarda si algo cambió. Si una fuente falla, conserva la última copia buena.
+- El **robot** (`.github/workflows/actualizar-datos.yml`) corre cada 3 horas en los servidores de GitHub. Baja las tablas de BuildStation (la base que usa el constructor de mxswat), y las pestañas de **The Gear Spreadsheet** (la planilla del canal #build-advice del Discord), y los guarda en `data/`. Al final hace un diagnóstico: busca ítems clave (St. Elmo's Engine, Memento, Iron Will…) y anota en qué fuente aparece cada uno. Solo guarda si algo cambió. Si una fuente falla, conserva la última copia buena.
 - La **página** pide los datos cada vez que se abre y después cada 15 minutos (se cambia abajo a la izquierda). Si hay datos nuevos, avisa y redibuja sin perder tus filtros.
 - Si el robot todavía no corrió, la página prueba las fuentes directas y, como último recurso, los CSV viejos de mxswat. Cada módulo dice qué fuente está usando.
 
@@ -50,12 +50,12 @@ base-operaciones/
 ├── modules/
 │   ├── inicio.js             ← panel principal
 │   ├── notas.js              ← notas rápidas con etiquetas
-│   ├── vendedores.js         ← vendedores semanales con filtros y alertas
+│   ├── enlaces.js            ← enlaces externos del menú (vendedores semanales en SHD Intel)
 │   ├── comparador.js         ← comparador de piezas y armas
 │   └── _plantilla.js         ← base para módulos nuevos
 ├── scripts/
 │   └── actualizar-datos.mjs  ← lo que corre el robot (también: node scripts/actualizar-datos.mjs)
-├── data/                     ← lo crea el robot: tablas de BuildStation, vendedores y meta.json
+├── data/                     ← lo crea el robot: BuildStation, Gear Spreadsheet y meta.json
 └── .github/workflows/
     └── actualizar-datos.yml  ← el robot (cada 3 h y a mano desde Actions)
 ```
@@ -70,6 +70,10 @@ base-operaciones/
 ## Fuentes de datos
 
 - **Catálogo** (armas, piezas, talentos, atributos, marcas): API de BuildStation, `buildstation.app/api/td2/v2/data/mx/…`. Respaldo: CSV del repo `mxswat/mx-division-builds` (versión vieja del juego).
-- **The Gear Spreadsheet** (en `data/gearsheet/`): el robot ya la descarga; el paso siguiente es sumarla al catálogo del Comparador.
-- **Vendedores semanales**: los recopila Ruben Alamina (rubenalamina.mx) y los espeja mxswat. Los carga la comunidad a mano después del reset de los martes, así que pueden venir atrasados: el módulo muestra la fecha.
+- **The Gear Spreadsheet** (en `data/gearsheet/`): el robot la descarga; todavía no la usa ningún módulo.
+- **Vendedores semanales**: enlace a [SHD Intel](https://shd.gg/vendors). Sus términos no permiten republicar su base de datos, así que la herramienta no copia esos datos: solo los abre en una pestaña nueva.
 - Los máximos de atributos no consideran Expertise ni Prototype.
+
+## Agregar un enlace al menú
+
+En `modules/enlaces.js`, copiá un bloque `App.registerLink({...})` y cambiá `id`, `name`, `icon`, `url`, `description` y `order` (la posición entre los módulos).

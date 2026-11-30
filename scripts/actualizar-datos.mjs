@@ -1,7 +1,7 @@
 /* =========================================================
    Robot de datos de Base de Operaciones
    Lo corre GitHub Actions cada 3 horas (.github/workflows/actualizar-datos.yml).
-   Baja las tablas de BuildStation y los vendedores semanales y los guarda en data/.
+   Baja las tablas de BuildStation y The Gear Spreadsheet y las guarda en data/.
    Solo reescribe un archivo si su contenido cambió; si una fuente falla,
    conserva la última copia buena.
    Uso local: node scripts/actualizar-datos.mjs
@@ -13,7 +13,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
 const BS = process.env.BS_BASE || 'https://buildstation.app/api/td2/v2/data/mx/';
-const VENDOR_BASES = (process.env.VENDOR_BASES || 'http://rubenalamina.mx/division/,https://mxswat.github.io/mx-division-builds/vendors/').split(',');
 
 // Tablas que usa el constructor de mxswat (algunas quedan listas para módulos futuros)
 const TABLES = [
@@ -22,7 +21,6 @@ const TABLES = [
   'gearAttributes', 'gearMods', 'gearTalents', 'brandsetBonuses', 'brands',
   'specialization', 'skill', 'skillMods', 'skillStats', 'statsMapping'
 ];
-const VENDORS = ['weapons', 'gear', 'mods'];
 
 // The Gear Spreadsheet (canal #build-advice del Discord de The Division 2): la base más al día.
 const SHEET_ID = process.env.GEARSHEET_ID || '1nrPBmOrtpkEW1j5fbcRT7L-AXgsGOqMqxXoVtopsiGM';
@@ -74,14 +72,6 @@ async function get(url, timeoutMs = 30000) {
 }
 
 const validCsv = (t) => !/^\s*</.test(t) && t.split(/\r?\n/).filter((l) => l.includes(',')).length >= 3;
-function validVendorJson(t) {
-  try {
-    const d = JSON.parse(t);
-    return Array.isArray(d) && d.length > 0;
-  } catch {
-    return false;
-  }
-}
 
 async function readOr(path, fallback) {
   try { return await readFile(path, 'utf8'); } catch { return fallback; }
@@ -128,11 +118,6 @@ async function main() {
   const csvRows = (t) => Math.max(0, t.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   for (const t of TABLES) {
     await save('buildstation/' + t + '.csv', [{ url: BS + t, label: 'BuildStation' }], validCsv, csvRows);
-  }
-  for (const v of VENDORS) {
-    await save('vendors/' + v + '.json',
-      VENDOR_BASES.map((b) => ({ url: b + v + '.json', label: b.includes('rubenalamina') ? 'rubenalamina.mx' : 'mxswat' })),
-      validVendorJson, (t) => JSON.parse(t).length);
   }
 
   // The Gear Spreadsheet: cada pestaña como CSV crudo (los módulos la interpretan)

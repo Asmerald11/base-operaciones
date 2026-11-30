@@ -470,7 +470,7 @@ App.register({
           el('summary', { class: 'muted', style: { cursor: 'pointer' } },
             'Diagnóstico del robot: ' + Object.values(i.checks).filter((w) => w.length).length + ' de ' + Object.keys(i.checks).length + ' ítems clave encontrados'),
           el('div', { class: 'row', style: { marginTop: '8px' } }, Object.entries(i.checks).map(([item, where]) => {
-            const groups = [...new Set(where.map((w) => w.split('/')[0]))].map((g) => ({ buildstation: 'BuildStation', gearsheet: 'Gear Spreadsheet', vendors: 'vendedores' })[g] || g);
+            const groups = [...new Set(where.map((w) => w.split('/')[0]))].map((g) => ({ buildstation: 'BuildStation', gearsheet: 'Gear Spreadsheet' })[g] || g);
             return el('span', { class: 'tag', title: where.join('\n') || 'No aparece en ninguna fuente', style: { color: where.length ? 'var(--ok)' : 'var(--danger)' } },
               (where.length ? '✔ ' : '✖ ') + item + (groups.length ? ' · ' + groups.join(', ') : ''));
           }))) : null,

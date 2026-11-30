@@ -9,15 +9,21 @@ App.register({
   render(container, { app }) {
     const el = app.el;
     const others = app.modules().filter((m) => m.id !== 'inicio');
+    const links = app.links();
+    // tarjetas de módulos y de enlaces externos, en el mismo orden que el menú
+    const entries = [...others.map((m) => ({ m })), ...links.map((l) => ({ l }))]
+      .sort((a, b) => ((a.m || a.l).order ?? 100) - ((b.m || b.l).order ?? 100));
+    const icon = (txt) => el('div', { style: { fontSize: '1.6rem', marginBottom: '6px' } }, txt);
 
     container.append(
       el('p', { class: 'muted' }, 'Elegí una herramienta. Todo lo que cargues se guarda en este navegador.'),
-      others.length
-        ? el('div', { class: 'grid' }, others.map((m) =>
-            el('div', { class: 'card clickable', onclick: () => app.go(m.id) },
-              el('div', { style: { fontSize: '1.6rem', marginBottom: '6px' } }, m.icon || '•'),
-              el('h3', null, m.name),
-              el('p', { class: 'muted small' }, m.description || ''))))
+      entries.length
+        ? el('div', { class: 'grid' }, entries.map(({ m, l }) => m
+            ? el('div', { class: 'card clickable', onclick: () => app.go(m.id) },
+                icon(m.icon || '•'), el('h3', null, m.name), el('p', { class: 'muted small' }, m.description || ''))
+            : el('a', { class: 'card clickable card-link', href: l.url, target: '_blank', rel: 'noopener noreferrer' },
+                icon(l.icon || '↗'), el('h3', null, l.name, el('span', { class: 'nav-ext' }, ' ↗')),
+                el('p', { class: 'muted small' }, (l.description || '') + ' Se abre en una pestaña nueva.'))))
         : el('div', { class: 'card' }, 'Todavía no hay módulos cargados.'),
 
       el('div', { class: 'card', style: { marginTop: '24px' } },

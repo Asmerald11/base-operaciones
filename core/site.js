@@ -21,7 +21,7 @@
   const isHttp = /^https?:$/.test(location.protocol);
 
   /**
-   * Fuentes para un archivo de data/ (ej: 'vendors/gear.json').
+   * Fuentes para un archivo de data/ (ej: 'buildstation/chest.csv').
    * 1) raw.githubusercontent.com del repo: ve los cambios del robot apenas los sube.
    * 2) la copia publicada junto a la página (GitHub Pages o servidor local).
    */
