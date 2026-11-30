@@ -334,7 +334,7 @@
 
   /* ---------- API pública ---------- */
   const App = {
-    version: '0.6.0',
+    version: '0.6.1',
 
     /** Registra un módulo: { id, name, icon, description, order, render(container, ctx) } */
     register(mod) {

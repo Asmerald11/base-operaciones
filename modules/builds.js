@@ -15,6 +15,8 @@ App.register({
     let alive = true;
 
     const WEAPON_SLOTS = ['primary', 'secondary', 'sidearm'];
+    // contra qué le pegás y qué talentos condicionales contás como activos (se guarda por build)
+    const SIT_DEFAULT = { target: 'armor', outOfCover: false, twd: 0, amp: '' };
     const WEAPON_SLOT_ES = { primary: 'Arma principal', secondary: 'Arma secundaria', sidearm: 'Pistola' };
     const LONG_GUNS = td2.WEAPON_TYPES.filter((t) => t !== 'Pistol');
     const typesFor = (ws) => ws === 'sidearm' ? ['Pistol'] : LONG_GUNS;
@@ -23,11 +25,15 @@ App.register({
     const emptyBuild = (name) => ({
       id: app.uid(), name, created: Date.now(), updated: Date.now(),
       gear: Object.fromEntries(td2.SLOTS.map((s) => [s, null])),
-      weapons: Object.fromEntries(WEAPON_SLOTS.map((w) => [w, null]))
+      weapons: Object.fromEntries(WEAPON_SLOTS.map((w) => [w, null])),
+      situation: Object.assign({}, SIT_DEFAULT)
     });
     let builds = store.get('list', []);
     const st = Object.assign({ current: null, sel: 'gear:Chest' }, store.get('state', {}));
-    for (const b of builds) for (const s of td2.SLOTS) App.piezas.upgradeGear(b.gear[s]);
+    for (const b of builds) {
+      for (const s of td2.SLOTS) App.piezas.upgradeGear(b.gear[s]);
+      b.situation = Object.assign({}, SIT_DEFAULT, b.situation || {});
+    }
 
     const current = () => builds.find((b) => b.id === st.current) || null;
     const saveAll = () => {
@@ -39,6 +45,20 @@ App.register({
     const selParts = () => { const [kind, key] = st.sel.split(':'); return { kind, key }; };
     const pieceAt = (b, kind, key) => kind === 'gear' ? b.gear[key] : b.weapons[key];
     const setPiece = (b, kind, key, v) => { if (kind === 'gear') b.gear[key] = v; else b.weapons[key] = v; };
+    const itemOf = (kind, p) => p ? (kind === 'gear' ? model.gearItem(p.key) : model.weaponItem(p.key)) : null;
+    const slotName = (kind, key) => kind === 'gear' ? td2.SLOT_ES[key] : WEAPON_SLOT_ES[key];
+
+    /* ---------- Regla del juego: un exótico de armadura y un exótico de arma ---------- */
+    function exoticsIn(b, kind) {
+      return (kind === 'gear' ? td2.SLOTS : WEAPON_SLOTS)
+        .map((k) => ({ key: k, piece: pieceAt(b, kind, k) }))
+        .filter((x) => { const it = itemOf(kind, x.piece); return it && it.quality === 'Exotic'; });
+    }
+    /** Motivo por el que no se puede poner un exótico en esta ranura (o null) */
+    function exoticBlock(b, kind, key) {
+      const other = exoticsIn(b, kind).find((x) => x.key !== key);
+      return other ? 'Ya tenés un exótico: ' + other.piece.name + ' (' + slotName(kind, other.key) + ')' : null;
+    }
 
     /* ---------- Estructura ---------- */
     const infoBox = el('div', { class: 'card stack' }, el('p', { class: 'muted', style: { margin: 0 } }, 'Cargando catálogo de ítems…'));
@@ -130,10 +150,12 @@ App.register({
       const { kind, key } = selParts();
       const piece = pieceAt(b, kind, key);
       const onReplace = (nb) => { setPiece(b, kind, key, nb); saveAll(); draw(); };
+      const block = exoticBlock(b, kind, key);
+      const disabled = (item) => item.quality === 'Exotic' && block ? block : null;
       handle = kind === 'gear'
-        ? ed.gear(piece, { items: cat.gearItems.filter((i) => i.slot === key), onReplace,
+        ? ed.gear(piece, { items: cat.gearItems.filter((i) => i.slot === key), onReplace, disabled,
             placeholder: 'Buscar ' + td2.SLOT_ES[key].toLowerCase() + ': nombre, marca o talento' })
-        : ed.weapon(piece, { items: cat.weapons.filter((w) => typesFor(key).includes(w.type)), onReplace,
+        : ed.weapon(piece, { items: cat.weapons.filter((w) => typesFor(key).includes(w.type)), onReplace, disabled,
             placeholder: key === 'sidearm' ? 'Buscar pistola: nombre o talento' : 'Buscar arma: nombre, tipo, modelo o talento' });
 
       // inventario compartido
@@ -145,7 +167,11 @@ App.register({
         if (kind === 'gear') App.piezas.upgradeGear(nb); else model.upgradeWeapon(nb);
         setPiece(b, kind, key, nb); saveAll(); draw(); app.toast('Cargada del inventario: ' + nb.name, 'ok');
       } }, el('option', { value: '' }, inv.length ? '— Cargar del inventario (' + inv.length + ') —' : 'Inventario vacío para esta ranura'),
-        inv.map((x) => el('option', { value: x.id }, x.build.name + (kind === 'weapon' ? ' · ' + (td2.WEAPON_ES[x.wtype] || x.wtype) : ''))));
+        inv.map((x) => {
+          const off = disabled(itemOf(kind, x.build) || { quality: '' });
+          return el('option', { value: x.id, disabled: !!off, title: off || '' },
+            x.build.name + (kind === 'weapon' ? ' · ' + (td2.WEAPON_ES[x.wtype] || x.wtype) : '') + (off ? ' — ya tenés un exótico' : ''));
+        }));
       invSel.disabled = !inv.length;
 
       const item = piece ? (kind === 'gear' ? model.gearItem(piece.key) : model.weaponItem(piece.key)) : null;
@@ -161,8 +187,36 @@ App.register({
             } }, '💾 Guardar en inventario') : null,
             piece ? el('button', { class: 'btn btn-ghost btn-sm btn-danger', onclick: () => { setPiece(b, kind, key, null); saveAll(); draw(); } }, 'Quitar') : null)),
         invSel,
-        handle.el);
+        handle.el,
+        kind === 'weapon' && piece ? (dmgBox = el('div', { class: 'bld-dmg' })) : (dmgBox = null));
       handle.refresh();
+      drawDamageBox();
+    }
+
+    /* ---------- Daño de las armas con este build ---------- */
+    let dmgBox = null;
+    const int = (v) => Math.round(v).toLocaleString('es-AR');
+    const pct1 = (v) => (Math.round(v * 10) / 10).toLocaleString('es-AR') + '%';
+    const damageFor = (b, ws) => model.buildDamage(b.gear, b.weapons[ws], b.situation);
+
+    /** Panel completo del arma elegida, debajo del editor */
+    function drawDamageBox() {
+      if (!dmgBox) return;
+      const b = current();
+      const { key } = selParts();
+      const d = damageFor(b, key);
+      if (!d) { app.fill(dmgBox); return; }
+      const row = (label, v, note) => el('div', { class: 'bld-dmg-row' }, el('span', null, label), el('strong', null, v), note ? el('span', { class: 'muted small' }, note) : null);
+      app.fill(dmgBox,
+        el('div', { class: 'stat-label' }, 'Daño con este build · ' + (b.situation.target === 'armor' ? 'contra armadura' : 'contra salud') + (b.situation.outOfCover ? ', fuera de cobertura' : '')),
+        row('Cuerpo', int(d.body)), row('Crítico', int(d.crit)), row('Headshot', int(d.head)), row('Headshot crítico', int(d.headCrit)),
+        row('Promedio por bala', int(d.avg), 'con ' + pct1(d.chc) + ' de crítico'),
+        d.chcExcess > 0 ? el('div', { class: 'cr-warn' }, '⚠ Tu crítico llega a ' + pct1(d.chcRaw) + ': sobran ' + pct1(d.chcExcess) + ' por encima del tope de 60%. Conviene cambiarlo por daño crítico.') : null,
+        row('Daño crítico total', pct1(d.chd)), row('Daño headshot total', pct1(d.hsd)),
+        el('div', { class: 'cr-sep' }, 'Cargador y DPS'),
+        row('Cargador', int(d.base.mag), 'balas'), row('RPM', int(d.base.rpm)), row('Recarga', (d.base.reload / 1000).toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' s'),
+        row('Daño por cargador', int(d.perMag)), row('DPS en ráfaga', int(d.burst)), row('DPS sostenido', int(d.sustained), 'con recarga'),
+        el('p', { class: 'muted small', style: { margin: 0 } }, 'Suma esta arma más las 6 piezas y los bonos de marca y set activos. No cuenta todavía reloj SHD, especialización ni talentos condicionales (estos últimos cargalos en "Situación").'));
     }
 
     /* ---------- Resumen del build ---------- */
@@ -170,7 +224,6 @@ App.register({
       const b = current();
       if (!b) { app.fill(summaryCol, el('div', { class: 'cmp-mid-title' }, 'Resumen')); return; }
       const pieces = td2.SLOTS.map((s) => b.gear[s]).filter(Boolean);
-      const items = pieces.map((p) => ({ p, item: model.gearItem(p.key) })).filter((x) => x.item);
 
       // núcleos por color
       const cores = { O: 0, D: 0, U: 0 };
@@ -188,15 +241,11 @@ App.register({
       const stats = [...totals.keys()].sort((x, y) => order(x) - order(y) || x.localeCompare(y));
 
       // marcas y sets: cuántas piezas de cada uno y qué bonos están activos
-      const count = new Map();
-      for (const { item } of items) if (item.brand && item.brand !== 'Exotic' && !item.custom) count.set(item.brand, (count.get(item.brand) || 0) + 1);
-      const brandBlocks = [...count.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([brand, n]) => {
-        const tiers = cat.brands[brand] || [];
-        const isSet = items.some(({ item }) => item.brand === brand && item.quality === 'Gearset');
+      const brandBlocks = model.brandCounts(b.gear).map(({ brand, n, tiers, isSet }) => {
         return el('div', { class: 'bld-brand' },
           el('div', { class: 'row', style: { justifyContent: 'space-between' } },
             el('strong', null, brand), el('span', { class: 'muted small' }, n + ' pieza' + (n === 1 ? '' : 's') + (isSet ? ' · set' : ''))),
-          tiers.length ? tiers.map((t) => el('div', { class: 'small bld-tier' + (n >= t.pieces ? ' on' : '') },
+          tiers.length ? tiers.map((t) => el('div', { class: 'small bld-tier' + (t.on ? ' on' : '') },
             el('span', { class: 'bld-tier-n' }, t.pieces + (t.pieces === 1 ? ' pieza' : ' piezas')),
             el('span', null, t.bonuses.map((x) => '+' + x.val.toLocaleString('es-AR') + '% ' + x.stat).join(' · ') + (t.talent && !t.bonuses.length ? 'Talento: ' + t.talent.split('\n')[0] : '')))) : el('div', { class: 'muted small' }, 'Sin bonos en el catálogo.'));
       });
@@ -207,12 +256,22 @@ App.register({
       for (const w of WEAPON_SLOTS) if (b.weapons[w] && b.weapons[w].talent) talents.push([WEAPON_SLOT_ES[w], b.weapons[w].talent]);
 
       const avg = qualities.length ? Math.round(qualities.reduce((a, x) => a + x, 0) / qualities.length) : null;
+
+      // builds armados antes de la regla de exóticos
+      const warns = [];
+      for (const [kind, what] of [['gear', 'armadura'], ['weapon', 'arma']]) {
+        const ex = exoticsIn(b, kind);
+        if (ex.length > 1) warns.push('Tenés ' + ex.length + ' exóticos de ' + what + ' (' + ex.map((x) => x.piece.name).join(', ') + '). El juego deja equipar uno solo: quitá los que sobren.');
+      }
+
       app.fill(summaryCol,
         el('div', { class: 'cmp-mid-title' }, 'Resumen'),
+        warns.map((w) => el('div', { class: 'cr-warn bld-warn' }, '⚠ ' + w)),
         el('div', { class: 'bld-cores-row' },
           [['O', 'Daño de arma'], ['D', 'Armadura'], ['U', 'Skill Tier']].map(([t, label]) =>
             el('div', { class: 'bld-core-count' }, el('strong', null, String(cores[t])), el('span', { class: 'a-dot t-' + t + ' small' }, label)))),
         el('div', { class: 'small muted' }, pieces.length + ' de 6 piezas' + (avg !== null ? ' · tirada promedio ' + avg + '%' : '')),
+        damageSection(b),
         el('div', { class: 'cr-sep' }, 'Atributos sumados'),
         stats.length ? el('div', { class: 'bld-stats' }, stats.map((s) => el('div', { class: 'bld-stat' },
           el('span', { class: 'a-dot t-' + (td2.CORE_TYPE[s] || model.typeOf(s)) }, s), el('strong', null, td2.fmt(s, totals.get(s))))))
@@ -223,7 +282,43 @@ App.register({
         talents.length ? talents.map(([where, t]) => el('div', { class: 'bld-talent' }, el('span', { class: 'muted small' }, where), el('strong', null, t),
           el('span', { class: 'tal-tags' }, cat.talentTags(t).map((x) => el('span', { class: 'tag tal-' + x, title: App.danio.TALENT_TAGS[x].help }, App.danio.TALENT_TAGS[x].label)))))
           : el('p', { class: 'muted small' }, 'Sin talentos todavía.'),
-        el('p', { class: 'muted small cmp-foot' }, 'Suma núcleos, atributos y mods de las piezas. Los bonos de marca y set se marcan activos según cuántas piezas tenés. Próximamente: daño de cada arma con este build, reloj SHD y especialización.'));
+        el('p', { class: 'muted small cmp-foot' }, 'Suma núcleos, atributos y mods de las piezas. Los bonos de marca y set se marcan activos según cuántas piezas tenés. Próximamente: reloj SHD y especialización.'));
+    }
+
+    /** Situación del build + daño resumido de cada arma */
+    function damageSection(b) {
+      const sit = b.situation;
+      const changed = () => { saveAll(); drawLive(); };
+      const target = el('select', { onchange: (e) => { sit.target = e.target.value; changed(); } },
+        el('option', { value: 'armor' }, 'Armadura'), el('option', { value: 'health' }, 'Salud'));
+      target.value = sit.target;
+      const cover = el('input', { type: 'checkbox', checked: !!sit.outOfCover, onchange: (e) => { sit.outOfCover = e.target.checked; changed(); } });
+      const twd = el('input', { type: 'number', class: 'num', min: 0, step: 0.1, value: sit.twd || 0, title: 'Talentos "total weapon damage" que contás como activos',
+        onchange: (e) => { sit.twd = Math.max(0, Number(e.target.value) || 0); changed(); } });
+      const amp = el('input', { type: 'text', value: sit.amp || '', placeholder: 'ej: 20, 25', title: 'Talentos "amplifies" activos: uno por talento, separados por coma',
+        onchange: (e) => { sit.amp = e.target.value; changed(); } });
+      const cards = WEAPON_SLOTS.filter((w) => b.weapons[w]).map((w) => {
+        const d = damageFor(b, w);
+        return el('button', { class: 'bld-wcard' + (st.sel === 'weapon:' + w ? ' active' : ''), onclick: () => { st.sel = 'weapon:' + w; saveAll(); drawSlots(); drawEditor(); drawSummary(); } },
+          el('div', { class: 'row', style: { justifyContent: 'space-between' } }, el('strong', null, b.weapons[w].name), el('span', { class: 'muted small' }, WEAPON_SLOT_ES[w])),
+          d ? el('div', { class: 'bld-wnums' },
+            el('div', null, el('span', { class: 'muted small' }, 'Promedio/bala'), el('strong', null, int(d.avg))),
+            el('div', null, el('span', { class: 'muted small' }, 'HS crítico'), el('strong', null, int(d.headCrit))),
+            el('div', null, el('span', { class: 'muted small' }, 'DPS sostenido'), el('strong', null, int(d.sustained)))) : el('span', { class: 'muted small' }, 'Sin datos de daño'),
+          d && d.chcExcess > 0 ? el('div', { class: 'small', style: { color: 'var(--a-util)' } }, '⚠ crítico ' + pct1(d.chcRaw) + ' (tope 60%)') : null);
+      });
+      return [
+        el('div', { class: 'cr-sep' }, 'Daño por arma'),
+        el('details', { class: 'bld-sit', open: !!st.sitOpen, ontoggle: (e) => { st.sitOpen = e.target.open; store.set('state', st); } },
+          el('summary', null, 'Situación: ' + (sit.target === 'armor' ? 'armadura' : 'salud') + (sit.outOfCover ? ', fuera de cobertura' : '') +
+            (sit.twd ? ', total ' + sit.twd + '%' : '') + (App.danio.parseAmp(sit.amp).length ? ', amplificado ' + App.danio.parseAmp(sit.amp).join(' × ') + '%' : '')),
+          el('div', { class: 'bld-sit-grid' },
+            el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Le pegás a'), target),
+            el('label', { class: 'proto-toggle' }, cover, el('span', null, 'Fuera de cobertura')),
+            el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Daño total de arma %'), twd),
+            el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Amplificados %'), amp))),
+        cards.length ? cards : el('p', { class: 'muted small' }, 'Cargá un arma para ver su daño con este build.')
+      ];
     }
 
     /* ---------- Dibujo ---------- */
@@ -241,6 +336,7 @@ App.register({
       drawSlots();
       drawSummary();
       if (handle) handle.refresh();
+      drawDamageBox();
     }
 
     function setCatalog(next) {
@@ -248,7 +344,11 @@ App.register({
       model = App.piezas.create(cat);
       ed = App.editor.create(model, {
         changed: (full) => { saveAll(); full ? draw() : drawLive(); },
-        context: () => null      // 0.6.1: el resto del build como contexto de daño
+        // el resto del build como contexto de daño del arma elegida (para "A mejorar")
+        context: () => {
+          const b = current(); const { kind, key } = selParts();
+          return b && kind === 'weapon' && b.weapons[key] ? model.buildContext(b.gear, b.weapons[key], b.situation) : null;
+        }
       });
       for (const b of builds) for (const w of WEAPON_SLOTS) model.upgradeWeapon(b.weapons[w]);
     }

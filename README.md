@@ -84,6 +84,8 @@ base-operaciones/
 - 6 ranuras de equipo y 3 de armas (principal, secundaria, pistola), con el mismo editor del Comparador.
 - Cargá cualquier ranura desde el Inventario o guardá lo que armaste.
 - Resumen: núcleos por color, atributos sumados, tirada promedio, bonos de marca y set activos y talentos.
+- Daño de cada arma con el build completo (piezas + bonos de marca y set activos), según la situación: armadura o salud, fuera de cobertura y talentos condicionales activos.
+- Un solo exótico de armadura y un solo exótico de arma, como en el juego.
 
 ## Agregar un módulo
 

@@ -34,7 +34,9 @@
      * Selector de ítems con buscador: escribís parte del nombre, la marca o el talento.
      * Flechas para moverte, Enter para elegir, Esc para cerrar.
      */
-    function itemPicker(items, value, onchange, placeholder) {
+    /** disabled(item): devuelve el motivo si ese ítem no se puede elegir (ej: ya hay otro exótico), o null */
+    function itemPicker(items, value, onchange, placeholder, disabled) {
+      const why = (i) => (disabled ? disabled(i) : null);
       const order = [...td2.QUALITY_ORDER, ...new Set(items.map((i) => i.quality).filter((q) => !td2.QUALITY_ORDER.includes(q)))];
       const sorted = order.flatMap((q) => items.filter((i) => i.quality === q).sort((a, b) => a.name.localeCompare(b.name)));
       const label = (i) => i.name + (i.variant && i.variant !== i.name ? ' (' + i.variant + ')' : '');
@@ -83,12 +85,13 @@
             nodes.push(el('div', { class: 'picker-group', role: 'presentation' }, td2.QUALITY_ES[i.quality] || i.quality));
             lastQ = i.quality;
           }
+          const off = why(i);
           nodes.push(el('div', {
-            class: 'picker-opt pq-' + i.quality.replace(/\s/g, '') + (i.key === value ? ' is-current' : ''),
-            role: 'option', id: id + '-' + idx, 'data-idx': idx,
+            class: 'picker-opt pq-' + i.quality.replace(/\s/g, '') + (i.key === value ? ' is-current' : '') + (off ? ' is-disabled' : ''),
+            role: 'option', id: id + '-' + idx, 'data-idx': idx, 'aria-disabled': off ? 'true' : 'false', title: off || '',
             onmousedown: (e) => { e.preventDefault(); choose(i); },
             onmousemove: () => { if (active !== idx) { active = idx; highlight(); } }
-          }, el('span', { class: 'picker-name' }, label(i)), el('span', { class: 'picker-meta' }, meta(i))));
+          }, el('span', { class: 'picker-name' }, label(i)), el('span', { class: 'picker-meta' }, off ? '⛔ ' + off : meta(i))));
         });
         list.replaceChildren(...(nodes.length ? nodes : [el('div', { class: 'picker-empty' }, 'Nada coincide con "' + q + '".')]));
         const ci = words.length ? -1 : visible.findIndex((i) => i.key === value);
@@ -112,6 +115,7 @@
         input.value = current ? label(current) : '';
       }
       function choose(i) {
+        if (why(i)) return;     // no se puede elegir: el motivo ya se ve en la lista
         closeList();
         if (i.key !== value) onchange(i.key);
       }
@@ -273,7 +277,7 @@
       const h = { el: body, b, isGear: true, rows: new Map(), weakBox: null, baseGrid: null };
       h.refresh = () => refreshHandle(h);
 
-      body.append(itemPicker(o.items, b && b.key, (key) => o.onReplace(defaultGear(gearItem(key))), o.placeholder));
+      body.append(itemPicker(o.items, b && b.key, (key) => o.onReplace(defaultGear(gearItem(key))), o.placeholder, o.disabled));
 
       if (!b || !item) {
         body.append(el('p', { class: 'muted small' }, 'Elegí una pieza del catálogo o "Pieza personalizada" para cargar una nueva.'));
@@ -356,7 +360,7 @@
       const h = { el: body, b, isGear: false, rows: new Map(), weakBox: null, baseGrid: null };
       h.refresh = () => refreshHandle(h);
 
-      body.append(itemPicker(o.items, b && b.key, (key) => o.onReplace(defaultWeapon(weaponItem(key))), o.placeholder || 'Buscar arma: nombre, modelo o talento'));
+      body.append(itemPicker(o.items, b && b.key, (key) => o.onReplace(defaultWeapon(weaponItem(key))), o.placeholder || 'Buscar arma: nombre, modelo o talento', o.disabled));
 
       if (!b || !w) {
         body.append(el('p', { class: 'muted small' }, 'Elegí un arma del catálogo o "Arma personalizada".'));

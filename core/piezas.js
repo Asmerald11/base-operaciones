@@ -124,9 +124,11 @@
      */
     // atributos y núcleos que también cambian la base (cadencia, recarga, cargador, alcance)
     const ATTR_BASE = { 'Rate of Fire %': 'rpm', 'Reload Speed %': 'reload', 'Reload Speed': 'reload', 'Optimal Range': 'range', 'Magazine Size %': 'magPct', 'Mag Size %': 'magPct' };
-    function weaponEffective(b) {
+    /** extra: % que suma el resto del build a cadencia, recarga, cargador y alcance (se suman con los del arma) */
+    function weaponEffective(b, extra) {
       const base = Object.assign({}, b.base);
-      const pct = { rpm: 0, reload: 0, range: 0, magPct: 0 };
+      const x = extra || {};
+      const pct = { rpm: x.rpm || 0, reload: x.reload || 0, range: x.range || 0, magPct: x.magPct || 0 };
       let extraRounds = 0;
       const stats = new Map();
       const notes = [];
@@ -163,7 +165,7 @@
       return { base, stats, notes, w, hsMerged };
     }
 
-    function weaponTotals(b) {
+    function weaponTotals(b, extra) {
       const out = new Map();
       if (!b) return { totals: out, quality: null };
       const w = weaponItem(b.key);
@@ -172,7 +174,7 @@
         [b.core2.stat, b.core2.val, range(b.core2.stat, w && !w.custom ? w.core2Max : cat.weaponCore2Max(w ? w.type : '', b.core2.stat), b, w).max],
         [b.attr.stat, b.attr.val, b.attr.stat ? range(b.attr.stat, cat.weaponAttrMax(b.attr.stat), b, w).max : 1]
       ].filter(([s, , m]) => s && m);
-      const eff = weaponEffective(b);
+      const eff = weaponEffective(b, extra);
       for (const [s, v] of entries) {
         if (eff.hsMerged && s === 'Headshot Damage') continue;   // ya está en el daño headshot del arma
         if (ATTR_BASE[s]) continue;                              // ya está en cadencia, recarga, cargador o alcance
@@ -237,13 +239,71 @@
 
     /** Cuánto mejora el daño del arma si esa tirada llega al máximo (con "Tu build") */
     function maxGain(b, key, max, ctx) {
-      const now = damageOf(b, weaponTotals(b), ctx);
+      const extra = ctx && ctx.base;
+      const now = damageOf(b, weaponTotals(b, extra), ctx);
       const copy = JSON.parse(JSON.stringify(b));
       copy[key].val = max;
-      const best = damageOf(copy, weaponTotals(copy), ctx);
+      const best = damageOf(copy, weaponTotals(copy, extra), ctx);
       if (!now || !best || !now.sustained) return null;
       const avg = (best.avg / now.avg - 1) * 100, sustained = (best.sustained / now.sustained - 1) * 100;
       return sustained >= 0.05 || avg >= 0.05 ? { avg, sustained } : null;
+    }
+
+    /* ---------- Build completo: lo que suman las 6 piezas ---------- */
+    /** Cuántas piezas hay de cada marca o set, y qué bonos están activos */
+    function brandCounts(gearMap) {
+      const count = new Map();
+      for (const p of Object.values(gearMap || {})) {
+        const item = p ? gearItem(p.key) : null;
+        if (item && item.brand && item.brand !== 'Exotic' && !item.custom) count.set(item.brand, (count.get(item.brand) || 0) + 1);
+      }
+      return [...count.entries()].map(([brand, n]) => {
+        const tiers = (cat.brands[brand] || []).map((t) => Object.assign({ on: n >= t.pieces }, t));
+        return { brand, n, tiers, isSet: Object.values(gearMap).some((p) => p && gearItem(p.key) && gearItem(p.key).brand === brand && gearItem(p.key).quality === 'Gearset') };
+      }).sort((x, y) => y.n - x.n || x.brand.localeCompare(y.brand));
+    }
+
+    /** Suma de stats del build: núcleos, atributos y mods de las piezas + bonos de marca y set activos */
+    function buildStats(gearMap) {
+      const stats = new Map();
+      const addStat = (s, v) => stats.set(s, (stats.get(s) || 0) + (Number(v) || 0));
+      for (const p of Object.values(gearMap || {})) if (p) for (const [s, v] of gearTotals(p).totals) addStat(s, v);
+      for (const b of brandCounts(gearMap)) for (const t of b.tiers) if (t.on) for (const x of t.bonuses) addStat(x.stat, x.val);
+      return stats;
+    }
+
+    // stats del equipo que cambian la base del arma
+    const GEAR_BASE = { 'Rate of Fire %': 'rpm', 'Rate of Fire': 'rpm', 'Reload Speed %': 'reload', 'Reload Speed': 'reload', 'Magazine Size %': 'magPct' };
+    const TYPE_DAMAGE = /^(Assault Rifle|SMG|LMG|Rifle|Marksman Rifle|Shotgun|Pistol) Damage$/;
+
+    /**
+     * Contexto de daño de un arma dentro de un build: lo que le suma el resto del equipo.
+     * opts: { target, outOfCover, twd, amp } (situación y talentos activos que cargás a mano)
+     * Devuelve { bonuses, situation, base } para damageOf / weaponTotals.
+     */
+    function buildContext(gearMap, weaponB, opts) {
+      const o = opts || {};
+      const w = weaponB ? weaponItem(weaponB.key) : null;
+      const bonuses = D.empty();
+      const base = { rpm: 0, reload: 0, magPct: 0 };
+      for (const [s, v] of buildStats(gearMap)) {
+        if (GEAR_BASE[s]) { base[GEAR_BASE[s]] += v; continue; }
+        // el daño de un tipo de arma solo cuenta si es el tipo de esta arma
+        if (TYPE_DAMAGE.test(s) && (!w || s !== w.type + ' Damage')) continue;
+        D.add(bonuses, s, v);
+      }
+      bonuses.twd += Number(o.twd) || 0;
+      bonuses.amp.push(...D.parseAmp(o.amp));
+      return { bonuses, base, situation: { target: o.target || 'armor', outOfCover: !!o.outOfCover } };
+    }
+
+    /** Daño completo de un arma en un build (por bala, cargador, DPS) */
+    function buildDamage(gearMap, weaponB, opts) {
+      if (!weaponB) return null;
+      const ctx = buildContext(gearMap, weaponB, opts);
+      const T = weaponTotals(weaponB, ctx.base);
+      const d = damageOf(weaponB, T, ctx);
+      return d ? Object.assign(d, { base: T.base, ctx }) : null;
     }
 
     const WEAK_ACTION = {
@@ -258,7 +318,8 @@
       gearItem, defaultGear, gearTotals, upgradeGear,
       weaponItem, defaultWeapon, defaultWeaponMods, upgradeWeapon,
       MOD_BASE, MOD_NOTE, ATTR_BASE, modLabel, modText, weaponEffective, weaponTotals,
-      weaponBonuses, damageOf, weakestRoll, maxGain, WEAK_ACTION
+      weaponBonuses, damageOf, weakestRoll, maxGain, WEAK_ACTION,
+      brandCounts, buildStats, buildContext, buildDamage
     };
   }
 

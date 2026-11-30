@@ -4,6 +4,14 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.6.1 — 30/11/2026
+- Builds: daño de cada arma con el build completo. Suma el arma (núcleos, atributo, mods, Expertise) más las 6 piezas y los bonos de marca y set activos. El daño de un tipo de arma (ej: "Assault Rifle Damage") solo cuenta para ese tipo, y la cadencia, recarga y cargador que dan las piezas o los sets cambian la base del arma.
+- Builds: "Situación" por build (contra armadura o salud, objetivo fuera de cobertura y talentos condicionales activos: daño total y amplificados). En el resumen, una tarjeta por arma con promedio por bala, headshot crítico y DPS sostenido; al elegir un arma, el panel completo debajo del editor. Aviso si el crítico pasa el tope de 60%.
+- Builds: "A mejorar" de las armas calcula la ganancia con el build como contexto.
+- Builds: regla del juego de un solo exótico de armadura y un solo exótico de arma. En el buscador y en el inventario, el segundo exótico aparece bloqueado con el motivo. Si un build guardado antes ya tiene dos, el resumen lo avisa.
+- Core: `piezas.js` suma `brandCounts`, `buildStats`, `buildContext` y `buildDamage` (los podrá usar el Comparador para tomar un build como "Tu build"). El buscador del editor acepta ítems bloqueados con motivo.
+- Todavía no se cuentan reloj SHD, especialización ni manejo de arma.
+
 ## 0.6.0 — 30/11/2026
 - Nuevo módulo **Builds** (esqueleto): lista de builds (crear, duplicar, renombrar, borrar); 6 ranuras de equipo y 3 de armas (principal, secundaria y pistola); el mismo editor del Comparador en cada ranura; resumen con núcleos por color, atributos sumados de las 6 piezas, tirada promedio, bonos de marca y set (activos según cuántas piezas tenés) y talentos con su etiqueta de daño.
 - Editor de piezas compartido: el buscador, los sliders, Expertise/Prototype, mods, talentos y la tirada a mejorar pasaron del Comparador a `core/editor.js`; los cálculos (totales, base efectiva, bonos de daño, tirada a mejorar) a `core/piezas.js`. El Comparador funciona igual que en la 0.5.6 (se probó con todas sus pruebas).
