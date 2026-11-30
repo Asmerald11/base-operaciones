@@ -1,0 +1,374 @@
+{
+  "lastRun": "2026-11-30T02:06:24.502Z",
+  "lastDataChange": "2026-11-30T02:06:24.502Z",
+  "checks": {
+    "St. Elmo's Engine": [
+      "buildstation/weapon.csv",
+      "buildstation/gearTalents.csv",
+      "gearsheet/weapons.csv",
+      "gearsheet/weapons-named-exotics.csv",
+      "gearsheet/gear-named-exotics.csv"
+    ],
+    "Memento": [
+      "buildstation/backpack.csv",
+      "gearsheet/gear-named-exotics.csv"
+    ],
+    "Iron Will": [
+      "buildstation/chest.csv"
+    ],
+    "Fafnir": [
+      "buildstation/weapon.csv",
+      "buildstation/weaponMods.csv"
+    ],
+    "Ratel": [
+      "buildstation/weapon.csv",
+      "buildstation/weaponMods.csv"
+    ],
+    "Apex Protocol": [
+      "buildstation/mask.csv",
+      "buildstation/chest.csv",
+      "buildstation/backpack.csv",
+      "buildstation/gloves.csv",
+      "buildstation/holster.csv",
+      "buildstation/kneepads.csv",
+      "buildstation/brandsetBonuses.csv",
+      "buildstation/brands.csv"
+    ],
+    "Heartbreaker": [
+      "buildstation/mask.csv",
+      "buildstation/chest.csv",
+      "buildstation/backpack.csv",
+      "buildstation/gloves.csv",
+      "buildstation/holster.csv",
+      "buildstation/kneepads.csv",
+      "buildstation/brandsetBonuses.csv",
+      "buildstation/brands.csv",
+      "gearsheet/gearsets.csv"
+    ],
+    "Hunter's Fury": [
+      "buildstation/mask.csv",
+      "buildstation/chest.csv",
+      "buildstation/backpack.csv",
+      "buildstation/gloves.csv",
+      "buildstation/holster.csv",
+      "buildstation/kneepads.csv",
+      "buildstation/brandsetBonuses.csv",
+      "buildstation/brands.csv",
+      "gearsheet/gearsets.csv"
+    ],
+    "Striker": [
+      "buildstation/mask.csv",
+      "buildstation/chest.csv",
+      "buildstation/backpack.csv",
+      "buildstation/gloves.csv",
+      "buildstation/holster.csv",
+      "buildstation/kneepads.csv",
+      "buildstation/gearTalents.csv",
+      "buildstation/brandsetBonuses.csv",
+      "buildstation/brands.csv",
+      "buildstation/skill.csv",
+      "buildstation/skillStats.csv",
+      "gearsheet/gearsets.csv",
+      "gearsheet/specializations.csv",
+      "gearsheet/skill-list.csv",
+      "gearsheet/skill-info.csv"
+    ]
+  },
+  "gearsheetTabs": {
+    "Weapons": {
+      "file": "gearsheet/weapons.csv",
+      "gid": "0"
+    },
+    "Weapons: Named + Exotics": {
+      "file": "gearsheet/weapons-named-exotics.csv",
+      "gid": "1574559653"
+    },
+    "Weapon Talents": {
+      "file": "gearsheet/weapon-talents.csv",
+      "gid": "89782728"
+    },
+    "Weapon Mods": {
+      "file": "gearsheet/weapon-mods.csv",
+      "gid": "1283569496"
+    },
+    "Gearsets": {
+      "file": "gearsheet/gearsets.csv",
+      "gid": "1925112187"
+    },
+    "Brandsets": {
+      "file": "gearsheet/brandsets.csv",
+      "gid": "1006013297"
+    },
+    "Gear: Named + Exotics": {
+      "file": "gearsheet/gear-named-exotics.csv",
+      "gid": "195186127"
+    },
+    "Gear Talents": {
+      "file": "gearsheet/gear-talents.csv",
+      "gid": "1724618107"
+    },
+    "Attribute Info": {
+      "file": "gearsheet/attribute-info.csv",
+      "gid": "412070318"
+    },
+    "Specializations": {
+      "file": "gearsheet/specializations.csv",
+      "gid": "21310140"
+    },
+    "Skill List": {
+      "file": "gearsheet/skill-list.csv",
+      "gid": "2053261857"
+    },
+    "Skill Info": {
+      "file": "gearsheet/skill-info.csv",
+      "gid": "647931136"
+    }
+  },
+  "files": {
+    "buildstation/weapon.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 341,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/weaponAttributes.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 18,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/weaponTalents.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 318,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/weaponMods.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 267,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/mask.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 80,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/chest.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 98,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/backpack.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 97,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/gloves.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 81,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/holster.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 82,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/kneepads.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 80,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/gearAttributes.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 48,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/gearMods.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 17,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/gearTalents.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 476,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/brandsetBonuses.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 268,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/brands.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 69,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/specialization.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 23,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/skill.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 61,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/skillMods.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 91,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/skillStats.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 293,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "buildstation/statsMapping.csv": {
+      "ok": true,
+      "source": "BuildStation",
+      "rows": 63,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "vendors/weapons.json": {
+      "ok": true,
+      "source": "rubenalamina.mx",
+      "rows": 43,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": "2026-10-22T05:06:09.000Z"
+    },
+    "vendors/gear.json": {
+      "ok": true,
+      "source": "rubenalamina.mx",
+      "rows": 50,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": "2026-10-22T05:05:53.000Z"
+    },
+    "vendors/mods.json": {
+      "ok": true,
+      "source": "rubenalamina.mx",
+      "rows": 54,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": "2026-10-22T05:06:22.000Z"
+    },
+    "gearsheet/weapons.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 321,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/weapons-named-exotics.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 762,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/weapon-talents.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 103,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/weapon-mods.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 102,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/gearsets.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 358,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/brandsets.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 37,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/gear-named-exotics.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 572,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/gear-talents.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 115,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/attribute-info.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 103,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/specializations.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 76,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/skill-list.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 490,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    },
+    "gearsheet/skill-info.csv": {
+      "ok": true,
+      "source": "Gear Spreadsheet",
+      "rows": 69,
+      "changedAt": "2026-11-30T02:06:24.502Z",
+      "sourceUpdatedAt": null
+    }
+  }
+}

@@ -1,0 +1,96 @@
+,,Universal,,,,Sharpshooter,,,,Survivalist,
+,,,,,,,,,,,
+,,,,,,,,,,,
+Pulse Resistance,,Vital Protection ,50% Pulse Resistance,Armor Kit,,Emegency Cleanse,"Armor kits repair 100%, remove status effects and increases resistance 
+to bleed, posion, and burn for 20s.",Armor Kit,,Distributed Repair,"Armor kits now repair over 5 seconds instead of instantly, but also applies to group members within 20 meters."
+Signature Weapon,,Signature Weapon Damage,"40% Increased Signature Weapon damage. Signature weapons scale with each tier, this increase is in addition to that scaling. ",Talents,,Sharpshooter Tactical Link,All group members that are closer to enemies than you get +10% headshot damage.,Talents,,Survivalist Tactical Link,Group members get 10% bonus damage to targets with status effects.
+Specific Weapon Damage,,E.M.I,15% Increase Assault Rifle Damage,,,Round After Round,"After 20 sedconds in cover, you start generating 5 marksman and 5 rifle ammo, every 10 seconds.",,,Scraping By,"Gain 5 ammo per second for your current weapon, while performing a cover-to-cover in combat."
+,,Onslaught,15% LMG Damage,,,My Home is My Castle,Extra [Bonus] armor gained while in cover.,,,Crunch Time,"While in cover, gain 10% skill haste."
+,,Running the Gun,15% Shotgun Damage,Passsives,,One in the Head,"15% increased headshot damage with Rifles and Marksman Rifles, allows for precision kills.",Passsives,,Triage Specialist,15% Increased Outgoing Healing.
+,,Spray and Pray,15% SMG Damage,,,Breath Control,"15% increased weapon stability, reduced recoil, and faster reacquisition of targets.",,,Elite Defense,10% Increased Protection from Elites.
+,,Gunslinger,15% Pistol Damage,,,.50 Caliber Ammo Acquisition,Killing enemies with headshots adds 2 to the ammo bar. Except from signature weapons.,,,Explosive Bolt Aqusition,Killing enemies with status effects adds 3 the ammo bar. Except from signature weapons. 
+,,Depleted Rounds,15% Marksman Rifle Damage,,,Group Siganture Ammo Supply,Killing enemies with headshots adds 1 to your groups ammo bar. Except from signature weapons. ,,,Group Siganture Ammo Supply,Killing enemies with status effects adds 3 to your groups ammo bar. Except from signature weapons. 
+,,This is my Rifle,15% Increased Rifle Damage,Skill & Skill Mods,,Tactician,"The Tactician scouts and marks hostile targets, feeding them to the agent and other allies' HUD.",Skill & Skill Mods,,Mender,"The mender seeker mine follows allies, repairing their armor."
+,,,,,,Graphene Battery (Upgrade),"Mod to increase the drone's duration Requirements: Tactician Drone
+
+(+15.0% Duration)",,,Magnetic Disc (Upgrade),"Mod to decrease the seeker mine's health. Requirements: Mender
+
+(+15.0% Health)"
+,,,,,,Carbon Fiber Frame (Upgrade),"Mod to decrease the drone's cooldown Requirements: Graphene Battery
+
+(+20.0% Scan Range)",,,Larrea tridentata Infusion (Upgrade),"Mod to increase the seeker mine's healing Requirements: Magnetic Disc
+
+(+15.0% Healing)"
+,,,,Weapon Mod,,Digital Scope (Mod),"Digital aiming device for long top rails. Required: This is my Rifle (Rifle)
+
+(+45.0% Headshot Damage -5.0% Critical Hit Damage)",Weapon Mod,,Infantry 5.56 Mag,"Custom magazine for 5.56 assault style weapons. Required: E.M.I (Assault Rifle)
+
+(+70.0% Optimal Range)"
+,,,,Grenade,,Flashbang Grenade,The flashbang grenade applies blind to all targets within a large area of effect,Grenade,,Incendiary Grenade,The Incendiary grenade applies burn to targets within the radius
+,,,,Sidearm,,Sharpshooter's 93R,a 3-round burst fire weapon for hectic close encounters. The ideal companion for when the situation calls for rapid fire and high mobility (Perfect Unwavering talent),Sidearm,,Survivalist D50,A hard-hitting but precise pistol. the D50 features .44 Magnum rounds and an optic slot for added customization (Perfect Sadist talent)
+,,,,Specialization Weapon,,TAC-50 C Rifle,,Specialization Weapon,,Crossbow,
+,,,,,,Technician,,,,Gunner,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,,,,Armor Kit,,Emergency Patch,Armor kit also applies to all friendly skill proxies within 10m.,Armor Kit,,Hardened Armor Kits,Armor kits repair 100% armor and grant 30% bonus armor for 10s.
+,,,,Talents,,Faraday Field,Party members within 5m of your deployed and un-disrupted skills are immune to shock and disruption.,Talents,,Supply Line,"Generate 10% of total ammo capacity, every 60s. Party members recover 5%."
+,,,,,,Technomancy,Gain 15% bonus armor while aiming a skill.,,,Emplacement,"10% weapon handling while not moving, need to be motionless for 1 second(s)."
+,,,,Passives,,Overclocked CPU,+10% Skill Damage (Cannot be used if Enhanced Diagnostics is activated),,,Barrage,Rate of fire increases by 5% on kill for 5s.
+,,,,,,Enhanced Diagnostics,+10% Skill Healing (Cannot be used if Overclocked CPU is activated),Passives,,Incessant,Killing enemies grants 10% armor
+,,,,,,Amped,+1 Skill Tier,,,Coupler,Every 3rd reload is 50% faster
+,,,,,,Dismantling,"+12% damage to drones, skill proxies, and robotics",,,7.62 Minigun Ammo Acquisition,"Killing Multiple enemies without releasing the trigger adds 3 to the ammo bar, excluding the specialization weapon."
+,,,,,,Micro-Missile Ammo Acquisition,"Destroying hostile skill proxies, drones and robotics adds 3 to the ammo bar.",,,Group Signature Ammo Acquisition,"Killing Multiple enemies without releasing the trigger adds 1 to group members' ammo bar, excluding the specialization weapon."
+,,,,,,Group Signature Ammo Acquisition,"Destroying hostile skill proxies, drones and robotics adds 1 to the ammo bar of your group.",Skill & Skill Mods,,Banshee,The Banshee launches a forward arc of pulse energy that disorients enemies caught in the wave. Penetrate cover.
+,,,,Skill & Skill Mods,,Artificer,"The Artificer sends out micro electro-booster drones that expend themselves to increase allied skills efficiency and refresh their duration. periodically releases a drone whilst holstered, this drone affects only your skills.",,,Microwave Amplifier (Upgrade),"Mod to increase the duration of the banshee confuse [disorient] effect. Required: Banshee
+
+
+(+15.0% Effect Duration)"
+,,,,,,Upgraded Sensor Package (Upgrade)," Mod to increase the raiduis of the hive skill. Required: Artificer
+
+(+10.0% Range)",,,Directional Transmitter (Upgrade),"Mod to increase the banshee range of effect. Required: Microwave Amplifier
+
+(+15.0% Radius)"
+,,,,,,Liquid Cooling (Upgrade),"Mod to increase the recovery rate of the hive skill. Required: Upgraded Sensor Package
+
+(+10.0% Duration)",Weapon Mod,,Large Pouch (LMGs),"Bigger than standard pouch that fits on any belt fed weapon. Required: Onslaught (LMG)
+
+(+50 Rounds)"
+,,,,Weapon Mod,,Linked Laser Pointer,Technician Laser Pointer that pulses targets at which it's aimed. Underbarrel attachment for long rails. Required: This is my Rifle (Rifle),Grenade,,Riot Foam Grenade,The Riot Foam Grenade ensares enemies.
+,,,,Grenade,,EMP Grenade,The EMP Grenade applies disrupt to all electrical abilities within the affected area.,Sidearm,,P320 XCompact,"9mm service pistol of the US military, its compact ergonomic design masks its impressive stopping power. (Perfect Preservation)"
+,,,,Sidearm,,Maxim 9,Integrally suppressed 9mm pistol for when you don't want to compromise between performance and suppression. A lergae magazine and added barrel weight from the suppressor minimizes recoil for a very precise weapon. (Perfect Spike),Specialization Weapon,,Minigun,
+,,,,Specialization Weapon,,P-017 Launcher,,,,,
+,,,,,,Demolitionist,,,,Firewall,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,,,,,,,,,,,
+,,,,Armor Kit,,Stimulant patch,Armor kits repair 100% damage and boost weapon handling by 30% for 15s.,Armor Kit,,Extracellular Matrix Mesh,Your armor kit recovers 200% armor and 200% health over 10 seconds.
+,,,,Talents,,Demolitionist Tactical Link,[Sub-]Group members gain 5% damage to targets out of cover.,Talents,,Firewall Tactical Link,Allies deal +10% more damage to enemies within 10 meters of you.
+,,,,,,Braced for Impact,Ignore explosions. Can only trigger once every 60s.,,,Fiery Response,"On armor break, apply burn to enemies within 5m.
+
+(Disabled in PvP)"
+,,,,,,Crisis Response,"When armor is reduced to zero, refills all main weapon clip ammo.",Passives,,Bull Rush,+30% Bonus Armor during cover to cover moves
+,,,,Passives,,Explosive Ordnance,"10% increased explosives damage. Affects explosive grenades, skills, and effects.",,,Enriched Magnesium Formula,+20% Burn Duration
+,,,,,,Incombustible,Increase burn resistance by 20%.,,,Frontline Recovery,+30% Health on Kill
+,,,,,,40mm Ammo Acquisition,Killing enemies with explosives adds 3 to the ammo bar. Except from signature weapons.,,,Firewall Ammo Acquisition,"Killing enemies within 10 meters, adds 3 to the ammo bar, excluding the specialization weapon."
+,,,,,,Group Signature Ammo Supply,Killing multiple enemies with explosions adds 2 to your group ammo bar. Except from signature weapons.,,,Group Signature Ammo Acquisition,"Killing enemies within 10 meters, adds 1 to your groups ammo bar, excluding the specialization weapon."
+,,,,Skill & Skill Mods,,Artillery Turret,The artillery turret launches ordinance at nearby targeted locations.,Skill & Skill Mods,,Striker Shield,"The striker shield is a modified version of the crusader shield, allowing the K8-JetStream Flamethrower signature weapon to be used while equipped.
+In addition, the striker shield boosts the damage of the user and all allies behind them based on the number of enemies in front of the shield."
+,,,,,,Cyclone Magazine (Upgrade),"Mod to increase the turret's ammunition count. Required: Artillery Turret
+
+(+1 Extra Mortar Ammo)",,,Shock Hardened Frame (Upgrade),"Mod to increase the health of the shield skill Required: Striker Shield
+
+(+8.0% Shield Health)"
+,,,,,,SHD CPU V.2 (Upgrade),"Mod to increase the turret's damage. Required: Cyclone Magazine
+
+(+10.0% Damage)",,,Macromolecular Coverings (Upgrade),"Mod to increase the regeneration rate of shield skill (while active) Required: Shock Hardened Frame
+
+(+8.0% Active Regeneration)"
+,,,,Weapon Mod,,Small Laser Pointer,"Underbarrel attachment for short and long rails. Required: Spray and Pray (SMG)
+
+(+7.0% Critical Hit Chance)",Weapon Mod,,Tactical Short Grip,"Lightweight short grip forunderbarrel longer rails Required: Running the Gun (Shotgun)
+
+(+15.0% Critical Hit Damage)"
+,,,,Grenade,,Fragmentation Grenade,The fragmentation grenade deals damage and causes targets to bleed.,Grenade,,Cluster Grenade,"The cluster grenade launches mini grenades which detonate in a large area of effect. Use is expressly prohibited by the CCM, though the United States is not a signatory party."
+,,,,Sidearm,,Diceros Special,A hard hitting .357 Magnum revolver. The unusual low barrel design firing from the bottom of the cylinder makes for a balance rarely seen in this category of weapon. (Perfect Optimist),Sidearm,,Firestarter Sawed-Off Shotgun,Chambered Shots contain a fine powder that increase flammability of targets hit by the shotgun. (Firestarter)
+,,,,Specialization Weapon,,M32A1 Multi-shot Grenade Launcher,,Specialization Weapon,,K8-JetStream Flamethrower,

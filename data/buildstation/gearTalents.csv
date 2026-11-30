@@ -1,0 +1,659 @@
+Quality,Slot,Talent,Desc,Attr.,Val
+A,Backpack,Bloodsucker,Killing an enemy adds a stack of +10% [15% PvP] bonus armor for 10s. Max stack is 10 [2 PvP].,,
+A,Backpack,Calculated,Kills from cover reduce skill cooldowns by 10% [12% PvP].,,
+A,Backpack,Clutch,"PvE: If you are below 15% armor, critical hits repair 2.5% missing armor.
+
+Kills allow you to repair up to 100% armor for 4-10s, based on your number of [Offense] core attributes.
+
+PvP: If you are below 15% armor, critical hits repair 4% missing armor.
+
+Kills allow you to repair up to 100% armor for 8s.",,
+A,Backpack,Combined Arms,Shooting an enemy increases total skill damage by 25% [12% PvP] for 3s [4s PvP].,,
+A,Backpack,Companion,"While you are within 5m [6m PvP] of an ally or skill, total weapon damage is increased by 15% [14% PvP].",,
+A,Backpack,Composure,"While in cover, increases total weapon damage by 15% [16% PvP].",,
+A,Backpack,Concussion,"Headshots increase total weapon damage by 10% for 1.5s [1s PvP]. 5s [6s PvP] with marksman rifles.
+
+Headshot kills increase total weapon damage by 15% [14% PvP] for 10s [6s PvP].",,
+A,Backpack,Creeping Death,"When you apply a status effect, it is also applied to all enemies within 8m [4m PvP] of your target.
+
+Cooldown: 15s [20s PvP]",,
+A,Backpack,Energize,"PvE: Using an armor kit grants +1 skill tier for 15s. If already at skill tier 6, grants overcharge.
+
+Cooldown: 60s
+
+PvP: Using an armor kit grants +1 skill tier for 10s.
+
+Cooldown: 40s",,
+A,Backpack,Galvanize,"Applying a blind, ensnare, confuse, or shock to an enemy grants 40% [15% PvP] of your armor as bonus armor to allies within 20m [8m PvP] of that enemy for 10s [3s PvP].",,
+A,Backpack,Leadership,"Performing a cover to cover grants 15% [20% PvP] of your armor as bonus armor to you and all allies for 10s [6s PvP].
+
+This is doubled if you end within 10m [3m PvP] of an enemy.
+
+Cooldown: 10s [6s PvP]",,
+A,Backpack,Opportunistic,"Enemies you hit with shotguns and marksman rifles amplifies the damage they take by 10% [12% PvP] from all sources for 5s.
+
+REQUIRES a Marksman Rifle or Shotgun Drawn",,
+A,Backpack,Overclock,"Allies within 7m [2m PvP] of your deployed skills, gain +25% reload speed and reduces their active cooldowns by 0.2s each second.",,
+A,Backpack,Protector,"When your shield is damaged, you gain +5% [10% PvP] bonus armor and all other allies gain 15% [20% PvP] of your armor as bonus armor for 3s.
+
+Cooldown: 3s",,
+A,Chest,Reassigned,"Killing an enemy adds 1 [2 PvP] round of a random special ammo into your sidearm.
+
+Cooldown: 15s [8s PvP]",,
+A,Backpack,Safeguard,"While at full armor, increases total skill repair by 130% [80% PvP].",,
+A,Backpack,Shock and Awe,Applying a status effect to an enemy increases total skill damage and repair by 20% [8% PvP] for 20s [15s PvP].,,
+A,Backpack,Tech Support,Skill kills increase total skill damage by 25% [12% PvP] for 20s [8s PvP].,,
+A,Backpack,Unstoppable Force,Killing an enemy increases total weapon damage by 5% [14% PvP] for 15s [6s PvP]. Stacks up to 5 [2 PvP] times.,,
+A,Backpack,Versatile,"Amplifies total weapon damage for 10s [5s PvP] when swapping between your primary and secondary weapons if they are different.
+
+35% [18% PvP] to enemies within 15m for Shotguns and SMGs.
+
+35% [30% PvP] to enemies further than 25m for Rifles and Marksman Rifles.
+
+10% to enemies between 15-25m for LMGs and Assault Rifles.
+
+At most once per 5s [9s PvP] per weapon type.",,
+A,Backpack,Vigilance,Increases total weapon damage by 25% [18% PvP]. Taking damage disables this buff for 4s [7s PvP].,,
+A,Backpack,Wicked,Applying a status effect increases total weapon damage by 18% [10% PvP] for 20s [8s PvP].,,
+A,Chest,Empathic Resolve,"Repairing an ally increases their total weapon and skill damage by 3-15% [12% PvP] for 20s [7s PvP].  1-7% if self.
+
+Effectiveness increased by your skill tier.",,
+A,Chest,Mad Bomber,"Grenade radius is increased by +50%.
+
+Grenades that kill an enemy are refunded.
+
+Grenades can now be ""cooked"" by holding the fire button, making them explode earlier.
+
+Gain +15% bonus armor while aiming grenades.",,
+A,Chest,Overwatch,"After staying in cover for 10s [6s PvP], increases you and your allies' total weapon and skill damage by 12% [14% PvP] as long as you remain in cover or in a cover-to-cover move.",,
+N,Chest,Perfect Overwatch,"After staying in cover for 8s [4s PvP], increases you and your allies' total weapon and skill damage by 14% [18% PvP] as long as you remain in cover or in a cover-to-cover move.",,
+A,Chest,Trauma,"Applies blind to an enemy hit in the head. Cooldown: 30s [35s PvP]
+
+Applies bleed to an enemy hit in the chest. Cooldown: 30s [35s PvP]",,
+A,Chest,Explosive Delivery,"Whenever you throw a skill, 1.5 [2 PvP] seconds after landing, it creates an explosion damaging enemies within 5m [4m PvP].
+
+Damage scales with skill tier dealing 25 [40 PvP]-100% damage of a concussion grenade.
+
+At most once per skill.",,
+A,Chest,Kinetic Momentum,"When in combat, each skill generates a stack while active or not on cooldown.
+
+Stacks increase your total skill damage by 1.5% [1% PvP] and total skill repair by 2% [2.5% PvP]. Up to 15 [16 PvP] stacks per skill. Lost when on cooldown.",,
+A,Chest,Skilled,Skill kills have a 25% [20% PvP] chance to reset skill cooldowns.,,
+A,Chest,Spotter,Amplifies total weapon and skill damage by 15% [10% PvP] to pulsed enemies.,,
+A,Chest,Tag Team,"The last enemy you have damaged with a skill is marked.
+
+Dealing weapon damage to that enemy consumes the mark to reduce active  cooldowns by 6s [4s PvP].
+
+Cooldown: 4s",,
+A,Chest,Tamper Proof,"PvE: Enemies that walk within 3m of your hive, turret, or remote pulse are shocked.
+
+Arm time: 2s
+Cooldown per skill: 10s
+
+PvP: Enemies that walk within 4m of your hive, turret, or remote pulse are disrupted.
+
+Arm time: 2s
+Cooldown per skill: 15s",,
+A,Chest,Efficient,"Using an armor kit has a 50% [35% PvP] chance to not consume the armor kit.
+
+Specialization armor kit bonuses are increased by 100% [30% PvP].
+
+Requires 10 [14 PvP] seconds to arm talent",,
+A,Chest,Entrench,"If you are below 30% [40% PvP] armor, headshots from cover repair 20% of your armor.
+
+Cooldown: 2s [3s PvP]",,
+A,Chest,Intimidate,"While you have bonus armor, gain 3 stack each second up to a max of 9. Each stack increases weapon damage by 4% [2% PvP] to enemies within 10m.
+
+All stacks are lost when you have no bonus armor.",,
+A,Chest,Protected Reload,"Grants +20% [10% PvP] bonus armor while reloading.
+
+Grants 0-18% [12% PvP] of your armor as bonus armor to all other allies when they are reloading, based on your [Defense] core attribute.",,
+A,Chest,Unbreakable,"When your armor is depleted, repair 95% [20% PvP] of your armor.
+
+Cooldown: 60s [30s PvP]",,
+A,Chest,Vanguard,"Deploying a shield makes it invulnerable for 5s [2s PvP] and grants 45% [20% PvP] of your armor as bonus armor to all other allies for 20s [3s PvP].
+
+Cooldown: 25s [35s PvP]",,
+A,Chest,Braced,While in cover weapon handling is increased by +45% [42% PvP].,,
+A,Chest,Focus,"Increases total weapon damage by 5% [7% PvP] every second you are aiming while scoped 8x or higher, up to 50%.",,
+A,Chest,Glass Cannon,All damage you deal is amplified by 25% [15% PvP]. All damage you take is amplified by 50% [30% PvP].,,
+A,Chest,Gunslinger,Weapon swapping increases total weapon damage by 23% [14% PvP] for 5s [4s PvP]. This buff is lost for 5s [4s PvP] if you weapon swap while it is active.,,
+A,Chest,Obliterate,Critical hits increase total weapon damage by 1% for 10s [6s PvP]. Stacks up to 20 [12 PvP] times.,,
+A,Chest,Spark,Damaging enemies with a skill increases total weapon damage by 15% [14% PvP] for 15s [8s PvP].,,
+E,Mask,Pack Instincts,"You and all allies gain a bonus based on the distance of the last enemy you hit.
+
+0-15m: +25% [18% PvP] critical hit damage
+15-25m: +10% [8% PvP] critical hit damage and +10% [8% PvP] critical hit chance
+25m+: +25% [18% PvP] critical hit chance",,
+E,Kneepads,Stand Your Ground,"Cannot be staggered by explosions.
+
+Increases total weapon damage by 3% each second you are not moving.   Stacks up to 10 until you start moving.  All stacks lost 10s after moving.",,
+E,Kneepads,Parkour!,Performing a cover to cover or vaulting reloads your drawn weapon and grants +25% [30% PvP] bonus armor for 5s [3s PvP].,,
+E,Holster,Dragon's Glare,"PvE: While in combat, applies burn to the enemy closest to you within 20m.
+
+Cooldown: 35s
+
+PvP: While in combat, and after maintaining line of sight for 3s, applies burn to the enemy closest to you within 30m.
+
+Cooldown: 25s",,
+E,Holster,Quick Draw,"While your pistol is holstered, gain a stacking buff every 0.3s [1s PvP], up to 100 [36 PvP].
+
+When you swap to it, your first shot consumes the buff and deals +10% [1% PvP] damage per stack.  This deals headshot damage to anywhere you hit.",,
+E,Gloves,Transference Overclock,"PvE: Grants +15% Hive skill haste per skill tier.
+
+Detonating a Hive refreshes your skill cooldowns and grants overcharge for 15s.  If at Skill Tier 6, this effect also applies to all allies.
+
+Allies receiving this effect are unable to benefit from it again for 120s.
+
+PvP: Detonating a Hive refreshes all allies' skill cooldowns and grants +6 Skill Tiers for 15s.
+
+Allies receiving this effect are unable to benefit from it again for 120s.",,
+E,Chest,Ablative Nano-Plating,"Whenever your or any ally's armor breaks, they gain 80% [30% PvP] of your armor as bonus armor for 10s [5s PvP].
+
+Cooldown per ally: 45s [30s PvP]
+
+Killing an enemy with your specialization weapon removes this cooldown for all allies.",,
+E,Backpack,One in Hand...,"PvE: Throwing a grenade refunds it and grants +1 skill tier for 15s.  Grants overcharge if already at skill tier 6.
+
+Cooldown: 60s
+
+PvP: Throwing a grenade refunds it and grants +1 skill tier for 10s.
+
+Cooldown: 60s
+
+... Two in the Bag:
++1 [2 PvP] Armor Kit Capacity
++3 Grenade Capacity
++25% [20% PvP] Ammo Capacity
++10% Repair-skills
++10% [6% PvP] Status Effects",,
+N,Backpack,Perfect Clutch,"PvE: If you are below 20% armor, critical hits repair 2.5% missing armor.
+
+Kills allow you to repair up to 100% armor for 4-10s, based on your number of [Offense] core attributes.
+
+PvP: If you are below 25% armor, critical hits repair 4% missing armor.
+
+Kills allow you to repair up to 100% armor for 6s.",,
+N,Backpack,Perfect Combined Arms,Shooting an enemy increases total skill damage by 30% [16% PvP] for 3s [4s PvP].,,
+N,Backpack,Perfect Shock and Awe,Applying a status effect to an enemy increases total skill damage and repair by 20% [12% PvP] for 27s [20s PvP].,,
+N,Backpack,Perfect Tech Support,Skill kills increase total skill damage by 25% [16% PvP] for 27s [12s PvP].,,
+N,Backpack,Perfect Vigilance,Increases total weapon damage by 25% [22% PvP]. Taking damage disables this buff for 3s [5s PvP].,,
+N,Backpack,Perfectly Wicked,Applying a status effect increases total weapon damage by 18% [14% PvP] for 27s [12s PvP].,,
+N,Chest,Perfect Intimidate,"While you have bonus armor, gain 3 stack each second up to a max of 10 [12 PvP]. Each stack increases weapon damage by 4% [2% PvP] to enemies within 10m.
+
+All stacks are lost when you have no bonus armor.",,
+N,Chest,Perfectly Unbreakable,"When your armor is depleted, repair 100% [35% PvP] of your armor.
+
+Cooldown: 55s [30s PvP]",,
+N,Chest,Perfect Vanguard,"Deploying a shield makes it invulnerable for 5s [2s PvP] and grants 50% [30% PvP] of your armor as bonus armor to all other allies for 20s [3s PvP].
+
+Cooldown: 25s [35s PvP]",,
+N,Chest,Perfect Braced,While in cover weapon handling is increased by +50% [58% PvP].,,
+N,Chest,Perfect Focus,"Increases total weapon damage by 6% [10% PvP] every second you are aiming while scoped 8x or higher, up to 60%.",,
+N,Chest,Perfect Glass Cannon,All damage you deal is amplified by 30% [20% PvP]. All damage you take is amplified by 60% [40% PvP].,,
+N,Chest,Perfect Spark,Damaging enemies with a skill increases total weapon damage by 18% for 20s [12s PvP].,,
+S,Backpack,Short Circuit,Decreases Feedback Loop cooldown from 10s [16s PvP] to 5s [8s PvP].,,
+S,Chest,Positive Reinforcement,Increases Feedback Loop skill damage and repair bonus from +10% [8% PvP] to +25% [16% PvP].,,
+S,Backpack,Trauma Specialist,Increases the duration of your bleed status effects by 50% [20% PvP] and all bleed damage done by 100% [50% PvP].,,
+S,Chest,Parabellum Rounds,"Increases Hollow-Point Ammo weapon damage amplification to 60% [38% PvP].
+
+This bonus does not apply to party members.",,
+S,Backpack,Patriotic Boost,"Increases ""Red, White and Blue"" debuff strength.
+
+Red: 15% [6% PvP] to 30% [10% PvP]
+White: 2% [1% PvP] to 5% [2% PvP]
+Blue: 10% [6% PvP] to 20% [10% PvP]",,
+S,Chest,Waving the Flag,"Increases ""Red, White and Blue"" rotation speed to 1s [1.4s PvP].",,
+S,Backpack,Ace in the Sleeve,Amplifies 1 extra shot when revealing your hand.,,
+S,Chest,No Limit,Increases Dead Man's Hand damage bonus from 75% [30% PvP] to 100% [50% PvP].,,
+S,Backpack,Critical Measures,Increases Hostile Negotiations damage to additional marked enemies from 60% [35% PvP] to 112% [70% PvP].,,
+S,Chest,Target Rich Environment,Increases Hostile Negotiations mark count from 3 to 5 [4 PvP].,,
+S,Backpack,Process Refinery,Increases Makeshift Repairs speed from 10s [12s PvP] to 5s [8s PvP].,,
+S,Chest,Improved Materials,Increases Makeshift Repairs from 25% [30% PvP] to 35% [40% PvP].,,
+S,Backpack,Strategic Combat Support,Increases Ground Control proximity repair from 60% [50% PvP] to 120% [80% PvP].,,
+S,Chest,Tactical Superiority,Increases Ground Control damage bonus from +15% [8% PvP] to +25% [14% PvP].,,
+S,Backpack,Risk Management,Increases total weapon damage gained per stack of Striker's Gamble from 0.65% [0.35% PvP] to 0.9% [0.5% PvP].,,
+S,Chest,Press the Advantage,"Increases max stacks for Striker's Gamble from 100 to 200.
+
+3 [5 PvP] stacks lost per second between 100 and 200 stacks",,
+S,Backpack,Multithreaded Execution,Increases Hackstep Protocol bonus armor from 50% [30% PvP] to 100% [50% PvP].,,
+S,Chest,Compiler Optimization,Decreases Hackstep Protocol cooldown from 20s [18s PvP] to 15s [14s PvP].,,
+S,Chest,Specialized Destruction,"Increase Aggressive Recon Signature Weapon Damage bonus from 15% to 30%.
+
+Every 3rd Signature Weapon kill generates Signature Weapon ammo.",,
+S,Backpack,Signature Moves,"+50% [26% PvP] Weapon Damage for 15s [20s PvP] after fully depleting the Signature Weapon of ammo.
+
+Doubles the amount of ammo generated by Aggressive Recon.",,
+S,Gearset,Feedback Loop,"Whenever you use or cancel a skill, your other skill’s cooldown is automatically reduced by 30s [15s PvP] while increasing total skill damage and repair by 10% [8% PvP] for 20s [12s PvP].
+
+Feedback Loop can occur once every 10s [16s PvP].",,
+S,Gearset,Rules of Engagement,"Shooting a status affected enemy will apply a mark.
+
+Killing a marked enemy grants a full clip of Hollow-Point Ammo for your active weapon, and half a clip of the agent's active weapon to the rest of the party
+
+Mark lasts for 10 seconds.
+
+Hollow-Point Ammo amplifies weapon damage by 40% [20% PvP] and applies bleed on hit.",,
+S,Gearset,"Red, White and Blue","Every 2s, enemies you shoot receive a stacking debuff of Red, White and Blue.
+
+Red: Amplifies the enemy's damage taken by 15% [6% PvP].
+
+White: Shooting the enemy repairs the attacking agent’s armor by 2% [1% PvP] once every second.
+
+Blue: Decreases the enemy's damage dealt by 10% [6% PvP].
+
+Full Flag: Enemies that die while under the effect of all 3 debuffs create a 5m [6m PvP] explosion, dealing damage equal to their total health and armor. (Explosion damage reduced on Named enemy deaths.)",,
+S,Gearset,Dead Man's Hand,"Flip a card when landing shots with a Rifle or Marksman Rifle.
+
+After 5 cards are flipped, the damage of your next shot is amplified by 75% [30% PvP]. More shots are enhanced the better the hand revealed.
+
+Four of a Kind: 4 shots.
+
+Full House: 3 shots.
+
+Aces and Eights: 2 shots.
+
+Flip an additional card on headshots.",,
+S,Gearset,Hostile Negotiations,"PvE: Critical hits mark enemies for 20s, up to 3 marks total.
+
+When you critically hit a marked enemy, all other marked enemies take 60% of the damage dealt.
+
+Whenever a marked enemy dies, gain +10% critical hit damage, stacking up to 10 times, or until combat ends.
+
+PvP: Critical hits mark enemies for 10s, up to 3 marks total.
+
+When you critically hit a marked enemy, all other marked enemies within 12m take 35% of the damage dealt.
+
+Whenever a marked enemy dies, gain +2% critical hit damage, stacking up to 15 times, or until combat ends.",,
+S,Gearset,Makeshift Repairs,"PvE: Whenever you or your shield take damage, 25% of that amount is repaired to both over 10s.
+
+PvP: Whenever you take damage, 30% of that amount is repaired over 12s.",,
+S,Gearset,Ground Control,"Increases you and your allies' total weapon and skill damage by 15% [8% PvP] when at full armor.
+
+When you repair an ally, you and all allies within 5m [10m PvP] of you are also repaired for 60% [50% PvP] of that amount.",,
+S,Gearset,Striker's Gamble,"Weapon hits increase total weapon damage by 0.65% [0.35% PvP], stacking up to 100 times.
+
+1 stacks lost per second between 0 and 50 stacks
+2 stacks lost per second between 50 and 100 stacks",,
+S,Gearset,Hackstep Protocol,"Replaces armor kits with an instant, infinite-use ability on a 20s [18s PvP] cooldown, that repairs 20% [30% PvP] armor, grants 50% [30% PvP] bonus armor and hides your nameplate for 5s.
+
+Increases total weapon damage by 2% per 5% [4% PvP] bonus armor gained, up to 20% [26% PvP].",,
+S,Gearset,Aggressive Recon,"PvE: Getting a Signature Weapon kill gives +15% Signature Weapon Damage for 10s and +25% Reload Speed for the next reload of the weapon (the bonuses do not stack).
+
+Automatically regenerate Signature Weapon Ammo every 60s.
+
+PvP: Damaging enemies with a grenade increases total weapon damage by 15% for 10s.
+
+Automatically generate grenade ammo every 60s.",,
+A,Backpack,Adrenaline Rush,"Whenever you are within 10m [8m PvP] of an enemy, gain 20% [6% PvP] bonus armor for 5s [4s PvP]. Stacks up to 3 [2 PvP] times.
+
+Cooldown: 5s [4s PvP]",,
+N,Backpack,Perfect Adrenaline Rush,"Whenever you are within 10m of an enemy, gain 23% [10% PvP] bonus armor for 5s [4s PvP]. Stacks up to 3 [2 PvP] times.
+
+Cooldown: 5s [4s PvP]",,
+A,Chest,Headhunter,"After killing an enemy with a headshot, your next weapon hit within 30s [8s PvP] deals an additional 125% [30% PvP] of that killing blow's damage.
+
+Damage is capped to 800% [250% PvP] of your weapon damage. This is raised to 1250% [350% PvP] if your headshot damage is greater than 150%.",,
+N,Chest,Perfect Headhunter,"After killing an enemy with a headshot, your next weapon hit within 30s [8s PvP] deals an additional 150% [50% PvP] of that killing blow's damage.
+
+Damage is capped to 800% [300% PvP] of your weapon damage. This is raised to 1250% [400% PvP] if your headshot damage is greater than 150%.",,
+E,Mask,Toxic Delivery,"Status effects also apply a damage over time debuff for 10s.
+
+Total damage dealt is equal to 50% [20% PvP] of your concussion grenade damage and increased by your status effect attributes.",,
+S,Backpack,Symptom Aggravator,Amplifies all damage you deal to status affected targets by 30% [20% PvP].,,
+S,Chest,Proliferation,Increases Indirect Transmission range from 10m [4m PvP] to 15m [6m PvP] and refresh percentage from 50% [30% PvP] to 75% [40% PvP].,,
+S,Gearset,Indirect Transmission,Your status effects now spread on kill to all enemies within 10m [4m PvP] and refresh 50% [30% PvP] of the duration.,,
+S,Chest,Endless Hunger,Increases the duration of Apex Predator stacks from 10s to 30s.,,
+S,Backpack,Overwhelming Force,Increases the radius of disorient on Apex Predator kills from 5m to 10m.,,
+N,Backpack,Perfectly Calculated,Kills from cover reduce skill cooldowns by 15% [16% PvP].,,
+N,Chest,Perfectly Skilled,Skill kills have a 30% [25% PvP] chance to reset skill cooldowns.,,
+S,Chest,Best Buds,Increase the damage buff from 25% [14% PvP] to 50% [18% PvP],,
+S,Backpack,Complete Uptime,Cancelling your skills will reset their cooldown,,
+E,Holster,Alternating Current,"Generate a stack of 2.5% [1% PvP] skill damage on one of your skills every second, capping at 10 [20 PvP] stacks. After 10 seconds at the cap the stacks transfer to your other skill. The process then repeats ad-infinitum.",,
+E,Chest,Bleeding Edge,"Shooting enemies within 15m [12m PvP] applies bleed to the target.
+
+Repair 3 [2 PvP]-48% [32% PvP] of your armor per second for every enemy that is bleeding within 15m [12m PvP].
+
+Repair strength per number of bleeding enemies:
+
+1:3% [2% PvP] 2:6% [4% PvP] 3:12% [8% PvP] 4:24% [16% PvP] 5:48% [32% PvP]",,
+E,Backpack,Kill Confirmed,"Enemies you kill drop a trophy on death. Collecting trophies provides both a short and long term buff, the first of which scales with the number of core attributes equipped, and lasts 10s [8s PvP].
+
+[Offense] - +5% [4% PvP] Weapon Damage
+[Defense] - +10% [6% PvP] Bonus Armor
+[Utility] - +5% [2% PvP] Skill Efficiency
+
+For every trophy collected, gain an additional +1% weapon damage, +1% skill efficiency, and +0.1% armor regeneration for 300s [120s PvP].
+
+Maximum 30 [15 PvP] stacks.",,
+N,Backpack,Perfect Bloodsucker,Killing an enemy adds a stack of +12% [25% PvP] bonus armor for 10s. Max stack is 10 [2 PvP].,,
+N,Chest,Perfectly Efficient,"Using an armor kit has a 75% [50% PvP] chance to not consume the armor kit.
+
+Specialization armor kit bonuses are increased by 100% [40% PvP].
+
+Requires 10 [14 PvP] seconds to arm talent",,
+S,Gearset,Apex Predator,"Enemies within 15m [12m PvP] receive a debuff, amplifying your weapon damage against them by 20% [15% PvP].
+
+Killing a debuffed enemy with your weapon disorients other enemies within 5m, and amplifies weapon damage by 5% [4% PvP] for 10s, stacking up to 5 times.",,
+S,Gearset,Tend and Befriend,"Interacting with your deployed skills grants the skill 25% [14% PvP] skill damage for 10s [5s PvP]. This buff cannot be refreshed.
+
+Interactions include:
+- Using / Deploying the Skill
+- Changing the skills target
+- Healing the skill",,
+E,Chest,Just to keep the initial order,"if I remove this, old builds get wrecked. do not remove. (was ammo dump workaround)",,
+E,Backpack,Just to keep the initial orderer,"if I remove this, old builds get wrecked. do not remove. (was chill out workaround)",,
+N,Chest,Perfect Spotter,Amplifies total weapon and skill damage by 20% [16% PvP] to pulsed enemies.,,
+N,Backpack,Perfectly Opportunistic,"Enemies you hit take 15% [18% PvP] more damage from all sources for 5s.
+
+REQUIRES Using Marksman or Shotgun weapons only",,
+S,Chest,Max BPM,Increases max stacks for Heartstopper from 50 to 100.,,
+S,Backpack,Cold,Increases total bonus armor gained per stack of Heartstopper from 1% [0.6% PvP] to 2% [1.4% PvP].,,
+E,Mask,Vicious Cycle,"Taking damage builds stacks to a cap of 30 [25 PvP]. Each stack grants 1.5% [1% PvP] Weapon Damage. Taking damage at max stacks triggers a purge, removing all stacks and Status Effects and then dropping a healing cloud which restores 5% of Max Armor for 10s [6s PvP] to all allies in the cloud.",,
+S,Gearset,Heartstopper,"Headshots apply pulse for 5s.
+
+Weapon hits on pulsed enemies add a stack of +1% [0.6% PvP] bonus armor and +1.1% [0.7% PvP] weapon damage to pulsed enemies, up to a max of 50 stacks.
+
+2 stacks are lost each second.",,
+N,Backpack,Perfect Overclock,"Allies within 15m [4m PvP] of your deployed skills, gain +30% reload speed and reduces their active cooldowns by 0.6s each second.",,
+E,Gloves,Over the Top,"Damaging an enemy with a grenade or striking an enemy with a melee attack activates Seeing Red
+
+Seeing Red grants +25% [20% PvP] weapon damage and +100% [60% PvP] to melee damage.
+
+Seeing Red lasts 20 [10 PvP] seconds and has a 60 [40 PvP] second cooldown after completion.
+
+While in cooldown, damaging an enemy with a melee attack or hitting an enemy with the effect of a grenade will complete the cooldown instantly.",,
+S,Backpack,Into The Light,"Increases max stacks for ""Into the Light"" from 50 to 100, stack gain from 10 to 20 and stack consumption from 10 to 20.",,
+S,Chest,From The Shadows,Increases max stacks for ""From The Shadows"" from 50 to 100 and stack gain from 10 to 20.,,
+E,Backpack,Resourceful,Slots in with any equipped Gear Set and or Brand Set item to fulfill a requirement towards unlocking a Gear Sets bonus. Can unlock bonuses from multiple sets simultaneously.,,
+S,Chest,Daring,Increase bonus armor from 50% [30% PvP] to 100% [60% PvP],,
+S,Backpack,Blessed,Agents can miss a headshot before resetting the cycle.,,
+N,Backpack,Perfect Creeping Death,"When you apply a status effect, it is also applied to all enemies within 10m [6m PvP] of your target.
+
+Cooldown: 10s [15s PvP]",,
+N,Chest,Perfect Trauma,"Applies blind to an enemy hit in the head. Cooldown: 20s [25s PvP]
+
+Applies bleed to an enemy hit in the chest. Cooldown: 20s [25s PvP]",,
+N,Backpack,Perfect Galvanize,"Applying a blind, ensnare, confuse, or shock to an enemy grants 50% [20% PvP] of your armor as bonus armor to you and all allies within 30m [14m PvP] of that enemy for 10s [3s PvP].",,
+N,Chest,Perfect Companion,"While you are within 10m [8m PvP] of an ally or skill, total weapon damage is increased by 20% [18% PvP]",,
+S,Backpack,Safe Charging,Charging gives 10% [12% PvP]  protection per second.,,
+S,Chest,Overcharging,Increases Charging  max incoming damage protection to 70% [72% PvP],,
+E,Holster,Defibrillator,"While Shocker Punch is equipped, the stun received by the agent from the Shock status effect will be reduced by 50% [60% PvP].
+
+Using a shield will give 100% [80% PvP] to melee damage.
+
+Using St. Elmo's Engine with the holster will give 100% [60% PvP] extra melee damage and will make the next melee attack to apply Shock to the target.
+
+Using all three items will offer all of the above mentioned bonuses and the Shock from the melee attack will have a 5m [3m PvP] radius, starting from the first target.
+
+15 [36 PvP] seconds cooldown.",,
+N,Chest,Perfectly Mad Bomber,"Grenade radius is increased by +75%.
+
+Grenades that kill an enemy are refunded.
+
+Grenades can now be ""cooked"" by holding the fire button, making them explode earlier.
+
+Gain +15% bonus armor while aiming grenades.",,
+N,Backpack,Perfectly Unstoppable Force,"Killing an enemy increases total weapon damage by 7% [18% PvP] for 15s [10s PvP]. Stacks up to 5 [2 PvP] times.
+Grenade kills add 2 stacks.",,
+S,Chest,Chain Combustion,Enemies set on fire by the Ortiz Incinerator Turret Prototype ignite other enemies within 10m [2m PvP].,,
+S,Backpack,Heatstroke,"Amplifies Weapon Damage by 40% [25% PvP] to enemies set on fire by the Ortiz Incinerator Turret Prototype.
+
++25% Ortiz Incinerator Turret Prototype Range",,
+E,Chest,Hoarder,"+3 Grenade Capacity
++50% [30% PvP] Grenade Radius
++35% [22% PvP] Grenade Damage
++25% [15% PvP] Grenade Damage for each extra enemy caught in the blast.
+Automatically regenerate a grenade every 30s, if you have less than 2 grenades in your inventory.",,
+E,Gloves,Iron Grip,+50% [20% PvP] Weapon Handling,,
+S,Chest,Deceit,Enemies targeting your Decoy also count towards the Stoic Damage Resistance bonus.,,
+S,Backpack,Polyethylene Plating,Increase Stoic Damage Resistance bonus from 4% [5% PvP] to 5% [7% PvP].,,
+N,Chest,Perfectly Explosive Delivery,"Whenever you throw a skill, 1.5 [2 PvP] seconds after landing, it creates an explosion damaging enemies within 5m [4m PvP].
+Afterwards, explosions will occur every 5s [10s PvP].
+
+Damage scales with skill tier dealing 25 [40 PvP]-100% damage of a concussion grenade.",,
+N,Backpack,Perfectly Tamper Proof,"PvE: Enemies that walk within 3m of your hive, turret, remote pulse or decoy are shocked.
+
+Arm time: 2s
+Cooldown per skill: 8s
+
+PvP: Enemies that walk within 4m of your hive, turret, remote pulse or decoy are disrupted.
+
+Arm time: 2s
+Cooldown per skill: 10s",,
+N,Chest,Perfect Entrench,"If you are below 30% [40% PvP] armor, headshots from cover repair 30% [40% PvP] of your armor.
+
+Cooldown: 1s [5s PvP]",,
+S,Chest,Point of no Return,Increase On Point bonuses timer from 20s [8s PvP] to 40s [18s PvP].,,
+S,Backpack,Point of Honor,Increase On Point Weapon Damage bonus from 4% [3.5% PvP] to 9% [6% PvP].,,
+E,Kneepads,Escape Plan,+20% [6% PvP] Movement Speed,,
+E,Holster,Counter,"Swapping weapons will give the following groups of bonuses one by one, in order:
+
+1. +20% [10% PvP] Rate of Fire, +20% [16% PvP] Weapon Damage
+2. +50% [30% PvP] Magazine Size, +50% [30% PvP] Reload Speed
+
+The bonuses remain active for 12s [5s PvP] or until the next weapon swap.
+Swapping to your sidearm will not trigger the next group of bonuses.",,
+N,Backpack,Perfect Versatile,"Amplifies total weapon damage for 10s [5s PvP] when swapping between your primary and secondary weapons if they are different.
+
+45% [24% PvP] to enemies within 15m for Shotguns and SMGs.
+
+40% to enemies further than 25m for Rifles and Marksman Rifles.
+
+15% [20% PvP] to enemies between 15-25m for LMGs and Assault Rifles.
+
+At most once per 5s [9s PvP] per weapon type.",,
+S,Chest,Fortissimo,Double the Weapon Damage of Symphony.,,
+S,Backpack,Accelerando,Decrease the number of stacks needed to proc the Symphony double buffs from 4 to 3.,,
+E,Chest,Challenger,Receive +25% [20% PvP] Damage Resistance from enemies within 20m [14m PvP].,,
+S,Chest,Increased Interest,Increase the repairs received from Return to Sender from 10% to 25% [20% PvP] and from 20% [15% PvP] to 35% [25% PvP],,
+S,Backpack,Over-engineered,"While at full Armor, repairs received from Return to Sender will provide Bonus Armor, up to 80% [50% PvP] of your Total Armor. Does not apply to allies.",,
+E,Gloves,Smoke Screen,"PvE: On Armor break, drop a Smoke Bomb at your feet, concealing you from enemies for 3s.
+Cooldown: 40s
+
+PvP: On Armor break, drop a Smoke Bomb at your feet, receive 100% Pulse Resistance and hide your nameplate for 5s.
+Cooldown: 35s",,
+E,Backpack,Combat Medic,"+80% [75% PvP] Revive Speed
+-50% [30% PvP] Weakened Debuff timer
++45% [30% PvP] Hive Efficiency
+Provides +50% [30% PvP] Damage Resistance to both agents while reviving or being revived, and for 5s [3s PvP] after a successful Hive Revive, or 10s [3s PvP] after a Manual Revive.
+Any successful revives provide +1 Skill Tier for 5s [3s PvP]. Revives at Skill Tier 6 grant Overcharge for 15s [3s PvP].",,
+N,Backpack,Perfect Energize,"PvE: Using an armor kit grants +1 skill tier for 15s. If already at skill tier 6, grants overcharge.
+
+Cooldown: 30s
+
+PvP: Using an armor kit grants +1 skill tier for 10s.
+
+Cooldown: 30s",,
+N,Backpack,Fireworks Show,"Concussion Grenades become Festive Grenades.
+
+Hitting an enemy with a Festive Grenade will cause explosions to happen around two other enemies within 20m.",,
+N,Kneepads,Bewildered,"When dealing Weapon Damage to an enemy, 50% [0% PvP] of the damage will be dealt to another enemy within 30m instead. When there are no enemies nearby, deal damage normally.
+Does not apply to Armor Plates.",,
+N,Kneepads,Flurry,Every Status Effect you apply will also apply snowfall to the target.,,
+E,Holster,Bob and Weave,"Receive repairs of 5% [3% PvP] of your Total Armor for every 1m run in cover-to-cover.
+Damage taken while doing a cover-to-cover is healed over 10s [16s PvP].",,
+E,Mask,Abridged,"PvE: If your Primary and Secondary weapons are not Exotic or Named and of the same type, the Secondary Weapon's talent will also be applied to the Primary Weapon.
+
+Does not apply if the Primary or Secondary Weapon's Talent includes weapon swapping.
+Does not apply if the Primary and Secondary Weapons' Talents are the same.
+
+PvP: This talent has no effect in PvP environments.
+
+If your Primary and Secondary weapons are not Exotic or Named and of the same type, the Secondary Weapon's talent will also be applied to the Primary Weapon.
+
+Does not apply if the Primary or Secondary Weapon's Talent includes weapon swapping.
+Does not apply if the Primary and Secondary Weapons' Talents are the same.",,
+S,Chest,Hivemind,Decrease the Overcharge cooldown from 40 [80 PvP]  to 25 [40 PvP].,,
+S,Backpack,Smart Cooperation,Decrease the cooldown for destroying Mortars and enemy Skills from 10 to 1 [5 PvP].,,
+N,Backpack,Perfect Leadership,"Performing a cover to cover grants 20% [25% PvP] of your armor as bonus armor to you and all allies for 10s [6s PvP].
+
+This is tripled if you end within 10m [3m PvP] of an enemy.
+
+Cooldown: 10s [6s PvP]",,
+E,Mask,Chemical Agent,"Catalysis
+Dealing and receiving status effects (Burn, Bleed, Shock, EMP/Disrupt, Poison, and Blind/Disorient) builds stacks of Catalysis to a maximum of 12. Each stack grants:
+    +2% [1.2% PvP] weapon damage
+    +2% [0.8% PvP] status effects
+
+Each enemy within 25 meters that is affected by a status effect grants +1 stack/sec. Being affected by status effects grants +2 stacks/sec.
+Stacks decay at 1 stack/sec after 5s if no enemies in the radius or you are affected by status effects.
+
+Reactant
+At max stacks, killing a status-affected enemy grants bonuses for 5s:
+    +25% [20% PvP] bonus armor
+    +20% reload speed
+
+Stabilizer
+While burning, you can maintain ADS without disruption.",,
+E,Gloves,Weakest Link,"Amplifies Weapon Damage by 30% [18% PvP] to the lowest ranking enemies currently in combat, as per the Tier hierarchy.
+
+Tier 1: Hunter, Rogue, Leader, Tank, Shield, Heavy Weapons, RPG, Medic, Controller, Warhound, Marauder
+
+Tier 2: Support, Engineer, Bodyguard, Immobilizer, Bomber, Mini Tank, Drone Operator
+
+Tier 3: Any other enemy or skill proxy",,
+N,Chest,Perfect Protected Reload,"Grants +40% [15% PvP] bonus armor while reloading.
+
+Grants 0-30% [12% PvP] of your armor as bonus armor to all other allies when they are reloading, based on your [Defense] core attribute.",,
+S,Gearset,Throttle Control,"Shooting builds stacks to a max of 50 [40 PvP]. Each stack provides +0.5% [0.6% PvP] Weapon Handling and +5% [2% PvP] Critical Hit Damage.
+Lose 6 [4 PvP] stacks per second while not shooting. No stacks are lost if an enemy is Suppressed.",,
+S,Chest,Sustainability,Increase the maximum number of stacks from 50 [40 PvP] to 75 [60 PvP].,,
+S,Backpack,Snowball,Increase the Critical Hit Damage received per stack from 5 [2 PvP] to 8 [3 PvP].,,
+E,Kneepads,Ostracize,"Shooting an enemy applies a mark. Only one mark can be active at a time. The mark disappears after 15s [4s PvP], or when the marked enemy dies.
+Receive 600% [220% PvP] Amplified Damage from the marked enemy.
+Deal 30% [22% PvP] Amplified Damage to unmarked enemies.
+If only one enemy remains in combat, the mark disappears and cannot be reapplied.",,
+N,Chest,Perfect Obliterate,Critical hits increase total weapon damage by 1% for 10s [6s PvP]. Stacks up to 24 [16 PvP] times.,,
+S,Chest,All for One,Increase the amount of marks that can be placed from 4 [2 PvP] to 8 [4 PvP].,,
+S,Backpack,One for All,Increase the Weapon Damage bonus per stack from 3% [4% PvP] to 6%.,,
+E,Chest,Bond,"Both you and Allies receive +30% [25% PvP] Critical Hit Damage, +15% [6% PvP] Skill Efficiency and +2% [0.5% PvP] Armor Regen when an Ally is within 10m [6m PvP] of you.
+
+Receive +15% [10% PvP] Critical Hit Damage, +7.5% [8% PvP] Skill Efficiency and +1% [0.5% PvP] Armor Regen when one of your Skills is within 10m [6m PvP] of you.
+
+Only the highest group of buffs can be active at one time.",,
+E,Backpack,Rebalance,"Getting kills and hitting enemies 3 [2 PvP] times builds Red stacks. Each stack provides 0.5% [0.4% PvP] Weapon Damage.
+
+Getting hit 3 [2 PvP] times builds Blue stacks. Each stack provides 0.5% [0.3% PvP] Damage Resistance.
+
+Upon reaching 80 [60 PvP] stacks in total, lose all stacks and receive a separate bonus of 0.5% Damage Resistance per Red stack and 0.5% Weapon Damage per Blue stack until the next time the stack cap is reached.",,
+N,Chest,Perfect Kinetic Momentum,"When in combat, each skill generates a stack while active or not on cooldown.
+
+Stacks increase your total skill damage by 1.5% [1% PvP] and total skill repair by 2% [2.5% PvP]. Up to 18 [22 PvP] stacks per skill. Lost when on cooldown.",,
+N,Chest,Perfect Gunslinger,Weapon swapping increases total weapon damage by 28% [18% PvP] for 5s [4s PvP].  This buff is lost for 5s [4s PvP] if you weapon swap while it is active.,,
+N,Backpack,Perfect Composure,"While in cover, increases total weapon damage by 20% [22% PvP].",,
+S,Backpack,Outer Core,"This Talent does not provide a direct change to the Core Exercise Talent.
+This Backpack features three Core Attributes.",,
+S,Chest,Inner Core,Increase the percentage of the bonuses you receive from the other Cores from 40% [15% PvP] to 75% [25% PvP].,,
+E,Mask,Slotted,"Receive bonuses for each non-Core Attribute on this item, depending on their color:
+Red: +10% [8% PvP] Critical Hit Damage
+Yellow: +5% [2.5% PvP] Skill Efficiency
+Blue: +1% [0.5% PvP] Armor Regen
+
+This item can feature any Core Attribute. This item features a third random Attribute instead of having a Gear Mod Slot.
+This item cannot feature the Headshot Damage, Health or Skill Repair Attributes.",,
+S,Gearset,Stoic,"PvE: Get +4% Damage Resistance for every enemy that is targeting you. Max stack is 8.
+The bonus is multiplied by 1.X, where X is the number of agents in your group.
+
+PvP: Get +5% Damage Resistance for every enemy that is shooting you.
+The bonus is multiplied by 1.X, where X is the number of agents in your group.",,
+S,Gearset,Ortiz Incinerator Turret Prototype,"The Incinerator Turret spins 360°.
+You are immune to your own Incinerator Turret’s fire.
+The Incinerator Turret explodes when disabled.",,
+S,Gearset,Charging \ Charged,"Charging
+For each second spent out of cover, during combat, Agents will get 5% [8% PvP] reduced incoming skill damage. Max50% [48% PvP]
+
+Charged
+While fully charged, gain immunity to any movement speed debuff and share this with all of the agent's hazard protection and the incoming skill damage reduction with all allies for 10 [18 PvP] seconds.
+
+After Charged is consumed, Charging buff will resume, if still in combat and out of cover!",,
+S,Gearset,On Point,"Hitting a shot with a Rifle or MMR grants a stack. Max stack is equal to the weapon's Magazine Size. Reloading will grant +2% [2.5% PvP] Weapon Handling and +4% [3.5% PvP] Weapon Damage per stack, for 20s [10s PvP].
+No stacks are acquired while the bonuses are active. The timer running out will refill your magazine.
+Switching weapons while the bonuses are active will stop the effect and refill your magazine. Switching weapons while the bonuses are not active will remove all stacks and refill your magazine.",,
+S,Gearset,Symphony,"Killing an enemy further than 25m will provide +40% [22% PvP] Weapon Damage to Shotguns, SMG's and Pistols, +20% [24% PvP] Weapon Damage to AR's and LMG's and 25% [30% PvP] Bonus Armor for 15s [8s PvP].
+
+Killing an enemy within 25m will provide +40% [38% PvP] Weapon Damage to MMR's and Rifles, +20% [24% PvP] Weapon Damage to AR's and LMG's and +30% [26% PvP] Headshot Damage for 15s [8s PvP].
+
+Intermittently killing enemies from both ranges will build up stacks. At 4 stacks, all bonuses are multiplied by 1.5 and triggered at the same time for 15s [8s PvP]. No stacks are acquired while these bonuses are active.",,
+S,Gearset,Return to Sender,"Receive repairs of 10% of the damage dealt by your Skills.
+Your allies receive repairs of 20% [15% PvP] of the damage dealt by your Skills.",,
+S,Gearset,Headache,"First Headshot with a MR will increase next headshot by 80% [20% PvP], second consecutive headshot with a MR will give +10% [6% PvP] armor (if at full armor it will give bonus armor max +50% [30% PvP] of current armor value), third consecutive headshot will refill magazine.
+
+From the 4th headshot forward agents will get all 3 bonuses for each consecutive headshot kill. Missing a headshot will reset the cycle.",,
+S,Gearset,Huddle,"Receive +1 Skill Tier for each ally Agent that is within the range of you Hive or Smart Cover.
+While at Skill Tier 6, having at least one ally Agent in the range of your Hive or Smart Cover for 4s [8s PvP] will grant Overcharge for 15s [10s PvP] Cooldown: 40s [80s PvP]
+Mortars and enemy Skills that enter the range of your Hive or Smart Cover will be destroyed. Cooldown 10s. The cooldown is 20% faster for each ally Agent within the range of your Hive or Smart Cover.",,
+S,Gearset,Camaraderie,"Shooting an enemy marks them for 10s [8s PvP].
+When a marked enemy dies, receive one stack of 3% [4% PvP] Weapon Damage and 3% [5% PvP] Critical Hit Damage for each Ally or Skill that has contributed to killing that enemy, including yourself.
+
+Max stacks is 35 [6 PvP]. Stacks decay every 10s [8s PvP].
+Maximum amount of marks that can be placed is 4 [2 PvP].",,
+S,Gearset,From the Shadows Into the Light,"While in cover, gain 10 Stacks per second up to 50. Each stack will give 1.2% [0.5% PvP] Critical damage increase and 0.4% [0.2% PvP]  RPM.
+
+Buff does not apply while shooting from cover.
+
+While out of cover Agents lose 2 stacks per second at normal speed and 1 stack per second if sprinting.
+
+While out of cover and in combat, gain 10 Stacks per second up to 50. Each stack will give 0.8% [0.4% PvP] Armor regen when it is consumed.
+
+Stacks consume, 10 stacks per second, only in cover.",,
+S,Gearset,Core Exercise,"For each Core on your Gear Pieces, receive 40% [15% PvP] of the other two Cores' bonuses.
+Skill Tiers count as 15% [10% PvP] Skill Efficiency when these bonuses are applied.
+
+All pieces from this Gear Set, apart from the Backpack, will feature random Cores.",,
+S,Gearset,Ortiz Rapid Application Nanite Prototype,"Healing Skills' Duration and Range are decreased by 90% [60% PvP], but their Healing Efficiency is increased by 150% [80% PvP].
+
+Healing an Ally with a Skill will provide them 30% [20% PvP] Hazard Protection for 10s [18s PvP].
+Cooldown per ally: 10s [18s PvP].",,
+S,Chest,Overcharged Nanites,Increase the Healing Efficiency bonus from 150% [80% PvP] to 225% [120% PvP].,,
+S,Backpack,Improved Dampeners,Decrease the Range and Duration reduction from 90% [60% PvP] to 25% [40% PvP].,,
+N,Chest,Perfect Empathic Resolve,"Repairing an ally increases their total weapon and skill damage by 3-20% [15% PvP] for 20s [7s PvP].  1-15% [10% PvP] if self.
+
+Effectiveness increased by your skill tier.",,
+N,Backpack,Perfect Safeguard,"While at full armor, increases total skill repair by 160% [100% PvP].",,
+E,Kneepads,Impervious,Both you and Allies within 10m [30m PvP] of you receive +40% Hazard Protection.,,
+S,Gearset,Spontaneous Combustion,"Every Status Effect you apply has a 40% [6% PvP] chance of also applying Burn to the enemy.
+
+If the Status Effect initially applied was Burn, the enemy will receive +25% [10% PvP] Burn Damage for the duration of the Burn.",,
+S,Backpack,White Hot,Increase the Duration of the Burn Damage debuff of Spontaneous Combustion by +50% [10% PvP].,,
+S,Chest,Flashpoint,Increase the chance of applying Burn of Spontaneous Combustion by 20% [10% PvP].,,
+E,Chest,Resolved,"Your next body shot will be considered a headshot.
+
+Cooldown: 2s [6s PvP]",,
+N,Chest,Perfectly Reassigned,"Killing an enemy adds 1 [2 PvP] round of a random special ammo into your sidearm.
+
+Cooldown: 8s [5s PvP]",,
+N,Chest,Perfect Tag Team,"The last enemy you have damaged with a skill is marked.
+
+Dealing weapon damage to that enemy consumes the mark to reduce active  cooldowns by 12s [8s PvP].
+
+Cooldown: 4s",,
+N,Backpack,Perfect Concussion,"Headshots increase total weapon damage by 20% [14% PvP] for 1.5s [1s PvP]. 5s [6s PvP] with marksman rifles.
+
+Headshot kills increase total weapon damage by 15% [14% PvP] for 10s [6s PvP].",,
+N,Backpack,Perfect Protector,"When your shield is damaged, you gain +25% [15% PvP] bonus armor and all other allies gain 35% [30% PvP] of your armor as bonus armor for 3s.
+
+Cooldown: 3s",,
+E,Backpack,Decoy King,"While in combat, the Moon will cycle through its phases every 5s [3s PvP]. There are 8 Moon phases.
+
+Starting from a New Moon, all damage you deal will be Amplified by 5% [6% PvP]. The value of the Amplifier will increase by 5% [6% PvP] each phase until reaching 25% [20% PvP] during a Full Moon, then it will decrease as the Moon returns to being a New Moon, restarting the cycle.
+
+During a Full Moon, deploying a Decoy will grant it Overcharge and the cycle will pause for 10s [8s PvP].",,
+E,Gloves,Afterburn,"Hitting enemies applies stacks to them. An enemy cannot have more than 30 [10 PvP] stacks applied to them.
+
+When reloading your weapon, all stacks will be consumed to deal 13% [25% PvP] Weapon Damage per stack to the enemy they are applied on.",,
+E,Mask,Strike Order,"Enemies you aim towards for 1s become pulsed and marked for 4s. Marked enemies take +10% Amplified Damage from all sources. When a marked enemy dies, every ally involved in the kill will receive repairs of 10% of their Total Armor.",,
+S,A,Helping Hand,"The last enemy damaged by each of your allies is marked. An enemy can only be applied one mark at a time. Deal 40% Amplified Damage (+15% in PvP) to marked enemies.
+
+Assisting in killing a marked enemy will grant every ally +10% (+3% in PvP) Skill Efficiency per every 1 of your Skill Tiers, 200% (+75% in PvP) of your Total Armor as Bonus Armor and +30% (+10% in PvP) Damage to Targets Out of Cover for 10s.
+
+Generate an Armor Kit for you and your allies every 60s. The timer pauses when out of combat.",,
+S,Backpack,Water Boy,Decrease the Armor Kit generation timer from 60s to 30s.,,
+S,Chest,Blitz,Increase the DTOC bonus from 30% (10% in PvP) to 45% (15% in PvP).,,
+S,Chest,Veer Override,"While at maximum Apex Engine stacks, enemies damaged by your Skills are marked for 10s.
+Deal +20% [5% PvP] Amplified Damage to marked enemies.",,
+S,Backpack,Veer Failsafe,Receive +5% Armor on Kill and +10% [5% PvP] Skill Damage per Apex Engine bonus stack.,,
+S,Gearset,Apex Engine,"Weapon hits build stacks. Upon reaching 100 stacks, all stacks are consumed to grant and refresh a stack of +1 Skill Tier and +65% [10% PvP] Weapon Damage for 30s [10s PvP] and reduce all active Skill Cooldowns by 10s [4s PvP].
+The maximum amount of bonus stacks that can be granted by this talent at one time is 3 [2 PvP].
+
+Base stack decay for the weapon hits is 10 stacks every 5s [2s PvP]. The decay is decreased by 5 [4 PvP] stacks if two Guardian Skills are equipped. Stack decay is halted for 10s [4s PvP] upon deploying a Guardian Skill.",,
