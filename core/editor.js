@@ -34,6 +34,19 @@
      * Selector de ítems con buscador: escribís parte del nombre, la marca o el talento.
      * Flechas para moverte, Enter para elegir, Esc para cerrar.
      */
+    /** Logo de la marca o set del ítem (exóticos: logo de exótico). Sin logo disponible: iniciales. */
+    function brandLogo(i) {
+      const brand = i.quality === 'Exotic' ? 'Exotic' : i.brand;
+      if (!brand || i.custom) return null;
+      const initials = () => el('span', { class: 'brand-logo initials', title: brand },
+        brand.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join(''));
+      const url = cat.brandIcon ? cat.brandIcon(i.brand, i.quality) : null;
+      if (!url) return i.quality === 'Exotic' ? null : initials();
+      const img = el('img', { class: 'brand-logo', src: url, alt: '', title: brand, loading: 'lazy', decoding: 'async' });
+      img.addEventListener('error', () => img.replaceWith(initials()));
+      return img;
+    }
+
     /** disabled(item): devuelve el motivo si ese ítem no se puede elegir (ej: ya hay otro exótico), o null */
     function itemPicker(items, value, onchange, placeholder, disabled) {
       const why = (i) => (disabled ? disabled(i) : null);
@@ -59,7 +72,9 @@
       list.hidden = true;
       const icon = el('span', { class: 'picker-icon', 'aria-hidden': 'true' });
       icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
-      const wrap = el('div', { class: 'picker' }, icon, input, list);
+      const chosenLogo = current ? brandLogo(current) : null;
+      const wrap = el('div', { class: 'picker' + (chosenLogo ? ' has-logo' : '') }, icon, input,
+        chosenLogo ? el('span', { class: 'picker-chosen-logo' }, chosenLogo) : null, list);
 
       let visible = [], active = -1, open = false;
 
@@ -91,7 +106,8 @@
             role: 'option', id: id + '-' + idx, 'data-idx': idx, 'aria-disabled': off ? 'true' : 'false', title: off || '',
             onmousedown: (e) => { e.preventDefault(); choose(i); },
             onmousemove: () => { if (active !== idx) { active = idx; highlight(); } }
-          }, el('span', { class: 'picker-name' }, label(i)), el('span', { class: 'picker-meta' }, off ? '⛔ ' + off : meta(i))));
+          }, el('span', { class: 'picker-text' }, el('span', { class: 'picker-name' }, label(i)), el('span', { class: 'picker-meta' }, off ? '⛔ ' + off : meta(i))),
+            brandLogo(i)));
         });
         list.replaceChildren(...(nodes.length ? nodes : [el('div', { class: 'picker-empty' }, 'Nada coincide con "' + q + '".')]));
         const ci = words.length ? -1 : visible.findIndex((i) => i.key === value);

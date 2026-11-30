@@ -86,6 +86,7 @@ base-operaciones/
 - Resumen: núcleos por color, atributos sumados, tirada promedio, bonos de marca y set activos y talentos.
 - Daño de cada arma con el build completo (piezas + bonos de marca y set activos), según la situación: armadura o salud, fuera de cobertura y talentos condicionales activos.
 - Un solo exótico de armadura y un solo exótico de arma, como en el juego.
+- Reloj SHD (al máximo, personalizado o sin reloj) y especialización con árbol universal.
 
 ## Agregar un módulo
 
@@ -100,6 +101,8 @@ base-operaciones/
 - **The Gear Spreadsheet** (en `data/gearsheet/`): el robot la descarga; todavía no la usa ningún módulo.
 - **Vendedores semanales**: enlace a [SHD Intel](https://shd.gg/vendors). Sus términos no permiten republicar su base de datos, así que la herramienta no copia esos datos: solo los abre en una pestaña nueva.
 - Fórmula de daño: mediciones de la comunidad (The Gear Spreadsheet, r/thedivision); se verificó contra los DPS de la planilla.
+- Reloj SHD y bonos de especialización: The Gear Spreadsheet y BuildStation.
+- Logos de marca: repo `mxswat/mx-division-builds` (licencia CC BY-NC-SA 4.0). Los logos son marcas del juego, propiedad de Ubisoft.
 - Rangos de Prototype: The Gear Spreadsheet. Augments: SHD Intel (shd.gg/prototype).
 
 ## Agregar un enlace al menú

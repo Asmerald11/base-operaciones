@@ -279,6 +279,8 @@
     /**
      * Contexto de daño de un arma dentro de un build: lo que le suma el resto del equipo.
      * opts: { target, outOfCover, twd, amp } (situación y talentos activos que cargás a mano)
+     *       extras: [{ stat, val, types? }] bonos fuera del equipo (reloj SHD, especialización);
+     *       con types, el bono solo vale para esos tipos de arma
      * Devuelve { bonuses, situation, base } para damageOf / weaponTotals.
      */
     function buildContext(gearMap, weaponB, opts) {
@@ -286,7 +288,9 @@
       const w = weaponB ? weaponItem(weaponB.key) : null;
       const bonuses = D.empty();
       const base = { rpm: 0, reload: 0, magPct: 0 };
-      for (const [s, v] of buildStats(gearMap)) {
+      const all = [...buildStats(gearMap)];
+      for (const x of o.extras || []) if (!x.types || (w && x.types.includes(w.type))) all.push([x.stat, x.val]);
+      for (const [s, v] of all) {
         if (GEAR_BASE[s]) { base[GEAR_BASE[s]] += v; continue; }
         // el daño de un tipo de arma solo cuenta si es el tipo de esta arma
         if (TYPE_DAMAGE.test(s) && (!w || s !== w.type + ' Damage')) continue;

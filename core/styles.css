@@ -212,7 +212,12 @@ textarea { resize: vertical; min-height: 90px; }
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
 }
 .picker-group { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 8px 10px 4px; }
-.picker-opt { display: flex; flex-direction: column; padding: 7px 10px 7px 9px; border-radius: 6px; cursor: pointer; border-left: 3px solid transparent; }
+.picker-opt { display: flex; align-items: center; gap: 10px; padding: 7px 10px 7px 9px; border-radius: 6px; cursor: pointer; border-left: 3px solid transparent; }
+.picker-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.brand-logo { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; opacity: .9; }
+.brand-logo.initials { display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.picker.has-logo .picker-input { padding-right: 42px !important; }
+.picker-chosen-logo { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); display: flex; pointer-events: none; }
 .picker-opt.is-active { background: var(--accent-soft); }
 .picker-opt.is-current .picker-name::after { content: "  ✓"; color: var(--accent); }
 .picker-name { font-size: .92rem; }
@@ -306,3 +311,9 @@ textarea { resize: vertical; min-height: 90px; }
 .bld-sit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; align-items: end; }
 .bld-sit-grid .num { width: 100%; }
 .bld-warn { padding: 8px 10px; border: 1px solid var(--a-util); border-radius: 8px; }
+
+.bld-watch { display: flex; flex-direction: column; gap: 8px; background: var(--bg-2); border-radius: 8px; padding: 8px 10px; }
+.bld-watch-group { display: flex; flex-direction: column; gap: 4px; }
+.bld-watch-row { display: grid; grid-template-columns: 1fr 70px auto; gap: 6px; align-items: center; }
+.bld-watch-row .num { width: 70px !important; }
+.bld-summary .proto-toggle > span:nth-child(2) { color: inherit; }

@@ -4,6 +4,13 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.6.2 — 30/11/2026
+- Builds: reloj SHD (de la cuenta, vale para todos los builds): al máximo (nivel 1000), personalizado stat por stat o sin reloj. Valores máximos de The Gear Spreadsheet: daño de arma 10%, headshot 20%, probabilidad de crítico 10%, daño crítico 20% y velocidad de recarga 10% entran en el daño; los defensivos, de habilidades y de manejo se muestran.
+- Builds: especialización por build, con sus bonos fijos del catálogo, y "Árbol universal completo" (+15% de daño a cada tipo de arma, activado por defecto). El +15% de headshot de Sharpshooter solo cuenta para rifles y rifles de tirador, como indica The Gear Spreadsheet.
+- Buscadores (Comparador y Builds): logo de la marca o set a la derecha de cada pieza, y del ítem elegido. Los logos vienen del repo de mxswat (CC BY-NC-SA 4.0; son de Ubisoft). Las 7 marcas más nuevas no tienen logo ahí y muestran sus iniciales.
+- Catálogo: suma las tablas de marcas (logos) y de especializaciones. La de marcas es opcional: si falla, el catálogo carga igual.
+- Cambian los números de daño de los builds guardados: ahora incluyen reloj y árbol universal.
+
 ## 0.6.1 — 30/11/2026
 - Builds: daño de cada arma con el build completo. Suma el arma (núcleos, atributo, mods, Expertise) más las 6 piezas y los bonos de marca y set activos. El daño de un tipo de arma (ej: "Assault Rifle Damage") solo cuenta para ese tipo, y la cadencia, recarga y cargador que dan las piezas o los sets cambian la base del arma.
 - Builds: "Situación" por build (contra armadura o salud, objetivo fuera de cobertura y talentos condicionales activos: daño total y amplificados). En el resumen, una tarjeta por arma con promedio por bala, headshot crítico y DPS sostenido; al elegir un arma, el panel completo debajo del editor. Aviso si el crítico pasa el tope de 60%.

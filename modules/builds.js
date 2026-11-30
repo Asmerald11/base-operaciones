@@ -17,6 +17,11 @@ App.register({
     const WEAPON_SLOTS = ['primary', 'secondary', 'sidearm'];
     // contra qué le pegás y qué talentos condicionales contás como activos (se guarda por build)
     const SIT_DEFAULT = { target: 'armor', outOfCover: false, twd: 0, amp: '' };
+    // especialización del build; el árbol universal da +15% de daño a cada tipo de arma
+    const SPEC_DEFAULT = { name: '', universal: true };
+    // el reloj SHD es de la cuenta: vale para todos los builds
+    const watch = Object.assign({ mode: 'max', vals: {} }, store.get('watch', {}));
+    const saveWatch = () => store.set('watch', watch);
     const WEAPON_SLOT_ES = { primary: 'Arma principal', secondary: 'Arma secundaria', sidearm: 'Pistola' };
     const LONG_GUNS = td2.WEAPON_TYPES.filter((t) => t !== 'Pistol');
     const typesFor = (ws) => ws === 'sidearm' ? ['Pistol'] : LONG_GUNS;
@@ -26,14 +31,38 @@ App.register({
       id: app.uid(), name, created: Date.now(), updated: Date.now(),
       gear: Object.fromEntries(td2.SLOTS.map((s) => [s, null])),
       weapons: Object.fromEntries(WEAPON_SLOTS.map((w) => [w, null])),
-      situation: Object.assign({}, SIT_DEFAULT)
+      situation: Object.assign({}, SIT_DEFAULT),
+      spec: Object.assign({}, SPEC_DEFAULT)
     });
     let builds = store.get('list', []);
     const st = Object.assign({ current: null, sel: 'gear:Chest' }, store.get('state', {}));
     for (const b of builds) {
       for (const s of td2.SLOTS) App.piezas.upgradeGear(b.gear[s]);
       b.situation = Object.assign({}, SIT_DEFAULT, b.situation || {});
+      b.spec = Object.assign({}, SPEC_DEFAULT, b.spec || {});
     }
+
+    /* ---------- Reloj SHD y especialización: bonos fuera del equipo ---------- */
+    const WATCH_MAX = () => Object.fromEntries(td2.WATCH.flatMap((g) => g.stats));
+    function watchVals() {
+      if (watch.mode === 'off') return {};
+      if (watch.mode === 'max') return WATCH_MAX();
+      return Object.assign(WATCH_MAX(), watch.vals);
+    }
+    const specKey = (name) => name.split(' - ')[0];
+    function specBonuses(b) {
+      const sp = b.spec || SPEC_DEFAULT;
+      const out = [];
+      if (sp.universal) for (const t of td2.WEAPON_TYPES) out.push({ stat: t + ' Damage', val: td2.SPEC_UNIVERSAL, src: 'Árbol universal' });
+      if (sp.name) for (const x of cat.specs[sp.name] || []) out.push({ stat: x.stat, val: x.val, types: td2.SPEC_ONLY[specKey(sp.name) + '|' + x.stat], src: sp.name });
+      return out;
+    }
+    /** Todo lo que suma fuera de las piezas, para el cálculo de daño */
+    const extrasFor = (b) => [
+      ...Object.entries(watchVals()).filter(([, v]) => v).map(([stat, val]) => ({ stat, val, src: 'Reloj SHD' })),
+      ...specBonuses(b)
+    ];
+    const optsFor = (b) => Object.assign({}, b.situation, { extras: extrasFor(b) });
 
     const current = () => builds.find((b) => b.id === st.current) || null;
     const saveAll = () => {
@@ -197,7 +226,7 @@ App.register({
     let dmgBox = null;
     const int = (v) => Math.round(v).toLocaleString('es-AR');
     const pct1 = (v) => (Math.round(v * 10) / 10).toLocaleString('es-AR') + '%';
-    const damageFor = (b, ws) => model.buildDamage(b.gear, b.weapons[ws], b.situation);
+    const damageFor = (b, ws) => model.buildDamage(b.gear, b.weapons[ws], optsFor(b));
 
     /** Panel completo del arma elegida, debajo del editor */
     function drawDamageBox() {
@@ -216,7 +245,7 @@ App.register({
         el('div', { class: 'cr-sep' }, 'Cargador y DPS'),
         row('Cargador', int(d.base.mag), 'balas'), row('RPM', int(d.base.rpm)), row('Recarga', (d.base.reload / 1000).toLocaleString('es-AR', { maximumFractionDigits: 2 }) + ' s'),
         row('Daño por cargador', int(d.perMag)), row('DPS en ráfaga', int(d.burst)), row('DPS sostenido', int(d.sustained), 'con recarga'),
-        el('p', { class: 'muted small', style: { margin: 0 } }, 'Suma esta arma más las 6 piezas y los bonos de marca y set activos. No cuenta todavía reloj SHD, especialización ni talentos condicionales (estos últimos cargalos en "Situación").'));
+        el('p', { class: 'muted small', style: { margin: 0 } }, 'Suma esta arma, las 6 piezas, los bonos de marca y set activos, el reloj SHD y la especialización. Los talentos condicionales cargalos en "Situación".'));
     }
 
     /* ---------- Resumen del build ---------- */
@@ -271,6 +300,7 @@ App.register({
           [['O', 'Daño de arma'], ['D', 'Armadura'], ['U', 'Skill Tier']].map(([t, label]) =>
             el('div', { class: 'bld-core-count' }, el('strong', null, String(cores[t])), el('span', { class: 'a-dot t-' + t + ' small' }, label)))),
         el('div', { class: 'small muted' }, pieces.length + ' de 6 piezas' + (avg !== null ? ' · tirada promedio ' + avg + '%' : '')),
+        progressSection(b),
         damageSection(b),
         el('div', { class: 'cr-sep' }, 'Atributos sumados'),
         stats.length ? el('div', { class: 'bld-stats' }, stats.map((s) => el('div', { class: 'bld-stat' },
@@ -282,7 +312,44 @@ App.register({
         talents.length ? talents.map(([where, t]) => el('div', { class: 'bld-talent' }, el('span', { class: 'muted small' }, where), el('strong', null, t),
           el('span', { class: 'tal-tags' }, cat.talentTags(t).map((x) => el('span', { class: 'tag tal-' + x, title: App.danio.TALENT_TAGS[x].help }, App.danio.TALENT_TAGS[x].label)))))
           : el('p', { class: 'muted small' }, 'Sin talentos todavía.'),
-        el('p', { class: 'muted small cmp-foot' }, 'Suma núcleos, atributos y mods de las piezas. Los bonos de marca y set se marcan activos según cuántas piezas tenés. Próximamente: reloj SHD y especialización.'));
+        el('p', { class: 'muted small cmp-foot' }, 'Los atributos sumados son los de las piezas (núcleos, atributos y mods). Los bonos de marca y set se marcan activos según cuántas piezas tenés. Valores del reloj SHD: The Gear Spreadsheet.'));
+    }
+
+    /** Reloj SHD (de la cuenta) y especialización (del build) */
+    function progressSection(b) {
+      const changed = () => { saveAll(); saveWatch(); drawLive(); };
+      const wSel = el('select', { onchange: (e) => { watch.mode = e.target.value; changed(); } },
+        el('option', { value: 'max' }, 'Al máximo (nivel 1000)'), el('option', { value: 'custom' }, 'Personalizado'), el('option', { value: 'off' }, 'Sin reloj'));
+      wSel.value = watch.mode;
+      const custom = watch.mode === 'custom' ? el('details', { class: 'bld-sit', open: !!st.watchOpen, ontoggle: (e) => { st.watchOpen = e.target.open; store.set('state', st); } },
+        el('summary', null, 'Ajustar valores del reloj'),
+        el('div', { class: 'bld-watch' }, td2.WATCH.map((g) => el('div', { class: 'bld-watch-group' },
+        el('div', { class: 'stat-label' }, g.group),
+        g.stats.map(([stat, max]) => el('label', { class: 'bld-watch-row' }, el('span', { class: 'small' }, stat),
+          el('input', { type: 'number', class: 'num', min: 0, max, step: 0.1, value: watch.vals[stat] !== undefined ? watch.vals[stat] : max,
+            onchange: (e) => { watch.vals[stat] = Math.max(0, Math.min(max, Number(e.target.value) || 0)); e.target.value = watch.vals[stat]; changed(); } }),
+          el('span', { class: 'muted small' }, '/ ' + max + '%'))))))) : null;
+
+      const sp = b.spec;
+      const sSel = el('select', { onchange: (e) => { sp.name = e.target.value; changed(); } },
+        el('option', { value: '' }, 'Sin especialización'), Object.keys(cat.specs).sort().map((n) => el('option', { value: n }, n)));
+      sSel.value = sp.name;
+      const uni = el('input', { type: 'checkbox', checked: !!sp.universal, onchange: (e) => { sp.universal = e.target.checked; changed(); } });
+      const TYPES_ES = (types) => types.map((t) => (td2.WEAPON_ES[t] || t).toLowerCase()).join(' y ');
+      const specList = sp.name ? (cat.specs[sp.name] || []).map((x) => {
+        const only = td2.SPEC_ONLY[specKey(sp.name) + '|' + x.stat];
+        return '+' + x.val.toLocaleString('es-AR') + (td2.FLAT.has(x.stat) ? ' ' : '% ') + x.stat + (only ? ' (solo ' + TYPES_ES(only) + ')' : '');
+      }) : [];
+      return [
+        el('div', { class: 'cr-sep' }, 'Reloj SHD y especialización'),
+        el('div', { class: 'bld-sit-grid' },
+          el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Reloj SHD'), wSel),
+          el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Especialización'), sSel)),
+        custom,
+        el('label', { class: 'proto-toggle small' }, uni, el('span', null, 'Árbol universal completo'), el('span', { class: 'muted small' }, '+15% de daño a cada tipo de arma')),
+        specList.length ? el('div', { class: 'muted small' }, specList.join(' · ')) : null,
+        el('div', { class: 'muted small' }, watch.mode === 'off' ? 'Sin bonos del reloj.' : 'Reloj: ' + Object.entries(watchVals()).filter(([s]) => /^(Weapon Damage|Headshot Damage|Critical|Reload)/.test(s)).map(([s, v]) => '+' + v + '% ' + s).join(' · ') + ' (y los defensivos, de habilidades y de manejo).')
+      ];
     }
 
     /** Situación del build + daño resumido de cada arma */
@@ -347,7 +414,7 @@ App.register({
         // el resto del build como contexto de daño del arma elegida (para "A mejorar")
         context: () => {
           const b = current(); const { kind, key } = selParts();
-          return b && kind === 'weapon' && b.weapons[key] ? model.buildContext(b.gear, b.weapons[key], b.situation) : null;
+          return b && kind === 'weapon' && b.weapons[key] ? model.buildContext(b.gear, b.weapons[key], optsFor(b)) : null;
         }
       });
       for (const b of builds) for (const w of WEAPON_SLOTS) model.upgradeWeapon(b.weapons[w]);

@@ -25,8 +25,15 @@
     gearAttrs: ['gearAttributes', 'gear/Attributes.csv'],
     gearMods: ['gearMods', 'gear/GearMods.csv'],
     gearTalents: ['gearTalents', 'gear/GearTalents.csv'],
-    brands: ['brandsetBonuses', 'gear/BrandSetBonuses.csv']
+    brands: ['brandsetBonuses', 'gear/BrandSetBonuses.csv'],
+    specs: ['specialization', 'general/Specialization.csv']
   };
+  // Tablas que suman pero no son imprescindibles: si fallan, el catálogo carga igual
+  const EXTRA = {
+    brandList: 'brands'     // marca → archivo de logo (BuildStation; no existe en el CSV viejo)
+  };
+  // Logos de marca: repo de mxswat (licencia CC BY-NC-SA 4.0). Los logos son de Ubisoft.
+  const BRAND_ICONS = 'https://raw.githubusercontent.com/' + REPO + '/master/public/icons/brands/';
   const looksLikeCsv = (t) => typeof t === 'string' && !/^\s*</.test(t) && App.csv(t).length > 2;
 
   /* Claves de columna normalizadas: "Item Name" → "itemname", "reload speed (ms)" → "reloadspeedms" */
@@ -50,6 +57,18 @@
   // Máximos de los núcleos de equipo (sin Expertise)
   const CORE_MAX = { 'Weapon Damage': 15, Armor: 170375, 'Skill Tier': 1 };
   const CORE_TYPE = { 'Weapon Damage': 'O', Armor: 'D', 'Skill Tier': 'U' };
+
+  /* Reloj SHD (Keener's Watch) al máximo, nivel 1000. Fuente: The Gear Spreadsheet (pestaña Attribute Info). */
+  const WATCH = [
+    { group: 'Ofensivo', stats: [['Weapon Damage', 10], ['Headshot Damage', 20], ['Critical Hit Chance', 10], ['Critical Hit Damage', 20]] },
+    { group: 'Defensivo', stats: [['Total Armor', 10], ['Health', 10], ['Hazard Protection', 10], ['Explosive Resistance', 10]] },
+    { group: 'Habilidades', stats: [['Skill Damage', 10], ['Repair Skills', 10], ['Skill Haste', 10], ['Skill Duration', 20]] },
+    { group: 'Manejo', stats: [['Reload Speed %', 10], ['Accuracy', 10], ['Ammo Capacity', 20], ['Stability', 10]] }
+  ];
+  /* Especialización: el árbol universal (presente en todas) da +15% de daño a cada tipo de arma.
+     Algunos bonos de especialización solo valen para ciertas armas (The Gear Spreadsheet). */
+  const SPEC_UNIVERSAL = 15;
+  const SPEC_ONLY = { 'Sharpshooter|Headshot Damage': ['Rifle', 'Marksman Rifle'] };
   const FLAT = new Set(['Armor', 'Health', 'Armor Regeneration', 'Armor on Kill', 'Skill Tier']);
 
   /* --- Expertise y Prototype ---
@@ -112,6 +131,15 @@
         return [k, normRows(App.csv(res.data)), res];
       }));
       const raw = Object.fromEntries(results.map(([k, rows]) => [k, rows]));
+      for (const [k, bsName] of Object.entries(EXTRA)) {
+        try {
+          const res = await App.data.load('td2-tabla-' + k, [
+            ...App.site.robotSources('buildstation/' + bsName + '.csv', looksLikeCsv),
+            { label: 'BuildStation', url: BS + bsName, validate: looksLikeCsv, timeout: 10000 }
+          ], { format: 'text', ttlHours: 24, force });
+          raw[k] = normRows(App.csv(res.data));
+        } catch (e) { raw[k] = []; }
+      }
       const offline = results.some(([, , res]) => res.offline);
       const robot = results.filter(([, , res]) => App.site.isRobot(res.source)).length;
       const direct = results.filter(([, , res]) => res.source === 'BuildStation').length;
@@ -321,19 +349,38 @@
     const allGearTalents = [...new Set(raw.gearTalents.map((r) => r.talent).filter(Boolean))].sort();
     const allWeaponTalents = [...new Set(raw.weaponTalents.map((r) => r.name).filter(Boolean))].sort();
 
+    /* --- Logos de marca --- */
+    // Archivos que no están en el repo de mxswat (marcas nuevas): se muestran las iniciales
+    const iconFile = new Map();
+    for (const r of raw.brandList || []) if (r.brand && r.icon) iconFile.set(r.brand.trim(), r.icon.trim());
+    const MISSING = new Set(['apex_protocol.png', 'core-strength.png', 'edelweiss_gpz.png', 'ember_engine.png', 'field_general.png', 'ortiz_reficere.png', 'royal-works.png']);
+    function brandIcon(brand, quality) {
+      const key = quality === 'Exotic' ? 'Exotic' : brand;
+      const f = iconFile.get(key) || (key === 'Exotic' ? 'exotic.png' : null);
+      return f && !MISSING.has(f) ? BRAND_ICONS + f : null;
+    }
+
+    /* --- Especializaciones: bonos fijos de cada una --- */
+    const specs = {};
+    for (const r of raw.specs || []) {
+      const name = (r.name || '').trim();
+      if (!name || !r.stat) continue;
+      (specs[name] = specs[name] || []).push({ stat: r.stat.trim(), val: num(r.val) });
+    }
+
     return {
       info, gearItems, weapons, brands, attrType,
       gearAttrMax, gearAttrOptions, gearModOptions, gearModMax, gearTalentOptions,
       weaponAttrOptions, weaponAttrMax, weaponCore2Options, weaponCore2Max, weaponTalentOptions,
       weaponMods, weaponModOptions, weaponModByName, isFixedModSlot,
-      talentDesc, allGearTalents, allWeaponTalents,
+      talentDesc, allGearTalents, allWeaponTalents, brandIcon, specs,
       // grupo de daño de cada talento según su redacción (ver core/danio.js)
       talentTags: (name) => App.danio ? App.danio.talentTags(talentDesc(name)) : []
     };
   }
 
   App.td2 = {
-    loadCatalog, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, MOD_SLOTS, MOD_SLOT_ES, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt,
+    loadCatalog, WATCH, SPEC_UNIVERSAL, SPEC_ONLY, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, MOD_SLOTS, MOD_SLOT_ES, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt,
     EXPERTISE_MAX, protoMax, AUGMENTS, augmentValue, augmentText
   };
 })();
