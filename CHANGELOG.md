@@ -1,0 +1,25 @@
+# Historial de cambios
+
+Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se probó.
+
+## 0.4.1 — 29/11/2026
+- Comparador: soporte para piezas con varios núcleos (Memento, NinjaBike, Harrier Pride, Core Strength, Sarru), tercer atributo (Claws Out, Ammo Dump) y segunda ranura de mod (Chill Out).
+- Comparador: bonos de gear set corregidos (2/3/4 piezas) y talento del set visible.
+- Comparador: las piezas guardadas en el formato anterior se adaptan solas.
+- Comparador: el diagnóstico del robot queda plegado en una línea.
+
+## 0.4.0 — 29/11/2026
+- Publicada en GitHub Pages.
+- Robot de datos (GitHub Actions, cada 3 h): BuildStation, The Gear Spreadsheet y vendedores semanales en `data/`, con diagnóstico de ítems clave.
+- La página pide los datos al abrirse y cada 15 minutos (configurable).
+
+## 0.3.x — 29/11/2026
+- Comparador de piezas y armas: catálogo, sliders por atributo, talentos, piezas guardadas.
+- Catálogo desde BuildStation con respaldo en los CSV de mxswat.
+
+## 0.2.0 — 29/11/2026
+- Capa de datos online con caché.
+- Módulo Vendedores semanales con filtros y alertas.
+
+## 0.1.0 — 29/11/2026
+- Base modular: menú, Inicio, Notas rápidas, plantilla de módulos, exportar/importar datos.
