@@ -127,7 +127,7 @@ textarea { resize: vertical; min-height: 90px; }
 .tab.active { background: var(--accent-soft); border-color: var(--accent); color: #fff; }
 
 /* ---------- Colores de rareza y tipo de atributo ---------- */
-:root { --r-he: #f4a62a; --r-named: #e8c547; --r-gs: #3ccf8e; --r-exotic: #ff5a3c; --a-off: #ff6b5b; --a-def: #4ea1ff; --a-util: #f2c94c; }
+:root { --r-proto: #b07cff; --r-he: #f4a62a; --r-named: #e8c547; --r-gs: #3ccf8e; --r-exotic: #ff5a3c; --a-off: #ff6b5b; --a-def: #4ea1ff; --a-util: #f2c94c; }
 .grid > .card + .card { margin-top: 0; }
 
 /* ---------- Comparador ---------- */
@@ -177,6 +177,14 @@ textarea { resize: vertical; min-height: 90px; }
 .q-Gearset { color: var(--r-gs); border-color: var(--r-gs); }
 .q-HighEnd { color: var(--r-he); border-color: var(--r-he); }
 .q-Custom { color: var(--accent); border-color: var(--accent); }
+.q-Prototype { color: var(--r-proto); border-color: var(--r-proto); }
+.range.range-proto { accent-color: var(--r-proto); }
+.upgrades-box { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-2); }
+.upgrades-box .stat-head { gap: 8px; flex-wrap: wrap; }
+.upgrades-box .stat-head select { flex: 1; min-width: 140px; }
+.proto-toggle { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: pointer; }
+.proto-toggle input { width: 16px; height: 16px; accent-color: var(--r-proto); }
+.proto-toggle > span:nth-child(2) { font-weight: 600; color: var(--r-proto); }
 /* columna del medio */
 .cmp-mid-title { text-align: center; font-weight: 700; letter-spacing: .02em; }
 .cmp-empty { text-align: center; margin: 8px 0; }

@@ -4,6 +4,13 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.5.4 — 30/11/2026
+- Comparador: Expertise por pieza y arma (grado 0–30). En armas suma +1% de daño por grado; en equipo, +1% de armadura de la pieza. Aparece como fila en la comparación.
+- Comparador: Prototype. Al activarlo, cada atributo va del máximo normal al máximo Prototype (~1,5×, con las excepciones de The Gear Spreadsheet como Skill Haste 12% → 17% o el headshot de los rifles de tirador 111% → 166%). Skill Tier y los mods no cambian. Los exóticos no pueden ser Prototype.
+- Comparador: augment de Prototype (Amalgam, Anomaly, Atomize, Echo, Entropy, Paradox, Quantum, Synesthesia, Trapper) con nivel 1–10 y su efecto calculado (valores de SHD Intel vigentes desde Y8S1.3).
+- La calidad de tiradas se mide contra el máximo vigente (el de Prototype si corresponde).
+- Al activar o quitar Prototype, los valores se acomodan solos al nuevo rango.
+
 ## 0.5.3 — 30/11/2026
 - Comparador de armas: una sola lista de stats en la columna del medio (sin separar "base" y "atributos y mods"). Los mods modifican la base y todo se recalcula en vivo.
 - Daño headshot = base del arma + todos los bonos de Headshot Damage (núcleo, atributo y mods), como en la pantalla de stats del juego.

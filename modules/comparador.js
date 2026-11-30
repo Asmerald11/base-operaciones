@@ -176,6 +176,7 @@ App.register({
      */
     function statRow(o) {
       const { label, stat, options, max, val, onStat, onVal, placeholder } = o;
+      const min = o.min || 0;
       const type = stat ? typeOf(stat) : '';
       const head = el('div', { class: 'stat-head' },
         el('span', { class: 'stat-label' }, label),
@@ -186,10 +187,10 @@ App.register({
       }
       const step = max > 100 ? 1 : 0.1;
       const pct = el('span', { class: 'pct' });
-      const num = el('input', { type: 'number', class: 'num', min: 0, max, step, value: val });
-      const range = el('input', { type: 'range', class: 'range t-' + type, min: 0, max, step, value: val });
+      const num = el('input', { type: 'number', class: 'num', min, max, step, value: val });
+      const range = el('input', { type: 'range', class: 'range t-' + type + (o.proto ? ' range-proto' : ''), min, max, step, value: val });
       const sync = (v, from) => {
-        v = Math.max(0, Math.min(max, Number(v) || 0));
+        v = Math.max(min, Math.min(max, Number(v) || 0));
         if (from !== range) range.value = v;
         if (from !== num) num.value = step === 1 ? Math.round(v) : Math.round(v * 10) / 10;
         const p = Math.round((v / max) * 100);
@@ -200,7 +201,8 @@ App.register({
       range.addEventListener('input', () => sync(range.value, range));
       num.addEventListener('change', () => sync(num.value, num));
       const row = el('div', { class: 'stat-row' }, head,
-        el('div', { class: 'slider-line' }, range, num, el('span', { class: 'muted small' }, 'máx ' + td2.fmt(stat, max)), pct));
+        el('div', { class: 'slider-line' }, range, num,
+          el('span', { class: 'muted small' }, (min ? td2.fmt(stat, min) + ' – ' : 'máx ') + td2.fmt(stat, max)), pct));
       const p = Math.round((val / max) * 100);
       pct.textContent = p + '%';
       pct.className = 'pct ' + (p >= 95 ? 'p-top' : p >= 80 ? 'p-good' : 'p-low');
@@ -225,6 +227,89 @@ App.register({
         el('div', { class: 'stat-label' }, label), control,
         desc ? el('p', { class: 'muted small', style: { margin: '6px 0 0' } }, desc)
           : name ? el('p', { class: 'muted small', style: { margin: '6px 0 0' } }, 'Sin descripción en el catálogo.') : null);
+    }
+
+    /* ---------- Expertise y Prototype ---------- */
+    const canProto = (item) => !!item && item.quality !== 'Exotic';
+    const isProto = (b, item) => !!(b && b.proto && canProto(item));
+    /** Rango de un stat: normal 0–máx; Prototype máx normal–máx Prototype (Skill Tier no cambia) */
+    function range(stat, baseMax, b, item) {
+      if (!isProto(b, item) || !stat || stat === 'Skill Tier') return { min: 0, max: baseMax };
+      return { min: baseMax, max: td2.protoMax(stat, baseMax), proto: true };
+    }
+    /** Al activar o quitar Prototype, los valores se acomodan al nuevo rango */
+    function clampAll(b, item, kind) {
+      const fit = (x, baseMax) => {
+        if (!x || !x.stat) return;
+        const r = range(x.stat, baseMax, b, item);
+        x.val = Math.max(r.min, Math.min(r.max, x.val || 0));
+      };
+      if (kind === 'gear') {
+        for (const c of b.cores) fit(c, td2.CORE_MAX[c.stat] || 1);
+        for (const a of b.attrs) fit(a, a.stat ? cat.gearAttrMax(a.stat, item.quality) : 1);
+      } else {
+        fit(b.core1, item.core1Max);
+        fit(b.core2, item.custom ? cat.weaponCore2Max(item.type, b.core2.stat) : item.core2Max);
+        fit(b.attr, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1);
+      }
+    }
+
+    function upgradesBlock(b, item, kind) {
+      b.expertise = b.expertise || 0;
+      const effect = kind === 'weapon' ? 'daño del arma' : 'armadura de la pieza';
+      const expText = el('span', { class: 'muted small' });
+      const setExpText = () => { expText.textContent = b.expertise ? '+' + b.expertise + '% ' + effect : 'sin bono'; };
+      setExpText();
+      const expNum = el('input', { type: 'number', class: 'num', min: 0, max: td2.EXPERTISE_MAX, step: 1, value: b.expertise });
+      const expRange = el('input', { type: 'range', class: 'range', min: 0, max: td2.EXPERTISE_MAX, step: 1, value: b.expertise });
+      const setExp = (v, from) => {
+        v = Math.max(0, Math.min(td2.EXPERTISE_MAX, Math.round(Number(v) || 0)));
+        b.expertise = v;
+        if (from !== expRange) expRange.value = v;
+        if (from !== expNum) expNum.value = v;
+        setExpText(); save(); drawSummary();
+      };
+      expRange.addEventListener('input', () => setExp(expRange.value, expRange));
+      expNum.addEventListener('change', () => setExp(expNum.value, expNum));
+
+      const box = el('div', { class: 'upgrades-box' },
+        el('div', { class: 'stat-head' }, el('span', { class: 'stat-label' }, 'Expertise'), el('strong', null, 'Grado'), expText),
+        el('div', { class: 'slider-line' }, expRange, expNum, el('span', { class: 'muted small' }, 'máx ' + td2.EXPERTISE_MAX)));
+
+      if (!canProto(item)) {
+        box.append(el('div', { class: 'muted small' }, 'Los exóticos no pueden ser Prototype.'));
+        return box;
+      }
+      const check = el('input', { type: 'checkbox', checked: !!b.proto, onchange: (e) => {
+        b.proto = e.target.checked;
+        if (b.proto && !b.augment) b.augment = { id: '', level: 10 };
+        clampAll(b, item, kind);
+        save(); draw();
+      } });
+      box.append(el('label', { class: 'proto-toggle' }, check, el('span', null, 'Prototype'),
+        el('span', { class: 'muted small' }, b.proto ? 'el máximo normal pasa a ser el mínimo; el nuevo máximo es ~1,5×' : 'activalo si la pieza es Prototype')));
+
+      if (b.proto) {
+        const aug = b.augment || (b.augment = { id: '', level: 10 });
+        const augSel = el('select', { onchange: (e) => { aug.id = e.target.value; save(); draw(); } },
+          el('option', { value: '' }, '— Elegí augment —'),
+          td2.AUGMENTS.map((x) => el('option', { value: x.id }, x.id)));
+        augSel.value = aug.id || '';
+        const lvlText = el('span', { class: 'muted small' });
+        const lvlRange = el('input', { type: 'range', class: 'range range-proto', min: 1, max: 10, step: 1, value: aug.level || 10 });
+        const desc = el('div', { class: 'muted small' });
+        const setLvl = () => {
+          aug.level = Number(lvlRange.value);
+          lvlText.textContent = 'nivel ' + aug.level;
+          desc.textContent = aug.id ? td2.augmentText(aug.id, aug.level) : 'Cada pieza o arma Prototype lleva un augment, del nivel 1 al 10.';
+        };
+        lvlRange.addEventListener('input', () => { setLvl(); save(); drawSummary(); });
+        setLvl();
+        box.append(el('div', { class: 'stat-head' }, el('span', { class: 'stat-label' }, 'Augment'), augSel));
+        if (aug.id) box.append(el('div', { class: 'slider-line' }, lvlRange, lvlText));
+        box.append(desc);
+      }
+      return box;
     }
 
     /* ---------- Equipo ---------- */
@@ -259,32 +344,34 @@ App.register({
 
       body.append(el('div', { class: 'row small' },
         el('span', { class: 'tag q-' + item.quality.replace(/\s/g, '') }, td2.QUALITY_ES[item.quality] || item.quality),
+        isProto(b, item) ? el('span', { class: 'tag q-Prototype' }, 'Prototype') : null,
         item.brand && item.brand !== 'Exotic' ? el('span', { class: 'muted' }, item.brand) : null));
 
       if (item.custom) {
         body.append(el('input', { type: 'text', value: b.name, placeholder: 'Nombre (ej: Striker\'s Mask)',
           onchange: (e) => { b.name = e.target.value.trim() || b.name; save(); drawSummary(); } }));
       }
+      body.append(upgradesBlock(b, item, 'gear'));
 
       // Núcleos (algunos exóticos traen varios)
       b.cores.forEach((c, i) => {
         body.append(statRow({
           label: b.cores.length > 1 ? 'Núcleo ' + (i + 1) : 'Núcleo', stat: c.stat,
           options: c.choice ? Object.keys(td2.CORE_MAX) : null,
-          max: td2.CORE_MAX[c.stat] || 1, val: c.val,
-          onStat: (s) => { b.cores[i] = { stat: s, val: td2.CORE_MAX[s] || 0, choice: true }; save(); draw(); },
+          ...range(c.stat, td2.CORE_MAX[c.stat] || 1, b, item), val: c.val,
+          onStat: (s) => { b.cores[i] = { stat: s, val: range(s, td2.CORE_MAX[s] || 0, b, item).max, choice: true }; save(); draw(); },
           onVal: (v) => { c.val = v; save(); drawSummary(); }
         }));
       });
 
       // Atributos
       b.attrs.forEach((a, i) => {
-        const max = a.stat ? cat.gearAttrMax(a.stat, item.quality) : 1;
+        const r = range(a.stat, a.stat ? cat.gearAttrMax(a.stat, item.quality) : 1, b, item);
         body.append(statRow({
           label: 'Atributo ' + (i + 1), stat: a.stat,
           options: a.choice ? cat.gearAttrOptions(a.choice) : null,
-          max, val: Math.min(a.val, max),
-          onStat: (s) => { b.attrs[i] = { stat: s, val: cat.gearAttrMax(s, item.quality), choice: a.choice }; save(); draw(); },
+          ...r, val: a.val,
+          onStat: (s) => { b.attrs[i] = { stat: s, val: range(s, cat.gearAttrMax(s, item.quality), b, item).max, choice: a.choice }; save(); draw(); },
           onVal: (v) => { a.val = v; save(); drawSummary(); }
         }));
       });
@@ -326,9 +413,10 @@ App.register({
       if (!b) return { totals: out, quality: null };
       const item = gearItem(b.key);
       const entries = [];
-      for (const c of b.cores) if (c.stat) entries.push([c.stat, c.val, td2.CORE_MAX[c.stat] || 1]);
-      for (const a of b.attrs) if (a.stat) entries.push([a.stat, a.val, cat.gearAttrMax(a.stat, item ? item.quality : 'High End')]);
-      for (const m of b.mods) if (m.stat) entries.push([m.stat, m.val, cat.gearModMax(m.stat)]);
+      // la calidad de tiradas se mide contra el máximo vigente (el de Prototype si la pieza lo es)
+      for (const c of b.cores) if (c.stat) entries.push([c.stat, c.val, range(c.stat, td2.CORE_MAX[c.stat] || 1, b, item).max]);
+      for (const a of b.attrs) if (a.stat) entries.push([a.stat, a.val, range(a.stat, cat.gearAttrMax(a.stat, item ? item.quality : 'High End'), b, item).max]);
+      for (const m of b.mods) if (m.stat) entries.push([m.stat, m.val, cat.gearModMax(m.stat), true]);
       for (const [s, v] of entries) out.set(s, (out.get(s) || 0) + v);
       const rolls = entries.filter(([s, , m]) => !(td2.FLAT.has(s) && m <= 1));
       const quality = rolls.length ? Math.round(rolls.reduce((acc, [, v, m]) => acc + v / m, 0) / rolls.length * 100) : null;
@@ -432,7 +520,9 @@ App.register({
 
       body.append(el('div', { class: 'row small' },
         el('span', { class: 'tag q-' + w.quality.replace(/\s/g, '') }, td2.QUALITY_ES[w.quality] || w.quality),
+        isProto(b, w) ? el('span', { class: 'tag q-Prototype' }, 'Prototype') : null,
         w.variant && w.variant !== w.name ? el('span', { class: 'muted' }, 'Modelo: ' + w.variant) : null));
+      body.append(upgradesBlock(b, w, 'weapon'));
 
       // Stats base (editables en personalizada)
       const baseFields = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)'], ['range', 'Alcance (m)'], ['hsd', 'Headshot %']];
@@ -451,20 +541,20 @@ App.register({
       }
 
       body.append(statRow({
-        label: 'Núcleo 1', stat: b.core1.stat, max: w.core1Max, val: b.core1.val,
+        label: 'Núcleo 1', stat: b.core1.stat, ...range(b.core1.stat, w.core1Max, b, w), val: b.core1.val,
         onVal: (v) => { b.core1.val = v; save(); drawSummary(); }
       }));
       const core2Max = w.custom ? cat.weaponCore2Max(w.type, b.core2.stat) : w.core2Max;
       body.append(statRow({
         label: 'Núcleo 2', stat: b.core2.stat, options: w.custom ? cat.weaponCore2Options(w.type) : null,
-        max: core2Max || 1, val: b.core2.val,
-        onStat: (s) => { b.core2 = { stat: s, val: cat.weaponCore2Max(w.type, s) }; save(); draw(); },
+        ...range(b.core2.stat, core2Max || 1, b, w), val: b.core2.val,
+        onStat: (s) => { b.core2 = { stat: s, val: range(s, cat.weaponCore2Max(w.type, s), b, w).max }; save(); draw(); },
         onVal: (v) => { b.core2.val = v; save(); drawSummary(); }
       }));
       body.append(statRow({
         label: 'Atributo', stat: b.attr.stat, options: b.attr.choice ? cat.weaponAttrOptions(w.type) : null,
-        max: b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1, val: b.attr.val,
-        onStat: (s) => { b.attr = { stat: s, val: cat.weaponAttrMax(s), choice: true }; save(); draw(); },
+        ...range(b.attr.stat, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1, b, w), val: b.attr.val,
+        onStat: (s) => { b.attr = { stat: s, val: range(s, cat.weaponAttrMax(s), b, w).max, choice: true }; save(); draw(); },
         onVal: (v) => { b.attr.val = v; save(); drawSummary(); }
       }));
       body.append(talentBlock('Talento', b.talent,
@@ -522,9 +612,9 @@ App.register({
       if (!b) return { totals: out, quality: null };
       const w = weaponItem(b.key);
       const entries = [
-        [b.core1.stat, b.core1.val, w ? w.core1Max : 15],
-        [b.core2.stat, b.core2.val, w && !w.custom ? w.core2Max : cat.weaponCore2Max(w ? w.type : '', b.core2.stat)],
-        [b.attr.stat, b.attr.val, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1]
+        [b.core1.stat, b.core1.val, range(b.core1.stat, w ? w.core1Max : 15, b, w).max],
+        [b.core2.stat, b.core2.val, range(b.core2.stat, w && !w.custom ? w.core2Max : cat.weaponCore2Max(w ? w.type : '', b.core2.stat), b, w).max],
+        [b.attr.stat, b.attr.val, b.attr.stat ? range(b.attr.stat, cat.weaponAttrMax(b.attr.stat), b, w).max : 1]
       ].filter(([s, , m]) => s && m);
       const eff = weaponEffective(b);
       for (const [s, v] of entries) if (!(eff.hsMerged && s === 'Headshot Damage')) out.set(s, (out.get(s) || 0) + v);
@@ -598,6 +688,18 @@ App.register({
       if (stats.length && isGear) cells.push(cmpSep('Atributos'));
       for (const s of stats) cells.push(...cmpRow(s, A.totals.get(s), B.totals.get(s), s, { type: typeOf(s) }));
 
+      // Expertise y augment (Prototype)
+      const exp = (x) => x ? (x.expertise || 0) : undefined;
+      if ((pair.A && pair.A.expertise) || (pair.B && pair.B.expertise)) {
+        cells.push(...cmpRow(isGear ? 'Expertise (armadura)' : 'Expertise (daño)', exp(pair.A), exp(pair.B), 'x', { format: (v) => Math.round(v) + '%' }));
+      }
+      const itemOf = (x) => x ? (isGear ? gearItem(x.key) : weaponItem(x.key)) : null;
+      const protoA = isProto(pair.A, itemOf(pair.A)), protoB = isProto(pair.B, itemOf(pair.B));
+      if (protoA || protoB) {
+        const aug = (x, on) => on && x.augment && x.augment.id ? x.augment.id + ' ' + td2.augmentValue(x.augment.id, x.augment.level).toLocaleString('es-AR') + '%' : (on ? 'sin elegir' : '—');
+        cells.push(el('div', { class: 'cr-a cr-text' }, aug(pair.A, protoA)), el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, 'Augment')), el('div', { class: 'cr-b cr-text' }, aug(pair.B, protoB)));
+      }
+
       cells.push(cmpSep(''));
       const q = (v) => v === null ? el('span', { class: 'muted' }, '—') : el('span', { class: qClass(v) }, v + '%');
       cells.push(el('div', { class: 'cr-a' }, q(A.quality)), el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, 'Calidad de tiradas')), el('div', { class: 'cr-b' }, q(B.quality)));
@@ -613,7 +715,8 @@ App.register({
         el('div', { class: 'cmp-rows' }, cells),
         el('p', { class: 'muted small cmp-foot' },
           'En verde, el valor que gana. Suma núcleos, atributos y mods; talentos y bonos de set no se puntúan porque dependen de tu build. ' +
-          (isGear ? 'Máximos sin Expertise ni Prototype.' : 'Los stats incluyen los mods; el daño headshot suma la base del arma y todos sus bonos. * Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
+          'La calidad de tiradas se mide contra el máximo vigente (el de Prototype si corresponde). ' +
+          (isGear ? '' : 'Los stats incluyen los mods; el daño headshot suma la base del arma y todos sus bonos (los rifles de tirador no tienen headshot innato: es su núcleo 2). * Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
     }
 
     /* ---------- Mis piezas guardadas ---------- */

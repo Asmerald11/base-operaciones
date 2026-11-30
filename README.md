@@ -65,6 +65,7 @@ base-operaciones/
 - 3 columnas: Pieza A | Comparación | Pieza B (en celular se apilan).
 - Buscador de ítems por nombre, modelo, marca o talento.
 - Sliders por atributo con número exacto y % de la tirada.
+- Expertise (grado 0–30) y Prototype (rangos ~1,5× y augment con nivel) por pieza y arma.
 - Mods de equipo (máscara, chaleco, mochila) con slider, y mods de arma por ranura (solo los compatibles; los exóticos traen los suyos fijos). Los mods de arma que tocan la base (balas, cadencia, recarga, alcance) se aplican a la base.
 - "Guardar" arma tu inventario de piezas para cargarlas después en A o B.
 
@@ -80,7 +81,7 @@ base-operaciones/
 - **Catálogo** (armas, piezas, talentos, atributos, marcas): API de BuildStation, `buildstation.app/api/td2/v2/data/mx/…`. Respaldo: CSV del repo `mxswat/mx-division-builds` (versión vieja del juego).
 - **The Gear Spreadsheet** (en `data/gearsheet/`): el robot la descarga; todavía no la usa ningún módulo.
 - **Vendedores semanales**: enlace a [SHD Intel](https://shd.gg/vendors). Sus términos no permiten republicar su base de datos, así que la herramienta no copia esos datos: solo los abre en una pestaña nueva.
-- Los máximos de atributos no consideran Expertise ni Prototype.
+- Rangos de Prototype: The Gear Spreadsheet. Augments: SHD Intel (shd.gg/prototype).
 
 ## Agregar un enlace al menú
 

@@ -52,6 +52,43 @@
   const CORE_TYPE = { 'Weapon Damage': 'O', Armor: 'D', 'Skill Tier': 'U' };
   const FLAT = new Set(['Armor', 'Health', 'Armor Regeneration', 'Armor on Kill', 'Skill Tier']);
 
+  /* --- Expertise y Prototype ---
+     Expertise: grado 0–30; +1% por grado al daño del arma (se suma al daño de arma) o a la armadura de la pieza.
+     Prototype: el máximo normal pasa a ser el mínimo y el nuevo máximo es ~1,5× (The Gear Spreadsheet).
+     Skill Tier no cambia; los exóticos no pueden ser Prototype; los mods no cambian. */
+  const EXPERTISE_MAX = 30;
+  function protoMax(stat, max) {
+    if (stat === 'Skill Tier') return max;
+    // excepciones de la planilla: los que tienen máximo 12% en estos stats llegan a 17%, no a 18%
+    if (max === 12 && /Skill Haste|Damage to TOC|Target Out of Cover/i.test(stat)) return 17;
+    if (max === 111 && stat === 'Headshot Damage') return 166;   // núcleo 2 de los rifles de tirador
+    return max > 100 ? Math.round(max * 1.5) : Math.round(max * 1.5 * 10) / 10;
+  }
+
+  /* Augments de Prototype: valor en nivel 1 y nivel 10 (crece parejo entre medio).
+     Fuente: SHD Intel (shd.gg/prototype), valores vigentes desde Y8S1.3. */
+  const AUGMENTS = [
+    { id: 'Amalgam', l1: 1.6, l10: 4.3, text: 'cada impacto tiene {v}% de probabilidad de aplicar un efecto de estado al azar (enfriamiento: 5 s)' },
+    { id: 'Anomaly', l1: 4, l10: 8.5, text: 'te curás {v}% del daño que hacen tus habilidades' },
+    { id: 'Atomize', l1: 12.5, l10: 21.5, text: '+{v}% radio y daño de granadas' },
+    { id: 'Echo', l1: 1.2, l10: 3, text: 'cada bala tiene {v}% de probabilidad de hacer su daño dos veces' },
+    { id: 'Entropy', l1: 5, l10: 14, text: 'la salud sube {v}% de tu armadura total base' },
+    { id: 'Paradox', l1: 1.5, l10: 6, text: 'cada bala tiene {v}% de probabilidad de devolver 2 balas al cargador' },
+    { id: 'Quantum', l1: 1, l10: 4.6, text: '{v}% de probabilidad de volverte inmune al daño por 2 s' },
+    { id: 'Synesthesia', l1: 5, l10: 14, text: 'cada impacto tiene {v}% de probabilidad de bajar 0,2 s el enfriamiento de tus habilidades' },
+    { id: 'Trapper', l1: 5, l10: 14, text: '+{v}% duración de los efectos de estado que aplicás' }
+  ];
+  function augmentValue(id, level) {
+    const a = AUGMENTS.find((x) => x.id === id);
+    if (!a) return 0;
+    const l = Math.max(1, Math.min(10, Number(level) || 1));
+    return Math.round((a.l1 + (a.l10 - a.l1) * (l - 1) / 9) * 100) / 100;
+  }
+  function augmentText(id, level) {
+    const a = AUGMENTS.find((x) => x.id === id);
+    return a ? a.text.replace('{v}', augmentValue(id, level).toLocaleString('es-AR')) : '';
+  }
+
   const isChoice = (v) => typeof v === 'string' && v.length === 1;   // A / O / D / U = elegir
 
   function fmt(stat, val) {
@@ -293,5 +330,8 @@
     };
   }
 
-  App.td2 = { loadCatalog, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, MOD_SLOTS, MOD_SLOT_ES, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt };
+  App.td2 = {
+    loadCatalog, SLOTS, SLOT_ES, WEAPON_TYPES, WEAPON_ES, QUALITY_ES, QUALITY_ORDER, MOD_SLOTS, MOD_SLOT_ES, CORE_MAX, CORE_TYPE, FLAT, isChoice, fmt,
+    EXPERTISE_MAX, protoMax, AUGMENTS, augmentValue, augmentText
+  };
 })();
