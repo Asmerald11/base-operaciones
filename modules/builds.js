@@ -1,0 +1,289 @@
+/* Módulo: Builds — armá un build completo (6 piezas + 3 armas) con el mismo editor del Comparador.
+   0.6.0: esqueleto. Lista de builds, ranuras, inventario compartido y resumen de núcleos, atributos y bonos.
+   Próximas: daño por arma con el build como contexto, reloj SHD, especialización y conexión con el Comparador. */
+App.register({
+  id: 'builds',
+  name: 'Builds',
+  icon: '🧩',
+  description: 'Armá builds completos: 6 piezas, 3 armas, bonos de marca y set',
+  order: 25,
+
+  render(container, { store, app }) {
+    const el = app.el;
+    const td2 = App.td2;
+    let cat = null, model = null, ed = null, handle = null;
+    let alive = true;
+
+    const WEAPON_SLOTS = ['primary', 'secondary', 'sidearm'];
+    const WEAPON_SLOT_ES = { primary: 'Arma principal', secondary: 'Arma secundaria', sidearm: 'Pistola' };
+    const LONG_GUNS = td2.WEAPON_TYPES.filter((t) => t !== 'Pistol');
+    const typesFor = (ws) => ws === 'sidearm' ? ['Pistol'] : LONG_GUNS;
+
+    /* ---------- Estado ---------- */
+    const emptyBuild = (name) => ({
+      id: app.uid(), name, created: Date.now(), updated: Date.now(),
+      gear: Object.fromEntries(td2.SLOTS.map((s) => [s, null])),
+      weapons: Object.fromEntries(WEAPON_SLOTS.map((w) => [w, null]))
+    });
+    let builds = store.get('list', []);
+    const st = Object.assign({ current: null, sel: 'gear:Chest' }, store.get('state', {}));
+    for (const b of builds) for (const s of td2.SLOTS) App.piezas.upgradeGear(b.gear[s]);
+
+    const current = () => builds.find((b) => b.id === st.current) || null;
+    const saveAll = () => {
+      const b = current();
+      if (b) b.updated = Date.now();
+      store.set('list', builds);
+      store.set('state', st);
+    };
+    const selParts = () => { const [kind, key] = st.sel.split(':'); return { kind, key }; };
+    const pieceAt = (b, kind, key) => kind === 'gear' ? b.gear[key] : b.weapons[key];
+    const setPiece = (b, kind, key, v) => { if (kind === 'gear') b.gear[key] = v; else b.weapons[key] = v; };
+
+    /* ---------- Estructura ---------- */
+    const infoBox = el('div', { class: 'card stack' }, el('p', { class: 'muted', style: { margin: 0 } }, 'Cargando catálogo de ítems…'));
+    const header = el('div', { class: 'card stack', style: { marginTop: '14px' } });
+    const slotsCol = el('div', { class: 'card bld-slots' });
+    const editorCol = el('div', { class: 'card bld-editor' });
+    const summaryCol = el('div', { class: 'card bld-summary' });
+    const grid = el('div', { class: 'bld-grid' }, slotsCol, editorCol, summaryCol);
+    container.classList.add('view-wide');
+    container.append(infoBox, header, grid);
+
+    /* ---------- Lista de builds ---------- */
+    function drawHeader() {
+      const b = current();
+      const sel = el('select', { onchange: (e) => { st.current = e.target.value; saveAll(); draw(); } },
+        builds.map((x) => el('option', { value: x.id }, x.name)));
+      sel.value = b ? b.id : '';
+      const create = () => {
+        const name = prompt('Nombre del build:', 'Build ' + (builds.length + 1));
+        if (name === null) return;
+        const nb = emptyBuild(name.trim() || 'Build ' + (builds.length + 1));
+        builds.push(nb); st.current = nb.id; st.sel = 'gear:Chest'; saveAll(); draw();
+      };
+      app.fill(header,
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          b ? el('div', { class: 'row' }, el('strong', null, 'Build'), sel) : el('strong', null, 'Todavía no tenés builds'),
+          el('div', { class: 'row' },
+            el('button', { class: 'btn btn-sm', onclick: create }, '+ Nuevo'),
+            b ? el('button', { class: 'btn btn-sm', onclick: () => {
+              const copy = JSON.parse(JSON.stringify(b));
+              Object.assign(copy, { id: app.uid(), name: b.name + ' (copia)', created: Date.now() });
+              builds.push(copy); st.current = copy.id; saveAll(); draw(); app.toast('Build duplicado.', 'ok');
+            } }, 'Duplicar') : null,
+            b ? el('button', { class: 'btn btn-sm', onclick: () => {
+              const name = prompt('Nuevo nombre:', b.name);
+              if (name === null || !name.trim()) return;
+              b.name = name.trim(); saveAll(); drawHeader();
+            } }, 'Renombrar') : null,
+            b ? el('button', { class: 'btn btn-ghost btn-sm btn-danger', onclick: () => {
+              if (!confirm('¿Borrar el build "' + b.name + '"? No se puede deshacer.')) return;
+              builds = builds.filter((x) => x.id !== b.id);
+              st.current = builds.length ? builds[0].id : null; saveAll(); draw();
+            } }, 'Borrar') : null)),
+        b ? null : el('p', { class: 'muted small', style: { margin: 0 } }, 'Creá un build y cargá cada ranura desde el catálogo o desde tu inventario (las piezas que guardaste en el Comparador).'));
+    }
+
+    /* ---------- Ranuras ---------- */
+    function slotCard(b, kind, key) {
+      const piece = pieceAt(b, kind, key);
+      const item = piece ? (kind === 'gear' ? model.gearItem(piece.key) : model.weaponItem(piece.key)) : null;
+      const label = kind === 'gear' ? td2.SLOT_ES[key] : WEAPON_SLOT_ES[key];
+      const T = piece ? (kind === 'gear' ? model.gearTotals(piece) : model.weaponTotals(piece)) : null;
+      const q = T ? T.quality : null;
+      const selected = st.sel === kind + ':' + key;
+      return el('button', {
+        class: 'bld-slot' + (selected ? ' active' : '') + (piece ? '' : ' empty'),
+        onclick: () => {
+          st.sel = kind + ':' + key; saveAll(); drawSlots(); drawEditor();
+          // en celular el editor queda debajo de la lista: lo traemos a la vista
+          if (window.innerWidth <= 760) editorCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      },
+        el('span', { class: 'bld-slot-label' }, label),
+        piece ? el('span', { class: 'bld-slot-name' }, piece.name) : el('span', { class: 'muted small' }, 'vacía'),
+        piece && item ? el('span', { class: 'bld-slot-meta' },
+          el('span', { class: 'tag q-' + item.quality.replace(/\s/g, '') }, td2.QUALITY_ES[item.quality] || item.quality),
+          model.isProto(piece, item) ? el('span', { class: 'tag q-Prototype' }, 'Proto') : null,
+          kind === 'gear' ? coreDots(piece) : el('span', { class: 'muted small' }, td2.WEAPON_ES[item.type] || item.type),
+          q !== null ? el('span', { class: 'pct ' + (q >= 95 ? 'p-top' : q >= 80 ? 'p-good' : 'p-low') }, q + '%') : null) : null);
+    }
+    const coreDots = (piece) => el('span', { class: 'bld-cores' },
+      piece.cores.filter((c) => c.stat).map((c) => el('span', { class: 'a-dot t-' + (td2.CORE_TYPE[c.stat] || model.typeOf(c.stat)), title: c.stat })));
+
+    function drawSlots() {
+      const b = current();
+      if (!b) { app.fill(slotsCol, el('p', { class: 'muted small' }, 'Sin build.')); return; }
+      app.fill(slotsCol,
+        el('div', { class: 'stat-label' }, 'Equipo'),
+        el('div', { class: 'bld-slot-list' }, td2.SLOTS.map((s) => slotCard(b, 'gear', s))),
+        el('div', { class: 'stat-label', style: { marginTop: '12px' } }, 'Armas'),
+        el('div', { class: 'bld-slot-list' }, WEAPON_SLOTS.map((w) => slotCard(b, 'weapon', w))));
+    }
+
+    /* ---------- Editor de la ranura elegida ---------- */
+    function drawEditor() {
+      const b = current();
+      handle = null;
+      if (!b) { app.fill(editorCol, el('p', { class: 'muted' }, 'Creá un build para empezar.')); return; }
+      const { kind, key } = selParts();
+      const piece = pieceAt(b, kind, key);
+      const onReplace = (nb) => { setPiece(b, kind, key, nb); saveAll(); draw(); };
+      handle = kind === 'gear'
+        ? ed.gear(piece, { items: cat.gearItems.filter((i) => i.slot === key), onReplace,
+            placeholder: 'Buscar ' + td2.SLOT_ES[key].toLowerCase() + ': nombre, marca o talento' })
+        : ed.weapon(piece, { items: cat.weapons.filter((w) => typesFor(key).includes(w.type)), onReplace,
+            placeholder: key === 'sidearm' ? 'Buscar pistola: nombre o talento' : 'Buscar arma: nombre, tipo, modelo o talento' });
+
+      // inventario compartido
+      const inv = kind === 'gear' ? App.inventario.forGear(key) : App.inventario.forWeapons(typesFor(key));
+      const invSel = el('select', { onchange: (e) => {
+        const entry = inv.find((x) => x.id === e.target.value);
+        if (!entry) return;
+        const nb = App.inventario.take(entry);
+        if (kind === 'gear') App.piezas.upgradeGear(nb); else model.upgradeWeapon(nb);
+        setPiece(b, kind, key, nb); saveAll(); draw(); app.toast('Cargada del inventario: ' + nb.name, 'ok');
+      } }, el('option', { value: '' }, inv.length ? '— Cargar del inventario (' + inv.length + ') —' : 'Inventario vacío para esta ranura'),
+        inv.map((x) => el('option', { value: x.id }, x.build.name + (kind === 'weapon' ? ' · ' + (td2.WEAPON_ES[x.wtype] || x.wtype) : ''))));
+      invSel.disabled = !inv.length;
+
+      const item = piece ? (kind === 'gear' ? model.gearItem(piece.key) : model.weaponItem(piece.key)) : null;
+      app.fill(editorCol,
+        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          el('h2', { style: { margin: 0 } }, kind === 'gear' ? td2.SLOT_ES[key] : WEAPON_SLOT_ES[key]),
+          el('div', { class: 'row' },
+            piece ? el('button', { class: 'btn btn-ghost btn-sm', onclick: () => {
+              const name = prompt('Nombre para guardarla en el inventario:', piece.name);
+              if (name === null) return;
+              App.inventario.add({ mode: kind, slot: kind === 'gear' ? key : '', wtype: kind === 'weapon' && item ? item.type : '', build: piece, name: name.trim() || piece.name });
+              app.toast('Guardada en el inventario.', 'ok');
+            } }, '💾 Guardar en inventario') : null,
+            piece ? el('button', { class: 'btn btn-ghost btn-sm btn-danger', onclick: () => { setPiece(b, kind, key, null); saveAll(); draw(); } }, 'Quitar') : null)),
+        invSel,
+        handle.el);
+      handle.refresh();
+    }
+
+    /* ---------- Resumen del build ---------- */
+    function drawSummary() {
+      const b = current();
+      if (!b) { app.fill(summaryCol, el('div', { class: 'cmp-mid-title' }, 'Resumen')); return; }
+      const pieces = td2.SLOTS.map((s) => b.gear[s]).filter(Boolean);
+      const items = pieces.map((p) => ({ p, item: model.gearItem(p.key) })).filter((x) => x.item);
+
+      // núcleos por color
+      const cores = { O: 0, D: 0, U: 0 };
+      for (const p of pieces) for (const c of p.cores) if (c.stat) cores[td2.CORE_TYPE[c.stat] || model.typeOf(c.stat)]++;
+
+      // atributos sumados (núcleos, atributos y mods de las 6 piezas)
+      const totals = new Map();
+      const qualities = [];
+      for (const p of pieces) {
+        const T = model.gearTotals(p);
+        for (const [s, v] of T.totals) totals.set(s, (totals.get(s) || 0) + v);
+        if (T.quality !== null) qualities.push(T.quality);
+      }
+      const order = (s) => 'ODU'.indexOf(td2.CORE_TYPE[s] || model.typeOf(s));
+      const stats = [...totals.keys()].sort((x, y) => order(x) - order(y) || x.localeCompare(y));
+
+      // marcas y sets: cuántas piezas de cada uno y qué bonos están activos
+      const count = new Map();
+      for (const { item } of items) if (item.brand && item.brand !== 'Exotic' && !item.custom) count.set(item.brand, (count.get(item.brand) || 0) + 1);
+      const brandBlocks = [...count.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map(([brand, n]) => {
+        const tiers = cat.brands[brand] || [];
+        const isSet = items.some(({ item }) => item.brand === brand && item.quality === 'Gearset');
+        return el('div', { class: 'bld-brand' },
+          el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+            el('strong', null, brand), el('span', { class: 'muted small' }, n + ' pieza' + (n === 1 ? '' : 's') + (isSet ? ' · set' : ''))),
+          tiers.length ? tiers.map((t) => el('div', { class: 'small bld-tier' + (n >= t.pieces ? ' on' : '') },
+            el('span', { class: 'bld-tier-n' }, t.pieces + (t.pieces === 1 ? ' pieza' : ' piezas')),
+            el('span', null, t.bonuses.map((x) => '+' + x.val.toLocaleString('es-AR') + '% ' + x.stat).join(' · ') + (t.talent && !t.bonuses.length ? 'Talento: ' + t.talent.split('\n')[0] : '')))) : el('div', { class: 'muted small' }, 'Sin bonos en el catálogo.'));
+      });
+
+      // talentos
+      const talents = [];
+      for (const s of ['Chest', 'Backpack']) if (b.gear[s] && b.gear[s].talent) talents.push([td2.SLOT_ES[s], b.gear[s].talent]);
+      for (const w of WEAPON_SLOTS) if (b.weapons[w] && b.weapons[w].talent) talents.push([WEAPON_SLOT_ES[w], b.weapons[w].talent]);
+
+      const avg = qualities.length ? Math.round(qualities.reduce((a, x) => a + x, 0) / qualities.length) : null;
+      app.fill(summaryCol,
+        el('div', { class: 'cmp-mid-title' }, 'Resumen'),
+        el('div', { class: 'bld-cores-row' },
+          [['O', 'Daño de arma'], ['D', 'Armadura'], ['U', 'Skill Tier']].map(([t, label]) =>
+            el('div', { class: 'bld-core-count' }, el('strong', null, String(cores[t])), el('span', { class: 'a-dot t-' + t + ' small' }, label)))),
+        el('div', { class: 'small muted' }, pieces.length + ' de 6 piezas' + (avg !== null ? ' · tirada promedio ' + avg + '%' : '')),
+        el('div', { class: 'cr-sep' }, 'Atributos sumados'),
+        stats.length ? el('div', { class: 'bld-stats' }, stats.map((s) => el('div', { class: 'bld-stat' },
+          el('span', { class: 'a-dot t-' + (td2.CORE_TYPE[s] || model.typeOf(s)) }, s), el('strong', null, td2.fmt(s, totals.get(s))))))
+          : el('p', { class: 'muted small' }, 'Cargá piezas para ver la suma.'),
+        el('div', { class: 'cr-sep' }, 'Marcas y sets'),
+        brandBlocks.length ? brandBlocks : el('p', { class: 'muted small' }, 'Sin piezas de marca o set.'),
+        el('div', { class: 'cr-sep' }, 'Talentos'),
+        talents.length ? talents.map(([where, t]) => el('div', { class: 'bld-talent' }, el('span', { class: 'muted small' }, where), el('strong', null, t),
+          el('span', { class: 'tal-tags' }, cat.talentTags(t).map((x) => el('span', { class: 'tag tal-' + x, title: App.danio.TALENT_TAGS[x].help }, App.danio.TALENT_TAGS[x].label)))))
+          : el('p', { class: 'muted small' }, 'Sin talentos todavía.'),
+        el('p', { class: 'muted small cmp-foot' }, 'Suma núcleos, atributos y mods de las piezas. Los bonos de marca y set se marcan activos según cuántas piezas tenés. Próximamente: daño de cada arma con este build, reloj SHD y especialización.'));
+    }
+
+    /* ---------- Dibujo ---------- */
+    function draw() {
+      if (!cat) return;
+      if (!current() && builds.length) st.current = builds[0].id;
+      drawHeader();
+      grid.hidden = !current();
+      drawSlots();
+      drawEditor();
+      drawSummary();
+    }
+    // al mover un slider: solo lo que cambia en vivo (sin redibujar el editor)
+    function drawLive() {
+      drawSlots();
+      drawSummary();
+      if (handle) handle.refresh();
+    }
+
+    function setCatalog(next) {
+      cat = next;
+      model = App.piezas.create(cat);
+      ed = App.editor.create(model, {
+        changed: (full) => { saveAll(); full ? draw() : drawLive(); },
+        context: () => null      // 0.6.1: el resto del build como contexto de daño
+      });
+      for (const b of builds) for (const w of WEAPON_SLOTS) model.upgradeWeapon(b.weapons[w]);
+    }
+
+    async function init(force) {
+      try {
+        const next = await td2.loadCatalog(force);
+        if (!alive) return;
+        setCatalog(next);
+        app.fill(infoBox, el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+          el('span', null, el('strong', null, 'Catálogo: ' + cat.gearItems.filter((x) => !x.custom).length + ' piezas · ' + cat.weapons.filter((x) => !x.custom).length + ' armas'),
+            el('span', { class: 'muted small' }, ' · el mismo del Comparador')),
+          el('button', { class: 'btn btn-sm', onclick: () => init(true) }, '↻ Actualizar catálogo')));
+        draw();
+      } catch (e) {
+        if (!alive) return;
+        app.fill(infoBox, el('h2', null, 'No se pudo cargar el catálogo'),
+          el('p', { class: 'muted' }, 'Revisá la conexión a internet y probá de nuevo. ' + e.message),
+          el('button', { class: 'btn', onclick: () => init(true) }, 'Reintentar'));
+      }
+    }
+
+    async function refresh() {
+      try {
+        const next = await td2.loadCatalog(true);
+        if (!alive) return;
+        const changed = !cat || next.info.signature !== cat.info.signature;
+        setCatalog(next);
+        if (changed) { draw(); app.toast('Catálogo: hay datos nuevos.', 'ok'); }
+      } catch (e) { /* se reintenta en la próxima vuelta */ }
+    }
+
+    init(false);
+    const off = app.on('refresh', refresh);
+    const offInv = app.on('inventario', () => { if (cat && current()) drawEditor(); });
+    return () => { alive = false; off(); offInv(); container.classList.remove('view-wide'); };
+  }
+});

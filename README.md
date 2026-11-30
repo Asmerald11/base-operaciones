@@ -45,7 +45,10 @@ base-operaciones/
 ├── core/
 │   ├── app.js                ← núcleo: menú, guardado, datos online, actualización automática
 │   ├── site.js               ← detecta el repo y arma las direcciones de data/
-│   ├── danio.js              ← fórmula de daño de The Division 2 (compartida: Comparador y futuro Builds)
+│   ├── danio.js              ← fórmula de daño de The Division 2 (compartida)
+│   ├── piezas.js             ← cálculos de piezas y armas: totales, Prototype, base efectiva, tirada a mejorar
+│   ├── editor.js             ← editor de piezas y armas (lo usan Comparador y Builds)
+│   ├── inventario.js         ← inventario de piezas guardadas (compartido)
 │   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
 │   └── styles.css            ← estilos compartidos
 ├── modules/
@@ -53,6 +56,7 @@ base-operaciones/
 │   ├── notas.js              ← notas rápidas con etiquetas
 │   ├── enlaces.js            ← enlaces externos del menú (vendedores semanales en SHD Intel)
 │   ├── comparador.js         ← comparador de piezas y armas
+│   ├── builds.js             ← builds completos: 6 piezas, 3 armas, bonos de marca y set
 │   └── _plantilla.js         ← base para módulos nuevos
 ├── scripts/
 │   └── actualizar-datos.mjs  ← lo que corre el robot (también: node scripts/actualizar-datos.mjs)
@@ -72,7 +76,14 @@ base-operaciones/
 - Daño por bala (cuerpo, crítico, headshot, headshot crítico y promedio), daño por cargador, DPS en ráfaga y sostenido. Cuenta los bonos del arma más "Tu build" (lo que suma el resto de tu equipo), contra armadura o salud y con o sin objetivo fuera de cobertura. Avisa si pasás el tope de crítico (60%).
 - Etiqueta en cada talento según cómo suma al daño: amplificado, daño total, daño de arma, crítico, headshot o habilidad.
 - "A mejorar": marca la tirada más baja de cada pieza y dice si conviene recalibrarla u optimizarla; en armas, cuánto daño ganás al llevarla al máximo.
-- "Guardar" arma tu inventario de piezas para cargarlas después en A o B.
+- "Guardar" manda la pieza al Inventario (compartido con Builds) para cargarla después en A o B.
+
+## Builds
+
+- Lista de builds: crear, duplicar, renombrar y borrar.
+- 6 ranuras de equipo y 3 de armas (principal, secundaria, pistola), con el mismo editor del Comparador.
+- Cargá cualquier ranura desde el Inventario o guardá lo que armaste.
+- Resumen: núcleos por color, atributos sumados, tirada promedio, bonos de marca y set activos y talentos.
 
 ## Agregar un módulo
 

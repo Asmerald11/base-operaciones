@@ -4,6 +4,12 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.6.0 — 30/11/2026
+- Nuevo módulo **Builds** (esqueleto): lista de builds (crear, duplicar, renombrar, borrar); 6 ranuras de equipo y 3 de armas (principal, secundaria y pistola); el mismo editor del Comparador en cada ranura; resumen con núcleos por color, atributos sumados de las 6 piezas, tirada promedio, bonos de marca y set (activos según cuántas piezas tenés) y talentos con su etiqueta de daño.
+- Editor de piezas compartido: el buscador, los sliders, Expertise/Prototype, mods, talentos y la tirada a mejorar pasaron del Comparador a `core/editor.js`; los cálculos (totales, base efectiva, bonos de daño, tirada a mejorar) a `core/piezas.js`. El Comparador funciona igual que en la 0.5.6 (se probó con todas sus pruebas).
+- Inventario compartido (`core/inventario.js`): "Mis piezas guardadas" del Comparador pasa a ser el Inventario, y lo usan el Comparador y Builds. Las piezas guardadas antes se migran solas la primera vez.
+- Próximas versiones de Builds: daño de cada arma con el build como contexto, reloj SHD, especialización y conexión con el Comparador; después, la IA para decisiones.
+
 ## 0.5.6 — 30/11/2026
 - Comparador: marca en cada pieza y arma la tirada más baja (núcleos y atributos) con "A mejorar", y una caja que dice qué hacer con ella:
   - recalibrarla si tu biblioteca tiene una mejor, u optimizarla hasta el 100%;
