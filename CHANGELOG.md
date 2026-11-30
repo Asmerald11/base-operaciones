@@ -2,7 +2,16 @@
 
 Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se probó.
 
-## 0.7.0 — 30/11/2026
+**Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
+
+## 0.5.3 — 30/11/2026
+- Comparador de armas: una sola lista de stats en la columna del medio (sin separar "base" y "atributos y mods"). Los mods modifican la base y todo se recalcula en vivo.
+- Daño headshot = base del arma + todos los bonos de Headshot Damage (núcleo, atributo y mods), como en la pantalla de stats del juego.
+- La ficha de cada arma se actualiza en vivo al mover sliders o cambiar mods: en verde si el valor mejora, en rojo si empeora (ej. recarga más lenta).
+- Rifles de tirador: el catálogo no trae su headshot base, así que su Headshot Damage (núcleo, atributo y mods) se muestra como stat aparte y la fila de base se oculta.
+- Numeración de versiones: cambios dentro de un módulo suben el último número; las versiones 0.6.0 y 0.7.0 se renumeran como 0.5.1 y 0.5.2.
+
+## 0.5.2 — 30/11/2026 (publicada como 0.7.0)
 - Comparador de armas: modificaciones (óptica, bajo cañón, cargador y boca). Cada ranura muestra solo los mods compatibles con esa arma, con su efecto; los de especialización llevan su etiqueta (ej. [Technician]).
 - Los exóticos traen sus mods propios puestos y fijos (ej. St. Elmo's Engine: Conductor Rail, Insulated Grip, Insulated Magazine, Overcharged Muzzle).
 - Los mods que tocan la base se aplican a la base: balas extra al cargador, cadencia a las RPM, velocidad de recarga al tiempo de recarga y alcance al alcance óptimo (la ficha muestra "30 → 50"). El resto suma a los stats de la comparación ("Atributos y mods").
@@ -11,7 +20,7 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 - Equipo: la fila de mod dice "Elegí mod" en lugar de "Elegí atributo".
 - Las armas guardadas antes de esta versión reciben sus mods por defecto automáticamente.
 
-## 0.6.0 — 30/11/2026
+## 0.5.1 — 30/11/2026 (publicada como 0.6.0)
 - Comparador en 3 columnas: Pieza A | Comparación | Pieza B, centrado en la página.
 - Columna del medio: cada stat lado a lado (A a la izquierda, B a la derecha), con el valor que gana en verde y la diferencia debajo; calidad de tiradas y talentos al final. Se mantiene a la vista al bajar (pantallas anchas).
 - Selector de ítems con buscador: por nombre, modelo, marca o talento, sin importar tildes; resultados agrupados por rareza; flechas, Enter y Esc.

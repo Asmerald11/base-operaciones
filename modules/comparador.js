@@ -404,7 +404,16 @@ App.register({
       base.range = base.range * (1 + pct.range / 100);
       // velocidad de recarga +X% = el tiempo se divide por (1 + X/100)
       base.reload = pct.reload ? base.reload / (1 + pct.reload / 100) : base.reload;
-      return { base, stats, notes, w };
+      // Daño headshot del arma = base + todos los bonos de Headshot Damage (núcleo, atributo, mods),
+      // como en la pantalla de stats del juego. Si el catálogo no trae la base, queda como stat aparte.
+      const hsMerged = b.base.hsd > 0;
+      if (hsMerged) {
+        let bonus = stats.get('Headshot Damage') || 0;
+        for (const x of [b.core1, b.core2, b.attr]) if (x && x.stat === 'Headshot Damage') bonus += x.val || 0;
+        base.hsd += bonus;
+        stats.delete('Headshot Damage');
+      }
+      return { base, stats, notes, w, hsMerged };
     }
 
     function weaponColumn(side) {
@@ -434,15 +443,11 @@ App.register({
           el('label', { class: 'small' }, el('span', { class: 'muted' }, label),
             el('input', { type: 'number', value: b.base[k], min: 0, onchange: (e) => { b.base[k] = Number(e.target.value) || 0; save(); drawSummary(); } })))));
       } else {
-        const eff = weaponEffective(b).base;
-        const show = (v) => Math.round(v).toLocaleString('es-AR');
-        body.append(el('div', { class: 'base-grid' }, baseFields.map(([k, label]) => {
-          const changed = Math.round(eff[k]) !== Math.round(b.base[k]);
-          return el('div', { class: 'small' }, el('div', { class: 'muted' }, label),
-            !b.base[k] ? el('strong', null, '—')
-              : changed ? el('span', { title: 'Con modificaciones' }, el('span', { class: 'muted' }, show(b.base[k]) + ' → '), el('strong', { class: 'mod-up' }, show(eff[k])))
-              : el('strong', null, show(b.base[k])));
-        })));
+        // la ficha se vuelve a dibujar al mover sliders o cambiar mods (ver drawSummary)
+        const grid = el('div', { class: 'base-grid' });
+        baseGrids[side] = grid;
+        fillBaseGrid(grid, b);
+        body.append(grid);
       }
 
       body.append(statRow({
@@ -468,6 +473,23 @@ App.register({
         w.custom ? cat.allWeaponTalents : null));
       body.append(weaponModsBlock(b, w));
       return body;
+    }
+
+    /** Ficha del arma: valor base → valor con mods y bonos (en verde si cambió) */
+    const baseGrids = {};
+    const BASE_FIELDS = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)'], ['range', 'Alcance (m)'], ['hsd', 'Headshot %']];
+    function fillBaseGrid(grid, b) {
+      if (!grid || !b) return;
+      const eff = weaponEffective(b).base;
+      const show = (v) => Math.round(v).toLocaleString('es-AR');
+      grid.replaceChildren(...BASE_FIELDS.map(([k, label]) => {
+        const changed = Math.round(eff[k]) !== Math.round(b.base[k]);
+        const better = k === 'reload' ? eff[k] < b.base[k] : eff[k] > b.base[k];
+        return el('div', { class: 'small' }, el('div', { class: 'muted' }, label),
+          !b.base[k] ? el('strong', null, '—')
+            : changed ? el('span', { title: 'Con modificaciones y bonos' }, el('span', { class: 'muted' }, show(b.base[k]) + ' → '), el('strong', { class: better ? 'mod-up' : 'mod-down' }, show(eff[k])))
+            : el('strong', null, show(b.base[k])));
+      }));
     }
 
     /** Ranuras de modificaciones del arma: solo muestra los mods compatibles */
@@ -504,10 +526,10 @@ App.register({
         [b.core2.stat, b.core2.val, w && !w.custom ? w.core2Max : cat.weaponCore2Max(w ? w.type : '', b.core2.stat)],
         [b.attr.stat, b.attr.val, b.attr.stat ? cat.weaponAttrMax(b.attr.stat) : 1]
       ].filter(([s, , m]) => s && m);
-      for (const [s, v] of entries) out.set(s, (out.get(s) || 0) + v);
-      const quality = entries.length ? Math.round(entries.reduce((acc, [, v, m]) => acc + v / m, 0) / entries.length * 100) : null;
-      // los mods suman a los stats, pero no cuentan para la calidad de tiradas (tienen valor fijo)
       const eff = weaponEffective(b);
+      for (const [s, v] of entries) if (!(eff.hsMerged && s === 'Headshot Damage')) out.set(s, (out.get(s) || 0) + v);
+      // la calidad de tiradas mide núcleos y atributo; los mods tienen valor fijo y no cuentan
+      const quality = entries.length ? Math.round(entries.reduce((acc, [, v, m]) => acc + v / m, 0) / entries.length * 100) : null;
       for (const [s, v] of eff.stats) out.set(s, (out.get(s) || 0) + v);
       return { totals: out, quality, base: eff.base, notes: eff.notes };
     }
@@ -555,13 +577,17 @@ App.register({
 
       const cells = [];
       if (!isGear) {
-        cells.push(cmpSep('Base del arma'));
+        // la ficha de cada columna también se actualiza en vivo
+        for (const side of ['A', 'B']) if (pair[side] && baseGrids[side] && baseGrids[side].isConnected) fillBaseGrid(baseGrids[side], pair[side]);
+        cells.push(cmpSep('Stats del arma'));
         const int = (v) => Math.round(v).toLocaleString('es-AR');
         const baseDefs = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)', true], ['range', 'Alcance (m)'], ['hsd', 'Daño headshot', false, true]];
         // base con los mods aplicados (balas extra, cadencia, recarga, alcance)
         const pick = (T, x, k) => x && T.base && (T.base[k] || k !== 'hsd') ? T.base[k] : undefined;
         for (const [k, label, lower, pct] of baseDefs) {
-          cells.push(...cmpRow(label, pick(A, pair.A, k), pick(B, pair.B, k), 'x', { lower, format: pct ? undefined : int }));
+          const a = pick(A, pair.A, k), bb = pick(B, pair.B, k);
+          if (a === undefined && bb === undefined) continue;   // ej: el catálogo no trae el headshot base de los rifles de tirador
+          cells.push(...cmpRow(label, a, bb, 'x', { lower, format: pct ? undefined : int }));
         }
         const dps = (T) => T.base ? T.base.dmg * T.base.rpm / 60 : undefined;
         cells.push(...cmpRow('Daño base / s *', dps(A), dps(B), 'x', { format: int }));
@@ -569,7 +595,7 @@ App.register({
 
       const stats = [...new Set([...A.totals.keys(), ...B.totals.keys()])]
         .sort((x, y) => 'ODU'.indexOf(typeOf(x)) - 'ODU'.indexOf(typeOf(y)) || x.localeCompare(y));
-      if (stats.length) cells.push(cmpSep(isGear ? 'Atributos' : 'Atributos y mods'));
+      if (stats.length && isGear) cells.push(cmpSep('Atributos'));
       for (const s of stats) cells.push(...cmpRow(s, A.totals.get(s), B.totals.get(s), s, { type: typeOf(s) }));
 
       cells.push(cmpSep(''));
@@ -587,7 +613,7 @@ App.register({
         el('div', { class: 'cmp-rows' }, cells),
         el('p', { class: 'muted small cmp-foot' },
           'En verde, el valor que gana. Suma núcleos, atributos y mods; talentos y bonos de set no se puntúan porque dependen de tu build. ' +
-          (isGear ? 'Máximos sin Expertise ni Prototype.' : 'La base del arma incluye las modificaciones. * Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
+          (isGear ? 'Máximos sin Expertise ni Prototype.' : 'Los stats incluyen los mods; el daño headshot suma la base del arma y todos sus bonos. * Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
     }
 
     /* ---------- Mis piezas guardadas ---------- */

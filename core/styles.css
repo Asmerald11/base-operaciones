@@ -171,6 +171,7 @@ textarea { resize: vertical; min-height: 90px; }
 .mod-row .stat-label { min-width: 0; }
 .mod-row select { font-size: .85rem; padding: 6px 8px; }
 .mod-up { color: var(--ok); }
+.mod-down { color: var(--danger); }
 .q-Exotic { color: var(--r-exotic); border-color: var(--r-exotic); }
 .q-Named { color: var(--r-named); border-color: var(--r-named); }
 .q-Gearset { color: var(--r-gs); border-color: var(--r-gs); }
