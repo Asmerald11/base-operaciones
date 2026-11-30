@@ -4,6 +4,14 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.6.5 — 30/11/2026
+- Comparador: "Tu build" se puede tomar de un build guardado en Builds (selector "Tomar de"). Usa sus 6 piezas, bonos de marca y set, reloj SHD, especialización y situación; lo cargado a mano queda como alternativa.
+- Comparador, armas: con un build elegido, el daño de A y de B es el mismo que mostraría Builds con esa arma (también cadencia, recarga y cargador que suma el equipo, y "A mejorar").
+- Comparador, equipo: con un build elegido aparece "En tu build": el daño de un arma del build (elegible) poniendo A o B en esa ranura, y cuánto cambia contra lo que tenés hoy. Avisa si la pieza te dejaría con dos exóticos de armadura o pasando el tope de crítico.
+- Si el build elegido se borra, el Comparador vuelve solo a lo cargado a mano.
+- Core: `core/mis-builds.js` (lista de builds, reloj SHD y suma de reloj + especialización), que usan Builds y el Comparador.
+- Builds: los desplegables del resumen ("Situación", valores del reloj) ya no se cierran solos al cambiar algo apenas abiertos.
+
 ## 0.6.4 — 30/11/2026
 - Cada archivo de la página se carga con la versión en la dirección (`?v=0.6.4`). Cuando sale una versión nueva, el navegador baja todos los archivos juntos y no mezcla viejos con nuevos.
 - La versión de la herramienta sale de ese `?v=` de `index.html`: es la única fuente (la etiqueta de arriba a la izquierda la toma de ahí).

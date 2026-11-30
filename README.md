@@ -50,6 +50,7 @@ base-operaciones/
 │   ├── editor.js             ← editor de piezas y armas (lo usan Comparador y Builds)
 │   ├── inventario.js         ← inventario de piezas guardadas (compartido)
 │   ├── especializaciones.js  ← árbol de las especializaciones (The Gear Spreadsheet)
+│   ├── mis-builds.js         ← builds guardados, reloj SHD y bonos fuera del equipo (compartido)
 │   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
 │   └── styles.css            ← estilos compartidos
 ├── modules/
@@ -77,6 +78,7 @@ base-operaciones/
 - Daño por bala (cuerpo, crítico, headshot, headshot crítico y promedio), daño por cargador, DPS en ráfaga y sostenido. Cuenta los bonos del arma más "Tu build" (lo que suma el resto de tu equipo), contra armadura o salud y con o sin objetivo fuera de cobertura. Avisa si pasás el tope de crítico (60%).
 - Etiqueta en cada talento según cómo suma al daño: amplificado, daño total, daño de arma, crítico, headshot o habilidad.
 - "A mejorar": marca la tirada más baja de cada pieza y dice si conviene recalibrarla u optimizarla; en armas, cuánto daño ganás al llevarla al máximo.
+- "Tu build" puede salir de un build guardado: en armas, el daño es el mismo que en Builds; en equipo, muestra cómo cambia el daño del build con A o con B en esa ranura.
 - "Guardar" manda la pieza al Inventario (compartido con Builds) para cargarla después en A o B.
 
 ## Builds

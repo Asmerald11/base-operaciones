@@ -20,7 +20,8 @@ App.register({
     const handles = { A: null, B: null };
     for (const pair of Object.values(st.gear)) { App.piezas.upgradeGear(pair.A); App.piezas.upgradeGear(pair.B); }
     // Contexto de daño: lo que aporta el resto de tu build (lo comparten A y B)
-    const CTX_DEFAULT = { wd: 0, chc: 0, chd: 0, hsd: 0, toc: 0, dta: 0, dth: 0, twd: 0, amp: '', target: 'armor', outOfCover: false, open: false };
+    // buildId: si está, "Tu build" sale de un build guardado en Builds; weaponSlot: arma del build para comparar equipo
+    const CTX_DEFAULT = { wd: 0, chc: 0, chd: 0, hsd: 0, toc: 0, dta: 0, dth: 0, twd: 0, amp: '', target: 'armor', outOfCover: false, open: false, buildId: '', weaponSlot: '' };
     st.ctx = Object.assign({}, CTX_DEFAULT, st.ctx || {});
 
 
@@ -46,16 +47,27 @@ App.register({
     const D = App.danio;
     const ctxBonuses = () => ({ wd: st.ctx.wd, twd: st.ctx.twd, amp: D.parseAmp(st.ctx.amp), chc: st.ctx.chc, chd: st.ctx.chd, hsd: st.ctx.hsd, toc: st.ctx.toc, dta: st.ctx.dta, dth: st.ctx.dth });
     const situation = () => ({ target: st.ctx.target, outOfCover: !!st.ctx.outOfCover });
-    const ctx = () => ({ bonuses: ctxBonuses(), situation: situation() });
+    const manualCtx = () => ({ bonuses: ctxBonuses(), situation: situation() });
+    const MB = App.misBuilds;
+    /** El build elegido como "Tu build" (o null si es manual o si se borró) */
+    const linkedBuild = () => st.ctx.buildId ? MB.get(st.ctx.buildId) : null;
+    /** Contexto de daño para un arma: el resto del build elegido, o lo cargado a mano */
+    function ctxFor(weaponB) {
+      const lb = linkedBuild();
+      if (!lb) return manualCtx();
+      return weaponB ? model.buildContext(lb.gear, weaponB, MB.opts(lb)) : null;
+    }
+    const sitNow = () => { const lb = linkedBuild(); return lb ? lb.situation : st.ctx; };
 
 
     function damageRows(pair, A, B, int) {
-      const dA = model.damageOf(pair.A, A, ctx()), dB = model.damageOf(pair.B, B, ctx());
+      const dA = model.damageOf(pair.A, A, ctxFor(pair.A)), dB = model.damageOf(pair.B, B, ctxFor(pair.B));
       if (!dA && !dB) return [];
       const v = (d, k) => d ? d[k] : undefined;
       const sec = (x) => x.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       const pct1 = (x) => (Math.round(x * 10) / 10).toLocaleString('es-AR') + '%';
-      const where = (st.ctx.target === 'armor' ? 'contra armadura' : 'contra salud') + (st.ctx.outOfCover ? ', fuera de cobertura' : '');
+      const sit = sitNow();
+      const where = (sit.target === 'armor' ? 'contra armadura' : 'contra salud') + (sit.outOfCover ? ', fuera de cobertura' : '');
       const out = [cmpSep('Daño por bala · ' + where)];
       for (const [k, label] of [['body', 'Cuerpo'], ['crit', 'Crítico'], ['head', 'Headshot'], ['headCrit', 'Headshot crítico'], ['avg', 'Promedio por bala *']]) {
         out.push(...cmpRow(label, v(dA, k), v(dB, k), 'x', { format: int }));
@@ -74,6 +86,52 @@ App.register({
       return out;
     }
 
+    /** Equipo con un build elegido: daño de un arma del build poniendo A o B en esta ranura */
+    function gearInBuildRows(pair) {
+      const lb = linkedBuild();
+      if (!lb) return [];
+      const weapons = MB.WEAPON_SLOTS.filter((w) => lb.weapons[w]);
+      if (!weapons.length) return [];
+      const ws = weapons.includes(st.ctx.weaponSlot) ? st.ctx.weaponSlot : weapons[0];
+      const weapon = model.upgradeWeapon(lb.weapons[ws]);
+      const opts = MB.opts(lb);
+      const withPiece = (p) => p ? Object.assign({}, lb.gear, { [st.slot]: p }) : null;
+      const dA = pair.A ? model.buildDamage(withPiece(pair.A), weapon, opts) : null;
+      const dB = pair.B ? model.buildDamage(withPiece(pair.B), weapon, opts) : null;
+      const now = model.buildDamage(lb.gear, weapon, opts);
+      const int = (v) => Math.round(v).toLocaleString('es-AR');
+      const pct1 = (x) => (Math.round(x * 10) / 10).toLocaleString('es-AR') + '%';
+      const v = (d, k) => d ? d[k] : undefined;
+      const WS_ES = { primary: 'arma principal', secondary: 'arma secundaria', sidearm: 'pistola' };
+      const wSel = el('select', { class: 'ctx-weapon', onchange: (e) => { st.ctx.weaponSlot = e.target.value; save(); drawSummary(); } },
+        weapons.map((w) => el('option', { value: w }, lb.weapons[w].name + ' (' + WS_ES[w] + ')')));
+      wSel.value = ws;
+      const cur = lb.gear[st.slot];
+      const out = [
+        cmpSep('En tu build: ' + lb.name),
+        el('div', { class: 'cr-full' }, el('span', { class: 'muted small' }, 'Daño con '), wSel,
+          el('div', { class: 'muted small', style: { marginTop: '4px' } }, 'Hoy en ' + td2.SLOT_ES[st.slot].toLowerCase() + ': ' + (cur ? cur.name : 'nada') +
+            (now ? ' · promedio por bala ' + int(now.avg) + ' · DPS sostenido ' + int(now.sustained) : '')))
+      ];
+      out.push(...cmpRow('Promedio por bala', v(dA, 'avg'), v(dB, 'avg'), 'x', { format: int }));
+      out.push(...cmpRow('Headshot crítico', v(dA, 'headCrit'), v(dB, 'headCrit'), 'x', { format: int }));
+      out.push(...cmpRow('DPS sostenido', v(dA, 'sustained'), v(dB, 'sustained'), 'x', { format: int }));
+      out.push(...cmpRow('Prob. de crítico', v(dA, 'chc'), v(dB, 'chc'), 'x', { format: pct1 }));
+      // cambios contra lo que tenés hoy
+      const delta = (d) => d && now && now.sustained ? (d.sustained / now.sustained - 1) * 100 : undefined;
+      out.push(...cmpRow('Contra lo que tenés hoy', delta(dA), delta(dB), 'x', { format: (x) => (x >= 0 ? '+' : '−') + pct1(Math.abs(x)), diffFormat: pct1 }));
+      const warn = [];
+      for (const [side, d] of [['A', dA], ['B', dB]]) if (d && d.chcExcess > 0) warn.push(side + ' lleva el crítico a ' + pct1(d.chcRaw) + ' (tope 60%)');
+      // regla de exóticos: si la pieza es exótica y el build ya tiene otro exótico de armadura
+      const otherExotic = td2.SLOTS.filter((s) => s !== st.slot && lb.gear[s]).map((s) => lb.gear[s]).find((p) => { const it = model.gearItem(p.key); return it && it.quality === 'Exotic'; });
+      for (const side of ['A', 'B']) {
+        const it = pair[side] ? model.gearItem(pair[side].key) : null;
+        if (it && it.quality === 'Exotic' && otherExotic) warn.push('con ' + side + ' tendrías 2 exóticos de armadura (ya tenés ' + otherExotic.name + ')');
+      }
+      if (warn.length) out.push(el('div', { class: 'cr-warn' }, '⚠ ' + warn.join(' · ') + '.'));
+      return out;
+    }
+
     /** Caja "Tu build": lo que suma el resto de tu equipo. Se usa para el daño de A y de B. */
     const CTX_FIELDS = [
       ['wd', 'Daño de arma', 'Núcleos rojos, marcas, sets, reloj SHD y especialización (sin esta arma)'],
@@ -85,9 +143,32 @@ App.register({
       ['dth', 'A salud', 'Daño a salud']
     ];
     function drawContext() {
-      if (st.mode !== 'weapon') { ctxBox.hidden = true; return; }
-      ctxBox.hidden = false;
       const c = st.ctx;
+      const builds = MB.list();
+      if (c.buildId && !builds.some((x) => x.id === c.buildId)) { c.buildId = ''; save(); }   // el build se borró
+      ctxBox.hidden = false;
+      const source = el('select', { class: 'ctx-source', onchange: (e) => { c.buildId = e.target.value; c.weaponSlot = ''; save(); draw(); } },
+        el('option', { value: '' }, st.mode === 'gear' ? '— Elegí un build —' : 'Cargado a mano'),
+        builds.map((x) => el('option', { value: x.id }, x.name)));
+      source.value = c.buildId;
+      const lb = linkedBuild();
+      if (lb || st.mode === 'gear') {
+        const head = el('div', { class: 'row', style: { gap: '10px' } }, el('strong', null, 'Tu build'), source);
+        if (!lb) {
+          ctxBox.replaceChildren(head, el('p', { class: 'muted small', style: { margin: '8px 0 0' } },
+            builds.length ? 'Elegí uno de tus builds para ver cómo cambia su daño si ponés la pieza A o la B en esa ranura.'
+              : 'Todavía no tenés builds. Armá uno en el módulo Builds para comparar piezas dentro de tu build real.'));
+          return;
+        }
+        const sit = lb.situation;
+        const weapons = MB.WEAPON_SLOTS.filter((w) => lb.weapons[w]);
+        ctxBox.replaceChildren(head, el('p', { class: 'muted small', style: { margin: '8px 0 0' } },
+          'Usa sus 6 piezas, bonos de marca y set, reloj SHD, especialización (' + (lb.spec.name || 'ninguna') + ') y su situación: ' +
+          (sit.target === 'armor' ? 'contra armadura' : 'contra salud') + (sit.outOfCover ? ', fuera de cobertura' : '') +
+          (sit.twd ? ', daño total ' + sit.twd + '%' : '') + (D.parseAmp(sit.amp).length ? ', amplificado ' + D.parseAmp(sit.amp).join(' × ') + '%' : '') +
+          '. Para cambiar algo, editá el build en Builds.' + (st.mode === 'gear' && !weapons.length ? ' Este build no tiene armas: cargale una para ver el daño.' : '')));
+        return;
+      }
       const brief = el('span', { class: 'muted small' });
       const setBrief = () => {
         const parts = CTX_FIELDS.filter(([k]) => c[k]).map(([k, label]) => label.toLowerCase() + ' ' + c[k] + '%');
@@ -111,7 +192,8 @@ App.register({
 
       const details = el('details', { open: c.open, ontoggle: (e) => { c.open = e.target.open; save(); } },
         el('summary', null, el('strong', null, 'Tu build'), ' ', brief),
-        el('p', { class: 'muted small' }, 'Cargá lo que suma el resto de tu equipo. Los números de cada arma (núcleos, atributo, mods y Expertise) ya se cuentan solos. Cuando exista el módulo de Builds, esto se va a poder tomar de un build guardado.'),
+        el('div', { class: 'row', style: { gap: '10px', marginBottom: '8px' } }, el('span', { class: 'stat-label' }, 'Tomar de'), source),
+        el('p', { class: 'muted small' }, 'Cargá lo que suma el resto de tu equipo, o elegí arriba uno de tus builds guardados. Los números de cada arma (núcleos, atributo, mods y Expertise) ya se cuentan solos.'),
         el('div', { class: 'ctx-grid' }, CTX_FIELDS.map(field)),
         el('div', { class: 'ctx-grid' },
           el('label', { class: 'ctx-field', title: 'Talentos que dicen "increases total weapon damage"' },
@@ -143,10 +225,11 @@ App.register({
       const show = (v) => has(v) ? (o.format ? o.format(v) : td2.fmt(fmtStat, v)) : '—';
       let note;
       if (!both && (has(a) || has(b))) note = el('div', { class: 'cr-diff muted' }, 'solo en ' + (has(a) ? 'A' : 'B'));
-      else if (both && o.neutral && Math.abs(b - a) >= 0.005) note = el('div', { class: 'cr-diff muted' }, 'B ' + (b > a ? '+' : '−') + (o.format ? o.format(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a))));
+      const fd = o.diffFormat || o.format;   // formato de la diferencia (si los valores ya llevan signo)
+      if (!note && both && o.neutral && Math.abs(b - a) >= 0.005) note = el('div', { class: 'cr-diff muted' }, 'B ' + (b > a ? '+' : '−') + (fd ? fd(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a))));
       else if (both && !win) note = el('div', { class: 'cr-diff muted' }, 'igual');
       else if (win) {
-        const d = o.format ? o.format(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a));
+        const d = fd ? fd(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a));
         const sign = o.lower ? '−' : '+';   // en recarga, gana el que tarda menos
         note = el('div', { class: 'cr-diff' }, win === 'A' ? '◀ A ' + sign + d : 'B ' + sign + d + ' ▶');
       }
@@ -162,7 +245,8 @@ App.register({
       if (!cat) return;
       const pair = pairFor();
       const isGear = st.mode === 'gear';
-      const calc = isGear ? model.gearTotals : model.weaponTotals;
+      // en armas con un build elegido, cadencia/recarga/cargador incluyen lo que suma el equipo del build
+      const calc = isGear ? model.gearTotals : (x) => model.weaponTotals(x, x && linkedBuild() ? (ctxFor(x) || {}).base : null);
       const A = calc(pair.A), B = calc(pair.B);
 
       if (!pair.A && !pair.B) {
@@ -174,7 +258,7 @@ App.register({
 
       // lo que cambia en vivo dentro de cada columna (ficha del arma, tirada a mejorar)
       for (const side of ['A', 'B']) if (handles[side] && handles[side].b === pair[side]) handles[side].refresh();
-      const weak = { A: model.weakestRoll(pair.A, isGear, ctx()), B: model.weakestRoll(pair.B, isGear, ctx()) };
+      const weak = { A: model.weakestRoll(pair.A, isGear, isGear ? null : ctxFor(pair.A)), B: model.weakestRoll(pair.B, isGear, isGear ? null : ctxFor(pair.B)) };
 
       const cells = [];
       if (!isGear) {
@@ -190,6 +274,8 @@ App.register({
         }
         cells.push(...damageRows(pair, A, B, int));
       }
+
+      if (isGear) cells.push(...gearInBuildRows(pair));
 
       const stats = [...new Set([...A.totals.keys(), ...B.totals.keys()])]
         .sort((x, y) => 'ODU'.indexOf(model.typeOf(x)) - 'ODU'.indexOf(model.typeOf(y)) || x.localeCompare(y));
@@ -304,7 +390,7 @@ App.register({
     function setCatalog(next) {
       cat = next;
       model = App.piezas.create(cat);
-      ed = App.editor.create(model, { changed: (full) => { save(); full ? draw() : drawSummary(); }, context: ctx });
+      ed = App.editor.create(model, { changed: (full) => { save(); full ? draw() : drawSummary(); }, context: (b) => st.mode === 'weapon' ? ctxFor(b) : null });
       for (const pair of Object.values(st.weapon)) { model.upgradeWeapon(pair.A); model.upgradeWeapon(pair.B); }
     }
 

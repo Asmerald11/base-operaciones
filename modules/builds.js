@@ -14,14 +14,15 @@ App.register({
     let cat = null, model = null, ed = null, handle = null;
     let alive = true;
 
-    const WEAPON_SLOTS = ['primary', 'secondary', 'sidearm'];
+    const MB = App.misBuilds;      // datos de builds compartidos (core/mis-builds.js)
+    const WEAPON_SLOTS = MB.WEAPON_SLOTS;
     // contra qué le pegás y qué talentos condicionales contás como activos (se guarda por build)
-    const SIT_DEFAULT = { target: 'armor', outOfCover: false, twd: 0, amp: '' };
+    const SIT_DEFAULT = MB.SIT_DEFAULT;
     // especialización del build: cuál es y qué nodos del árbol están activos (por defecto, el universal completo)
     const SP = App.specs;
     const newSpec = () => ({ name: '', nodes: SP.fullTree('') });
     // el reloj SHD es de la cuenta: vale para todos los builds
-    const watch = Object.assign({ mode: 'max', vals: {} }, store.get('watch', {}));
+    const watch = MB.watchGet();
     const saveWatch = () => store.set('watch', watch);
     const WEAPON_SLOT_ES = { primary: 'Arma principal', secondary: 'Arma secundaria', sidearm: 'Pistola' };
     const LONG_GUNS = td2.WEAPON_TYPES.filter((t) => t !== 'Pistol');
@@ -37,37 +38,12 @@ App.register({
     });
     let builds = store.get('list', []);
     const st = Object.assign({ current: null, sel: 'gear:Chest' }, store.get('state', {}));
-    for (const b of builds) {
-      for (const s of td2.SLOTS) App.piezas.upgradeGear(b.gear[s]);
-      b.situation = Object.assign({}, SIT_DEFAULT, b.situation || {});
-      b.spec = upgradeSpec(b.spec);
-    }
-
-    /** Builds de la 0.6.2: { name, universal } → árbol con nodos */
-    function upgradeSpec(sp) {
-      if (sp && sp.nodes) return sp;
-      const old = sp || {};
-      const name = SP.NAMES.find((n) => (old.name || '').startsWith(n)) || '';
-      const out = { name, nodes: SP.fullTree(name) };
-      if (old.universal === false) for (const n of SP.UNIVERSAL) out.nodes[n.id] = false;
-      if (/Heals/.test(old.name || '')) SP.toggle(out, 'te-diag', true);
-      return out;
-    }
+    for (const b of builds) MB.upgrade(b);
 
     /* ---------- Reloj SHD y especialización: bonos fuera del equipo ---------- */
-    const WATCH_MAX = () => Object.fromEntries(td2.WATCH.flatMap((g) => g.stats));
-    function watchVals() {
-      if (watch.mode === 'off') return {};
-      if (watch.mode === 'max') return WATCH_MAX();
-      return Object.assign(WATCH_MAX(), watch.vals);
-    }
+    const watchVals = () => MB.watchVals(watch);
     const specBonuses = (b) => SP.bonuses(b.spec);
-    /** Todo lo que suma fuera de las piezas, para el cálculo de daño */
-    const extrasFor = (b) => [
-      ...Object.entries(watchVals()).filter(([, v]) => v).map(([stat, val]) => ({ stat, val, src: 'Reloj SHD' })),
-      ...specBonuses(b)
-    ];
-    const optsFor = (b) => Object.assign({}, b.situation, { extras: extrasFor(b) });
+    const optsFor = (b) => MB.opts(b, watch);
 
     const current = () => builds.find((b) => b.id === st.current) || null;
     const saveAll = () => {
@@ -334,6 +310,8 @@ App.register({
 
     /* ---------- Resumen del build ---------- */
     function drawSummary() {
+      // los desplegables conservan si estaban abiertos aunque el evento "toggle" todavía no haya llegado
+      for (const d of summaryCol.querySelectorAll('details[data-k]')) st[d.dataset.k] = d.open;
       const b = current();
       if (!b) { app.fill(summaryCol, el('div', { class: 'cmp-mid-title' }, 'Resumen')); return; }
       const pieces = td2.SLOTS.map((s) => b.gear[s]).filter(Boolean);
@@ -405,7 +383,7 @@ App.register({
       const wSel = el('select', { onchange: (e) => { watch.mode = e.target.value; changed(); } },
         el('option', { value: 'max' }, 'Al máximo (nivel 1000)'), el('option', { value: 'custom' }, 'Personalizado'), el('option', { value: 'off' }, 'Sin reloj'));
       wSel.value = watch.mode;
-      const custom = watch.mode === 'custom' ? el('details', { class: 'bld-sit', open: !!st.watchOpen, ontoggle: (e) => { st.watchOpen = e.target.open; store.set('state', st); } },
+      const custom = watch.mode === 'custom' ? el('details', { class: 'bld-sit', 'data-k': 'watchOpen', open: !!st.watchOpen, ontoggle: (e) => { st.watchOpen = e.target.open; store.set('state', st); } },
         el('summary', null, 'Ajustar valores del reloj'),
         el('div', { class: 'bld-watch' }, td2.WATCH.map((g) => el('div', { class: 'bld-watch-group' },
         el('div', { class: 'stat-label' }, g.group),
@@ -452,7 +430,7 @@ App.register({
       });
       return [
         el('div', { class: 'cr-sep' }, 'Daño por arma'),
-        el('details', { class: 'bld-sit', open: !!st.sitOpen, ontoggle: (e) => { st.sitOpen = e.target.open; store.set('state', st); } },
+        el('details', { class: 'bld-sit', 'data-k': 'sitOpen', open: !!st.sitOpen, ontoggle: (e) => { st.sitOpen = e.target.open; store.set('state', st); } },
           el('summary', null, 'Situación: ' + (sit.target === 'armor' ? 'armadura' : 'salud') + (sit.outOfCover ? ', fuera de cobertura' : '') +
             (sit.twd ? ', total ' + sit.twd + '%' : '') + (App.danio.parseAmp(sit.amp).length ? ', amplificado ' + App.danio.parseAmp(sit.amp).join(' × ') + '%' : '')),
           el('div', { class: 'bld-sit-grid' },

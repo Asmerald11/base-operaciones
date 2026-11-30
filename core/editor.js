@@ -5,7 +5,7 @@
    Uso: const ed = App.editor.create(modelo, { changed(full), context() });
         const h = ed.gear(pieza, { items, onReplace, placeholder }); contenedor.append(h.el); h.refresh();
    changed(true): hay que redibujar el editor; changed(false): solo cambió un valor (actualizar resúmenes).
-   context(): { bonuses, situation } para calcular el daño del arma (puede devolver null).
+   context(pieza): { bonuses, situation, base } para calcular el daño de esa arma (puede devolver null).
    ========================================================= */
 (() => {
   function create(model, hooks) {
@@ -476,7 +476,7 @@
     function refreshHandle(h) {
       if (!h.b) return null;
       if (h.baseGrid && h.baseGrid.isConnected) fillBaseGrid(h.baseGrid, h.b);
-      const wk = model.weakestRoll(h.b, h.isGear, hooks.context ? hooks.context() : null);
+      const wk = model.weakestRoll(h.b, h.isGear, hooks.context ? hooks.context(h.b) : null);
       for (const [key, row] of h.rows) row.classList.toggle('stat-weak', !!(wk && !wk.ok && wk.key === key));
       const box = h.weakBox;
       if (!box || !box.isConnected) return wk;
