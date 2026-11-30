@@ -10,7 +10,6 @@ App.register({
   render(container, { store, app }) {
     const el = app.el;
     const td2 = App.td2;
-    const SIDES = ['A', 'B'];
     let cat = null;
     let alive = true;
 
@@ -36,10 +35,14 @@ App.register({
     /* ---------- Estructura ---------- */
     const infoBox = el('div', { class: 'card stack' }, el('p', { class: 'muted', style: { margin: 0 } }, 'Cargando catálogo de ítems…'));
     const toolbar = el('div', { class: 'card stack', style: { marginTop: '14px' } });
-    const cols = el('div', { class: 'cmp-cols' });
-    const summary = el('div', { class: 'card stack', style: { marginTop: '14px' } });
+    // Pieza A | Comparación | Pieza B (en pantallas angostas se apilan)
+    const colA = el('div', { class: 'card cmp-col cmp-a' });
+    const summary = el('div', { class: 'card cmp-mid' });
+    const colB = el('div', { class: 'card cmp-col cmp-b' });
+    const grid = el('div', { class: 'cmp-grid' }, colA, summary, colB);
     const savedBox = el('div', { class: 'card stack', style: { marginTop: '14px' } });
-    container.append(infoBox, toolbar, cols, summary, savedBox);
+    container.classList.add('view-wide');
+    container.append(infoBox, toolbar, grid, savedBox);
 
     /* ---------- Utilidades de UI ---------- */
     function selectEl(options, value, onchange, placeholder) {
@@ -53,15 +56,115 @@ App.register({
       return s;
     }
 
-    function itemSelect(items, value, onchange, placeholder) {
+    const norm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    /**
+     * Selector de ítems con buscador: escribís parte del nombre, la marca o el talento.
+     * Flechas para moverte, Enter para elegir, Esc para cerrar.
+     */
+    function itemPicker(items, value, onchange, placeholder) {
       const order = [...td2.QUALITY_ORDER, ...new Set(items.map((i) => i.quality).filter((q) => !td2.QUALITY_ORDER.includes(q)))];
-      const groups = order.map((q) => [q, items.filter((i) => i.quality === q)]).filter(([, list]) => list.length);
-      const s = el('select', { class: 'item-select', onchange: (e) => onchange(e.target.value) },
-        el('option', { value: '' }, placeholder),
-        groups.map(([q, list]) => el('optgroup', { label: td2.QUALITY_ES[q] || q },
-          list.sort((a, b) => a.name.localeCompare(b.name)).map((i) => el('option', { value: i.key }, i.name + (i.variant && i.variant !== i.name ? ' (' + i.variant + ')' : ''))))));
-      s.value = value || '';
-      return s;
+      const sorted = order.flatMap((q) => items.filter((i) => i.quality === q).sort((a, b) => a.name.localeCompare(b.name)));
+      const label = (i) => i.name + (i.variant && i.variant !== i.name ? ' (' + i.variant + ')' : '');
+      const meta = (i) => [
+        td2.QUALITY_ES[i.quality] || i.quality,
+        i.brand && i.brand !== 'Exotic' && i.brand !== i.name ? i.brand : '',
+        i.talent && i.talent !== 'A' ? i.talent : ''
+      ].filter(Boolean).join(' · ');
+      const hay = new Map(sorted.map((i) => [i.key, norm([label(i), i.brand, i.talent, td2.QUALITY_ES[i.quality], i.quality].join(' '))]));
+      const current = items.find((i) => i.key === value);
+      const id = 'pk-' + Math.random().toString(36).slice(2, 8);
+
+      const input = el('input', {
+        type: 'text', class: 'picker-input', placeholder, autocomplete: 'off', spellcheck: 'false',
+        role: 'combobox', 'aria-expanded': 'false', 'aria-controls': id, 'aria-autocomplete': 'list',
+        'aria-label': placeholder
+      });
+      input.value = current ? label(current) : '';
+      const list = el('div', { class: 'picker-list', id, role: 'listbox' });
+      list.hidden = true;
+      const icon = el('span', { class: 'picker-icon', 'aria-hidden': 'true' });
+      icon.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+      const wrap = el('div', { class: 'picker' }, icon, input, list);
+
+      let visible = [], active = -1, open = false;
+
+      function highlight() {
+        let activeNode = null;
+        for (const n of list.querySelectorAll('.picker-opt')) {
+          const on = Number(n.dataset.idx) === active;
+          n.classList.toggle('is-active', on);
+          n.setAttribute('aria-selected', on ? 'true' : 'false');
+          if (on) activeNode = n;
+        }
+        if (activeNode) { activeNode.scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', activeNode.id); }
+        else input.removeAttribute('aria-activedescendant');
+      }
+
+      function render(q) {
+        const words = norm(q).split(/\s+/).filter(Boolean);
+        visible = sorted.filter((i) => words.every((w) => hay.get(i.key).includes(w)));
+        const nodes = [];
+        let lastQ = null;
+        visible.forEach((i, idx) => {
+          if (i.quality !== lastQ) {
+            nodes.push(el('div', { class: 'picker-group', role: 'presentation' }, td2.QUALITY_ES[i.quality] || i.quality));
+            lastQ = i.quality;
+          }
+          nodes.push(el('div', {
+            class: 'picker-opt pq-' + i.quality.replace(/\s/g, '') + (i.key === value ? ' is-current' : ''),
+            role: 'option', id: id + '-' + idx, 'data-idx': idx,
+            onmousedown: (e) => { e.preventDefault(); choose(i); },
+            onmousemove: () => { if (active !== idx) { active = idx; highlight(); } }
+          }, el('span', { class: 'picker-name' }, label(i)), el('span', { class: 'picker-meta' }, meta(i))));
+        });
+        list.replaceChildren(...(nodes.length ? nodes : [el('div', { class: 'picker-empty' }, 'Nada coincide con "' + q + '".')]));
+        const ci = words.length ? -1 : visible.findIndex((i) => i.key === value);
+        active = ci >= 0 ? ci : (visible.length ? 0 : -1);
+        highlight();
+      }
+
+      function openList() {
+        if (open) return;
+        open = true;
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        input.select();
+        render('');
+      }
+      function closeList() {
+        if (!open) return;
+        open = false;
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+        input.value = current ? label(current) : '';
+      }
+      function choose(i) {
+        closeList();
+        if (i.key !== value) onchange(i.key);
+      }
+
+      input.addEventListener('focus', openList);
+      input.addEventListener('click', openList);
+      input.addEventListener('input', () => { if (!open) openList(); render(input.value); });
+      input.addEventListener('blur', () => setTimeout(closeList, 120));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (!open) openList();
+          else if (visible.length) { active = (active + 1) % visible.length; highlight(); }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (visible.length) { active = (active - 1 + visible.length) % visible.length; highlight(); }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (open && visible[active]) choose(visible[active]);
+        } else if (e.key === 'Escape') {
+          closeList();
+          input.blur();
+        }
+      });
+      return wrap;
     }
 
     const lowerFirst = (t) => t.charAt(0).toLowerCase() + t.slice(1);
@@ -145,9 +248,9 @@ App.register({
       const item = b ? gearItem(b.key) : null;
       const body = el('div', { class: 'stack' });
 
-      body.append(itemSelect(cat.gearItems.filter((i) => i.slot === st.slot), b && b.key,
+      body.append(itemPicker(cat.gearItems.filter((i) => i.slot === st.slot), b && b.key,
         (key) => { pair[side] = defaultGear(gearItem(key)); save(); draw(); },
-        '— Elegí ' + td2.SLOT_ES[st.slot].toLowerCase() + ' —'));
+        'Buscar ' + td2.SLOT_ES[st.slot].toLowerCase() + ': nombre, marca o talento'));
 
       if (!b || !item) {
         body.append(el('p', { class: 'muted small' }, 'Elegí una pieza del catálogo o "Pieza personalizada" para cargar una nueva.'));
@@ -254,8 +357,8 @@ App.register({
       const w = b ? weaponItem(b.key) : null;
       const body = el('div', { class: 'stack' });
 
-      body.append(itemSelect(cat.weapons.filter((x) => x.type === st.wtype), b && b.key,
-        (key) => { pair[side] = defaultWeapon(weaponItem(key)); save(); draw(); }, '— Elegí arma —'));
+      body.append(itemPicker(cat.weapons.filter((x) => x.type === st.wtype), b && b.key,
+        (key) => { pair[side] = defaultWeapon(weaponItem(key)); save(); draw(); }, 'Buscar arma: nombre, modelo o talento'));
 
       if (!b || !w) {
         body.append(el('p', { class: 'muted small' }, 'Elegí un arma del catálogo o "Arma personalizada".'));
@@ -267,7 +370,7 @@ App.register({
         w.variant && w.variant !== w.name ? el('span', { class: 'muted' }, 'Modelo: ' + w.variant) : null));
 
       // Stats base (editables en personalizada)
-      const baseFields = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)'], ['range', 'Alcance (m)'], ['hsd', 'Daño headshot %']];
+      const baseFields = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)'], ['range', 'Alcance (m)'], ['hsd', 'Headshot %']];
       if (w.custom) {
         body.append(el('input', { type: 'text', value: b.name, placeholder: 'Nombre (ej: St. Elmo\'s Engine)',
           onchange: (e) => { b.name = e.target.value.trim() || b.name; save(); drawSummary(); } }));
@@ -317,14 +420,31 @@ App.register({
       return { totals: out, quality };
     }
 
-    /* ---------- Resumen comparativo ---------- */
-    function diffCell(a, b, stat, lowerIsBetter) {
-      if (a === undefined || b === undefined) return el('td', { class: 'muted' }, '—');
-      const d = b - a;
-      if (Math.abs(d) < 0.05) return el('td', { class: 'muted' }, '=');
-      const good = lowerIsBetter ? d < 0 : d > 0;
-      return el('td', { class: good ? 'd-up' : 'd-down' }, (d > 0 ? '+' : '−') + td2.fmt(stat, Math.abs(d)).replace(/^-/, ''));
+    /* ---------- Columna del medio: comparación stat por stat ---------- */
+    const qClass = (q) => 'pct ' + (q >= 95 ? 'p-top' : q >= 80 ? 'p-good' : 'p-low');
+
+    /** Una fila: valor de A | nombre del stat (y diferencia) | valor de B. Gana el verde. */
+    function cmpRow(label, a, b, fmtStat, opts) {
+      const o = opts || {};
+      const has = (v) => v !== undefined && v !== null && !isNaN(v);
+      const both = has(a) && has(b);
+      let win = null;
+      if (both && Math.abs(b - a) >= 0.05) win = (o.lower ? b < a : b > a) ? 'B' : 'A';
+      const show = (v) => has(v) ? (o.format ? o.format(v) : td2.fmt(fmtStat, v)) : '—';
+      let note;
+      if (!both && (has(a) || has(b))) note = el('div', { class: 'cr-diff muted' }, 'solo en ' + (has(a) ? 'A' : 'B'));
+      else if (both && !win) note = el('div', { class: 'cr-diff muted' }, 'igual');
+      else if (win) {
+        const d = o.format ? o.format(Math.abs(b - a)) : td2.fmt(fmtStat, Math.abs(b - a));
+        note = el('div', { class: 'cr-diff' }, win === 'A' ? '◀ A +' + d : 'B +' + d + ' ▶');
+      }
+      return [
+        el('div', { class: 'cr-a' + (win === 'A' ? ' win' : '') }, show(a)),
+        el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, o.type ? el('span', { class: 'a-dot t-' + o.type }, label) : label), note),
+        el('div', { class: 'cr-b' + (win === 'B' ? ' win' : '') }, show(b))
+      ];
     }
+    const cmpSep = (title) => el('div', { class: 'cr-sep' }, title || '');
 
     function drawSummary() {
       if (!cat) return;
@@ -332,51 +452,48 @@ App.register({
       const isGear = st.mode === 'gear';
       const calc = isGear ? gearTotals : weaponTotals;
       const A = calc(pair.A), B = calc(pair.B);
-      const nameA = pair.A ? pair.A.name : 'A', nameB = pair.B ? pair.B.name : 'B';
 
-      const rows = [];
+      if (!pair.A && !pair.B) {
+        app.fill(summary,
+          el('div', { class: 'cmp-mid-title' }, 'Comparación'),
+          el('p', { class: 'muted cmp-empty' }, 'Elegí una pieza en A y otra en B. Acá vas a ver cada stat lado a lado, con la diferencia marcada en verde.'));
+        return;
+      }
+
+      const cells = [];
       if (!isGear) {
-        const baseDefs = [['dmg', 'Daño base', 'Armor'], ['rpm', 'RPM', 'Armor'], ['mag', 'Cargador', 'Armor'], ['reload', 'Recarga (ms)', 'Armor', true], ['range', 'Alcance (m)', 'Armor'], ['hsd', 'Daño headshot %', '']];
-        for (const [k, label, fmtAs, lower] of baseDefs) {
+        cells.push(cmpSep('Base del arma'));
+        const int = (v) => Math.round(v).toLocaleString('es-AR');
+        const baseDefs = [['dmg', 'Daño base'], ['rpm', 'RPM'], ['mag', 'Cargador'], ['reload', 'Recarga (ms)', true], ['range', 'Alcance (m)'], ['hsd', 'Daño headshot', false, true]];
+        for (const [k, label, lower, pct] of baseDefs) {
           const pick = (x) => x && (x.base[k] || k !== 'hsd') ? x.base[k] : undefined;
-          const a = pick(pair.A), b = pick(pair.B);
-          rows.push(el('tr', null, el('td', null, label),
-            el('td', null, a === undefined ? '—' : td2.fmt(fmtAs || 'x', a)), el('td', null, b === undefined ? '—' : td2.fmt(fmtAs || 'x', b)),
-            diffCell(a, b, fmtAs || 'x', lower)));
+          cells.push(...cmpRow(label, pick(pair.A), pick(pair.B), 'x', { lower, format: pct ? undefined : int }));
         }
         const dps = (x) => x ? x.base.dmg * x.base.rpm / 60 : undefined;
-        rows.push(el('tr', { class: 'row-calc' }, el('td', null, 'Daño base por segundo*'),
-          el('td', null, pair.A ? td2.fmt('Armor', dps(pair.A)) : '—'), el('td', null, pair.B ? td2.fmt('Armor', dps(pair.B)) : '—'),
-          diffCell(dps(pair.A), dps(pair.B), 'Armor')));
+        cells.push(...cmpRow('Daño base / s *', dps(pair.A), dps(pair.B), 'x', { format: int }));
       }
 
       const stats = [...new Set([...A.totals.keys(), ...B.totals.keys()])]
         .sort((x, y) => 'ODU'.indexOf(typeOf(x)) - 'ODU'.indexOf(typeOf(y)) || x.localeCompare(y));
-      for (const s of stats) {
-        const a = A.totals.get(s), b = B.totals.get(s);
-        rows.push(el('tr', null, el('td', null, el('span', { class: 'a-dot t-' + typeOf(s) }, s)),
-          el('td', null, a === undefined ? '—' : td2.fmt(s, a)), el('td', null, b === undefined ? '—' : td2.fmt(s, b)),
-          el('td', { class: a === undefined || b === undefined ? 'muted' : '' }, a === undefined || b === undefined ? 'solo en ' + (a === undefined ? 'B' : 'A') : '')));
-        if (a !== undefined && b !== undefined) rows[rows.length - 1].lastChild.replaceWith(diffCell(a, b, s));
-      }
+      if (stats.length) cells.push(cmpSep('Atributos'));
+      for (const s of stats) cells.push(...cmpRow(s, A.totals.get(s), B.totals.get(s), s, { type: typeOf(s) }));
 
-      const qCell = (q) => q === null ? '—' : el('span', { class: 'pct ' + (q >= 95 ? 'p-top' : q >= 80 ? 'p-good' : 'p-low') }, q + '%');
-      const talent = (x) => x && x.talent ? el('div', null, el('strong', null, x.talent), el('div', { class: 'muted small' }, cat.talentDesc(x.talent))) : el('span', { class: 'muted' }, '—');
+      cells.push(cmpSep(''));
+      const q = (v) => v === null ? el('span', { class: 'muted' }, '—') : el('span', { class: qClass(v) }, v + '%');
+      cells.push(el('div', { class: 'cr-a' }, q(A.quality)), el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, 'Calidad de tiradas')), el('div', { class: 'cr-b' }, q(B.quality)));
+      const tal = (x) => x && x.talent ? x.talent : '—';
+      cells.push(el('div', { class: 'cr-a cr-text' }, tal(pair.A)), el('div', { class: 'cr-mid' }, el('div', { class: 'cr-label' }, 'Talento')), el('div', { class: 'cr-b cr-text' }, tal(pair.B)));
 
-      app.fill(summary, 
-        el('h2', null, 'Comparación'),
-        (!pair.A && !pair.B) ? el('p', { class: 'muted' }, 'Elegí algo en las dos columnas para ver la comparación.') :
-          el('div', { class: 'table-wrap' },
-            el('table', { class: 'cmp-table' },
-              el('thead', null, el('tr', null, el('th', null, 'Stat'), el('th', null, 'A · ' + nameA), el('th', null, 'B · ' + nameB), el('th', null, 'B vs A'))),
-              el('tbody', null, rows,
-                el('tr', { class: 'row-calc' }, el('td', null, 'Calidad de tiradas'), el('td', null, qCell(A.quality)), el('td', null, qCell(B.quality)), el('td', null, ''))))),
-        (pair.A || pair.B) ? el('div', { class: 'cmp-talents' },
-          el('div', null, el('div', { class: 'stat-label' }, 'Talento A'), talent(pair.A)),
-          el('div', null, el('div', { class: 'stat-label' }, 'Talento B'), talent(pair.B))) : null,
-        el('p', { class: 'muted small', style: { margin: 0 } },
-          'Verde = B es mejor en ese stat. La comparación suma atributos; los talentos y bonos de set no se puntúan porque dependen de tu build. ' +
-          (isGear ? 'Máximos sin Expertise ni Prototype.' : '*Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
+      app.fill(summary,
+        el('div', { class: 'cmp-mid-title' }, 'Comparación'),
+        el('div', { class: 'cmp-rows cmp-names' },
+          el('div', { class: 'cr-a cr-name', title: pair.A ? pair.A.name : '' }, pair.A ? pair.A.name : 'A'),
+          el('div', { class: 'cr-mid muted small' }, 'vs'),
+          el('div', { class: 'cr-b cr-name', title: pair.B ? pair.B.name : '' }, pair.B ? pair.B.name : 'B')),
+        el('div', { class: 'cmp-rows' }, cells),
+        el('p', { class: 'muted small cmp-foot' },
+          'En verde, el valor que gana. Suma núcleos, atributos y mods; talentos y bonos de set no se puntúan porque dependen de tu build. ' +
+          (isGear ? 'Máximos sin Expertise ni Prototype.' : '* Daño base × RPM ÷ 60: referencia sin bonos, talentos ni críticos.')));
     }
 
     /* ---------- Mis piezas guardadas ---------- */
@@ -430,11 +547,13 @@ App.register({
     }
 
     function drawColumns() {
-      cols.replaceChildren(...SIDES.map((side) => el('div', { class: 'card cmp-col' },
-        el('div', { class: 'row', style: { justifyContent: 'space-between' } },
-          el('h2', { style: { margin: 0 } }, 'Pieza ' + side),
-          el('button', { class: 'btn btn-ghost btn-sm', onclick: () => saveSide(side) }, '💾 Guardar')),
-        st.mode === 'gear' ? gearColumn(side) : weaponColumn(side))));
+      for (const [side, col] of [['A', colA], ['B', colB]]) {
+        col.replaceChildren(
+          el('div', { class: 'row', style: { justifyContent: 'space-between' } },
+            el('h2', { style: { margin: 0 } }, 'Pieza ' + side),
+            el('button', { class: 'btn btn-ghost btn-sm', onclick: () => saveSide(side) }, '💾 Guardar')),
+          st.mode === 'gear' ? gearColumn(side) : weaponColumn(side));
+      }
     }
 
     function draw() {
@@ -507,6 +626,6 @@ App.register({
 
     init(false);
     const off = app.on('refresh', refresh);
-    return () => { alive = false; off(); };
+    return () => { alive = false; off(); container.classList.remove('view-wide'); };
   }
 });

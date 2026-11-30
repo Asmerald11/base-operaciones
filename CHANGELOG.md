@@ -2,6 +2,14 @@
 
 Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se probó.
 
+## 0.6.0 — 30/11/2026
+- Comparador en 3 columnas: Pieza A | Comparación | Pieza B, centrado en la página.
+- Columna del medio: cada stat lado a lado (A a la izquierda, B a la derecha), con el valor que gana en verde y la diferencia debajo; calidad de tiradas y talentos al final. Se mantiene a la vista al bajar (pantallas anchas).
+- Selector de ítems con buscador: por nombre, modelo, marca o talento, sin importar tildes; resultados agrupados por rareza; flechas, Enter y Esc.
+- Los sliders se mantienen (slider, número exacto y % de la tirada); el slider ocupa todo el ancho de la fila para ajustar con más precisión.
+- Pantallas medianas: A y B lado a lado y la comparación abajo. Celular: A, comparación y B apilados.
+- Todas las secciones quedan centradas en la página.
+
 ## 0.5.0 — 30/11/2026
 - Se quita el módulo Vendedores semanales: su fuente (rubenalamina.mx) no se actualiza desde el 22/10/2026.
 - En su lugar, un enlace en el menú lateral y en Inicio a los vendedores de esta semana en SHD Intel (shd.gg/vendors), que se abre en una pestaña nueva. No se copian sus datos porque sus términos no permiten republicar su base.

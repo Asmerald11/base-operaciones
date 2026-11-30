@@ -60,6 +60,13 @@ base-operaciones/
     └── actualizar-datos.yml  ← el robot (cada 3 h y a mano desde Actions)
 ```
 
+## Comparador
+
+- 3 columnas: Pieza A | Comparación | Pieza B (en celular se apilan).
+- Buscador de ítems por nombre, modelo, marca o talento.
+- Sliders por atributo con número exacto y % de la tirada.
+- "Guardar" arma tu inventario de piezas para cargarlas después en A o B.
+
 ## Agregar un módulo
 
 1. Copiá `modules/_plantilla.js` → `modules/mi-modulo.js`.
