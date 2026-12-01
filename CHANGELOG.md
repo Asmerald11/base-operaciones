@@ -4,6 +4,17 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.9.0 — 01/12/2026
+- Nuevo módulo **Mapas**: D.C., Lower Manhattan, Coney Island y Brooklyn sobre el mapa real (el juego recrea las ciudades a escala 1:1). Ciudad en gris, sin texturas ni nombres, con los edificios en relieve según su altura. Vista 3D (inclinada, se puede girar) o plana.
+- Mapa base abierto: datos de OpenStreetMap servidos por OpenFreeMap (gratis, sin claves ni límites), dibujados con MapLibre GL JS, que va incluido en el repo y se carga solo al abrir el módulo.
+- Datos cargados: 12 zonas de D.C. con su nivel, puntos de control con su facción, casas seguras y misiones; las 3 Zonas Oscuras; los 4 asentamientos; las 4 fortalezas; misiones principales y secundarias ubicadas en su edificio real (Newseum, sede de la EPA, Kennedy Center, Ford's Theatre…); las afueras (Pentágono, zoológico, aeropuerto). Lower Manhattan con sus 4 zonas y 8 puntos de control, Coney Island y Brooklyn con sus 2 zonas y 4 puntos de control.
+- Cada ficha dice en qué lugar real está y avisa cuando la ubicación es aproximada (borde punteado en el pin). Lo que no tiene un punto confirmado figura en la ficha de su zona o de la ciudad, sin pin. Fuentes: The Division Wiki (CC BY-SA), NamuWiki y guías; las descripciones son propias.
+- Capas que se prenden y apagan, búsqueda (encuentra también los puntos de control por el nombre de su zona) y ficha de cada ciudad.
+- Si dos marcadores se pisan, el menos importante queda como un punto de color que se puede tocar, y al acercar vuelve a verse completo. Cada ciudad arranca encuadrada según el tamaño de la pantalla, y recuerda dónde la dejaste.
+- Tus marcadores: "+ Marcador" y tocar el mapa. Nombre, categoría (caché SHD, coleccionable, evento, farmeo, nota), nota y tilde de encontrado; se arrastran para moverlos. Exportar e importar en un archivo para compartirlos.
+- En el celular: chips con desplazamiento lateral, ficha como panel inferior y menos inclinación para aprovechar la pantalla.
+- Probado con teselas de prueba generadas (edificios, calles, agua) en escritorio y a 390 px: capas, fichas, búsqueda, cambio de ciudad, crear, editar, recargar, exportar, importar y borrar marcadores, y limpieza al salir del módulo. El mapa real de OpenFreeMap no se pudo cargar desde el entorno de prueba: se verifica en vivo.
+
 ## 0.8.0 — 01/12/2026
 - Nuevo módulo **Rutina semanal**: cuentas regresivas en tu hora local al reinicio diario (08:00 UTC), al semanal (martes 08:00 UTC), a Cassie Mendoza y Danny Weaver (abren los miércoles cerca de las 08:00 UTC por unas 24 h; aproximado) y al cofre de la Incursión.
 - Incursión: las guías no coinciden en la hora (lunes 00:00 o 08:00 UTC). Se usa 00:00 y la tarjeta lo aclara.

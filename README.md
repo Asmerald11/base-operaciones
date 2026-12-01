@@ -53,6 +53,8 @@ base-operaciones/
 │   ├── mis-builds.js         ← builds guardados, reloj SHD y bonos fuera del equipo (compartido)
 │   ├── optimizador.js        ← Asesor: motor local de piezas óptimas
 │   ├── fuentes.js            ← de dónde sale cada pieza (The Gear Spreadsheet)
+│   ├── mapas-datos.js        ← lugares del juego para el módulo Mapas
+│   ├── vendor/maplibre/      ← librería del mapa (MapLibre GL JS, licencia BSD-3)
 │   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
 │   └── styles.css            ← estilos compartidos
 ├── modules/
@@ -62,6 +64,7 @@ base-operaciones/
 │   ├── comparador.js         ← comparador de piezas y armas
 │   ├── farmeo.js             ← lista de farmeo: lo que buscás, con tiradas mínimas y dónde sale
 │   ├── rutina.js             ← rutina semanal: reinicios y checklist
+│   ├── mapas.js              ← mapas 3D de D.C., Nueva York y Brooklyn
 │   ├── builds.js             ← builds completos: 6 piezas, 3 armas, bonos de marca y set
 │   └── _plantilla.js         ← base para módulos nuevos
 ├── scripts/
@@ -97,6 +100,14 @@ base-operaciones/
 - Cuenta regresiva en tu hora a los reinicios: diario, semanal, Cassie Mendoza / Danny Weaver e Incursión.
 - Checklist diaria y semanal que se desmarca sola en cada reinicio.
 - Podés editar, quitar y agregar tus propias tareas.
+
+## Mapas
+
+- D.C., Lower Manhattan, Coney Island y Brooklyn sobre el mapa real (el juego las recrea a escala 1:1), en gris y con los edificios en relieve. Vista 3D o plana; se puede girar e inclinar.
+- Capas: zonas con su nivel, Zonas Oscuras, asentamientos, fortalezas, misiones, puntos de control y lugares. Cada ficha dice en qué edificio real está y si la ubicación es aproximada.
+- Lo que no tiene un punto confirmado (puntos de control con nombre inventado, casas seguras) figura en la ficha de su zona o de la ciudad, sin pin.
+- Tus marcadores: tocá "+ Marcador" y después el mapa. Nombre, categoría, nota y tilde de encontrado; se pueden arrastrar. Exportar e importar para compartirlos.
+- La librería del mapa se carga solo al abrir el módulo.
 
 ## Builds
 
@@ -136,6 +147,7 @@ La herramienta se adapta al celular: el menú se abre con ☰ y se cierra con �
 - Reloj SHD y árbol de especializaciones: The Gear Spreadsheet.
 - Logos de marca: repo `mxswat/mx-division-builds` (licencia CC BY-NC-SA 4.0). Los logos son marcas del juego, propiedad de Ubisoft.
 - Rangos de Prototype: The Gear Spreadsheet. Augments: SHD Intel (shd.gg/prototype).
+- Mapas: datos de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), teselas de [OpenFreeMap](https://openfreemap.org) (esquema OpenMapTiles), dibujados con MapLibre GL JS. Lugares, niveles y facciones: The Division Wiki (Fandom, CC BY-SA), NamuWiki y guías de la comunidad; las descripciones son propias. No se usan imágenes ni íconos del juego.
 
 ## Agregar un enlace al menú
 
