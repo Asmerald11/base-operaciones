@@ -4,6 +4,9 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.9.6 — 01/12/2026
+- Aviso de fuentes: cuando una fuente desaparece dice "ya no existe en esa dirección (¿la borraron o la movieron?)", sin nombrar un repo. Sirve para cualquier fuente (también la de Bungie en la herramienta de Destiny 2, que usa este mismo núcleo).
+
 ## 0.9.5 — 01/12/2026
 - Inicio: los enlaces externos terminan su descripción con punto antes de "Se abre en una pestaña nueva." (antes quedaba "…(shd.gg) Se abre…").
 - Inicio: el aviso de "todavía no se leyó ninguna fuente" ya no nombra módulos de TD2, porque el núcleo es el mismo para otros juegos.

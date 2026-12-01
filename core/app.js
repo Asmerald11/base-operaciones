@@ -177,7 +177,7 @@
   const srcStore = store('_fuentes');
   const failedThisSession = new Set();
   const okThisSession = new Set();
-  const KIND_ES = { removed: 'ya no existe en esa dirección (¿borraron o movieron el repo?)', format: 'cambió de formato y no se pudo leer', down: 'el servidor da error', timeout: 'no responde (tiempo agotado)', network: 'no responde', limit: 'límite de uso alcanzado (se reintenta solo)' };
+  const KIND_ES = { removed: 'ya no existe en esa dirección (¿la borraron o la movieron?)', format: 'cambió de formato y no se pudo leer', down: 'el servidor da error', timeout: 'no responde (tiempo agotado)', network: 'no responde', limit: 'límite de uso alcanzado (se reintenta solo)' };
   const sources_ = {
     KIND_ES,
     classify(e, stage) {
