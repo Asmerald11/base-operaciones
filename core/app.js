@@ -297,6 +297,23 @@
     checkNewVersion();
   }
 
+  /* ---------- Pestañas de celular ----------
+     En pantallas angostas, los módulos con varias columnas muestran una a la vez.
+     items: [[clave, etiqueta, subtítulo?]]; en escritorio el CSS las oculta. */
+  function mtabs(items, active, onSelect) {
+    return el('div', { class: 'm-tabs', role: 'tablist' }, items.map(([k, label, sub]) => el('button', {
+      class: 'm-tab' + (k === active ? ' active' : ''), role: 'tab', 'aria-selected': k === active ? 'true' : 'false',
+      onclick: () => onSelect(k)
+    }, el('span', null, label), sub ? el('small', null, sub) : null)));
+  }
+
+  /** Si bajaste más allá de "target", sube hasta dejarlo justo debajo de la barra y de las pestañas pegadas */
+  function scrollUnder(target, sticky) {
+    const bar = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'), 10) || 0;
+    const y = target.getBoundingClientRect().top + window.scrollY - bar - (sticky ? sticky.offsetHeight : 0) - 8;
+    if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y) });
+  }
+
   /* ---------- Aviso de versión nueva ----------
      Lee index.html sin caché y compara su "?v=" con la versión cargada. Si se publicó otra, ofrece recargar. */
   let newVersionShown = false;
@@ -392,6 +409,9 @@
     data,
     csv: parseCSV,
     el,
+    mtabs,
+    scrollUnder,
+    isNarrow: () => window.matchMedia('(max-width: 760px)').matches,
     /** Reemplaza el contenido de un nodo ignorando null/false (para hijos condicionales) */
     fill: (node, ...children) => node.replaceChildren(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false)),
     toast,
@@ -436,7 +456,19 @@
       if (e.target.files[0]) importAll(e.target.files[0]);
       e.target.value = '';
     });
-    document.getElementById('menu-toggle').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+    // Menú en celular: se abre con ☰ y se cierra con ✕, tocando afuera o con Escape
+    const closeNav = () => document.body.classList.remove('nav-open');
+    document.getElementById('menu-toggle').addEventListener('click', (e) => { e.stopPropagation(); document.body.classList.toggle('nav-open'); });
+    document.getElementById('menu-close').addEventListener('click', closeNav);
+    document.addEventListener('click', (e) => {
+      if (document.body.classList.contains('nav-open') && !e.target.closest('#sidebar')) closeNav();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNav(); });
+    // altura de la barra de arriba, para que las pestañas de celular queden pegadas debajo
+    const topbar = document.querySelector('.topbar');
+    const setTopbarH = () => { if (topbar) document.documentElement.style.setProperty('--topbar-h', topbar.offsetHeight + 'px'); };
+    setTopbarH();
+    window.addEventListener('resize', setTopbarH);
     window.addEventListener('hashchange', route);
     App.on('data:updated', drawSyncStatus);
     setupAutoRefresh();

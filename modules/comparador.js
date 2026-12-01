@@ -37,10 +37,12 @@ App.register({
     const summary = el('div', { class: 'card cmp-mid' });
     const colB = el('div', { class: 'card cmp-col cmp-b' });
     const grid = el('div', { class: 'cmp-grid' }, colA, summary, colB);
+    // en el celular se ve una columna por vez: Pieza A · Comparación · Pieza B
+    const mTabsBox = el('div', { class: 'm-tabs-wrap' });
     const ctxBox = el('div', { class: 'card ctx-box', style: { marginTop: '14px' } });
     const savedBox = el('div', { class: 'card stack', style: { marginTop: '14px' } });
     container.classList.add('view-wide');
-    container.append(infoBox, toolbar, ctxBox, grid, savedBox);
+    container.append(infoBox, toolbar, ctxBox, mTabsBox, grid, savedBox);
 
 
 
@@ -394,6 +396,18 @@ App.register({
       for (const pair of Object.values(st.weapon)) { model.upgradeWeapon(pair.A); model.upgradeWeapon(pair.B); }
     }
 
+    function drawMobileTabs() {
+      st.mview = st.mview || 'a';
+      grid.dataset.mview = st.mview;
+      const pair = pairFor();
+      const word = st.mode === 'gear' ? 'Pieza' : 'Arma';
+      const sub = (x) => x ? x.name : 'vacía';
+      mTabsBox.replaceChildren(app.mtabs([['a', word + ' A', sub(pair.A)], ['mid', 'Comparación', ''], ['b', word + ' B', sub(pair.B)]], st.mview, (k) => {
+        st.mview = k; save(); drawMobileTabs();
+        app.scrollUnder(grid, mTabsBox);
+      }));
+    }
+
     function draw() {
       if (!cat) return;
       drawToolbar();
@@ -401,6 +415,7 @@ App.register({
       drawColumns();
       drawSummary();
       drawSaved();
+      drawMobileTabs();
     }
 
     function drawInfo() {

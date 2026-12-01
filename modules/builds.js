@@ -80,7 +80,25 @@ App.register({
     const grid = el('div', { class: 'bld-grid' }, slotsCol, editorCol, summaryCol);
     const advisorBox = el('div', { class: 'card bld-advisor', style: { marginTop: '14px' } });
     container.classList.add('view-wide');
-    container.append(infoBox, header, grid, advisorBox);
+    // en el celular se ve una parte por vez: Ranuras · Editor · Resumen · Asesor
+    const mTabsBox = el('div', { class: 'm-tabs-wrap' });
+    const wrap = el('div', { class: 'bld-wrap' }, grid, advisorBox);
+    container.append(infoBox, header, mTabsBox, wrap);
+    st.mview = st.mview || 'slots';
+    function drawMobileTabs() {
+      wrap.dataset.mview = st.mview;
+      const b = current();
+      mTabsBox.hidden = !b;
+      if (!b) return;
+      const { kind, key } = selParts();
+      const selName = isSpecSel() ? 'Especialización' : (kind === 'gear' ? td2.SLOT_ES[key] : WEAPON_SLOT_ES[key]);
+      app.fill(mTabsBox, app.mtabs([['slots', 'Ranuras', ''], ['editor', 'Editor', selName], ['summary', 'Resumen', ''], ['advisor', 'Asesor', '']], st.mview, (k) => goView(k)));
+    }
+    /** Cambia de pestaña (solo se nota en el celular) */
+    function goView(k) {
+      st.mview = k; store.set('state', st); drawMobileTabs();
+      app.scrollUnder(wrap, mTabsBox);
+    }
 
     /* ---------- Lista de builds ---------- */
     function drawHeader() {
@@ -130,7 +148,7 @@ App.register({
         onclick: () => {
           st.sel = kind + ':' + key; saveAll(); drawSlots(); drawEditor();
           // en celular el editor queda debajo de la lista: lo traemos a la vista
-          if (window.innerWidth <= 760) editorCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (app.isNarrow()) goView('editor');
         }
       },
         el('span', { class: 'bld-slot-label' }, label),
@@ -164,7 +182,7 @@ App.register({
         class: 'bld-slot' + (isSpecSel() ? ' active' : '') + (sp.name ? '' : ' empty'),
         onclick: () => {
           st.sel = 'spec:main'; saveAll(); drawSlots(); drawEditor();
-          if (window.innerWidth <= 760) editorCol.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (app.isNarrow()) goView('editor');
         }
       },
         el('span', { class: 'bld-slot-label' }, 'Especialización'),
@@ -400,7 +418,7 @@ App.register({
         el('div', { class: 'bld-sit-grid' },
           el('label', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Reloj SHD'), wSel),
           el('div', { class: 'ctx-field' }, el('span', { class: 'stat-label' }, 'Especialización'),
-            el('button', { class: 'btn btn-sm', onclick: () => { st.sel = 'spec:main'; saveAll(); drawSlots(); drawEditor(); } }, (sp.name || 'Ninguna') + ' · editar árbol'))),
+            el('button', { class: 'btn btn-sm', onclick: () => { st.sel = 'spec:main'; saveAll(); drawSlots(); drawEditor(); if (app.isNarrow()) goView('editor'); } }, (sp.name || 'Ninguna') + ' · editar árbol'))),
         custom,
         el('div', { class: 'muted small' }, specAdds.length ? 'Especialización: ' + specAdds.join(' · ') : 'La especialización no suma stats.'),
         el('div', { class: 'muted small' }, watch.mode === 'off' ? 'Sin bonos del reloj.' : 'Reloj: ' + Object.entries(watchVals()).filter(([s]) => /^(Weapon Damage|Headshot Damage|Critical|Reload)/.test(s)).map(([s, v]) => '+' + v + '% ' + s).join(' · ') + ' (y los defensivos, de habilidades y de manejo).')
@@ -421,7 +439,7 @@ App.register({
         onchange: (e) => { sit.amp = e.target.value; changed(); } });
       const cards = WEAPON_SLOTS.filter((w) => b.weapons[w]).map((w) => {
         const d = damageFor(b, w);
-        return el('button', { class: 'bld-wcard' + (st.sel === 'weapon:' + w ? ' active' : ''), onclick: () => { st.sel = 'weapon:' + w; saveAll(); drawSlots(); drawEditor(); drawSummary(); } },
+        return el('button', { class: 'bld-wcard' + (st.sel === 'weapon:' + w ? ' active' : ''), onclick: () => { st.sel = 'weapon:' + w; saveAll(); drawSlots(); drawEditor(); drawSummary(); if (app.isNarrow()) goView('editor'); } },
           el('div', { class: 'row', style: { justifyContent: 'space-between' } }, el('strong', null, b.weapons[w].name), el('span', { class: 'muted small' }, WEAPON_SLOT_ES[w])),
           d ? el('div', { class: 'bld-wnums' },
             el('div', null, el('span', { class: 'muted small' }, 'Promedio/bala'), el('strong', null, int(d.avg))),
@@ -693,6 +711,7 @@ App.register({
       if (!current() && builds.length) st.current = builds[0].id;
       drawHeader();
       grid.hidden = !current();
+      drawMobileTabs();
       drawSlots();
       drawEditor();
       drawSummary();

@@ -4,6 +4,16 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.7.1 — 01/12/2026
+- Toda la herramienta responsive para celular (revisada a 390 px en todos los módulos; en escritorio no cambia nada).
+- Menú en celular: botón ✕ para cerrarlo, y también se cierra tocando afuera, con Escape o al elegir un módulo (antes el panel tapaba el botón ☰ y no se podía cerrar).
+- Comparador en celular: pestañas pegadas arriba con Pieza A · Comparación · Pieza B (con el nombre de cada una); se ve una por vez en lugar de las tres apiladas. Los números largos ya no se cortan.
+- Builds en celular: pestañas Ranuras · Editor · Resumen · Asesor. Al tocar una ranura (o una tarjeta de arma, o "editar árbol") salta solo al Editor. La página pasa de unos 8.000 px de alto a una parte por vez.
+- Asesor en celular: el nombre de cada pieza se ve completo, con el % y los botones abajo.
+- Formularios en celular: campos en una columna y con letra de 16 px (en iPhone, una letra más chica hace zoom al tocar el campo).
+- Pantallas táctiles: botones chicos, pestañas, sliders y opciones del buscador más altos para tocarlos con el dedo.
+- Core: `App.mtabs` (pestañas de celular) y `App.scrollUnder` para que los módulos las usen.
+
 ## 0.7.0 — 30/11/2026
 - Nuevo módulo **Lista de farmeo**: las piezas y armas que estás buscando, con las tiradas mínimas que te sirven (slider por stat, arranca en 90% del máximo), talento, prioridad, nota y para qué build.
 - Cruza la lista con tu Inventario: avisa cuando ya tenés una que cumple ("¿La marcás como conseguida?") o te dice cuánto le falta a la más cercana. Pestañas Buscando / Conseguidas / Todas.

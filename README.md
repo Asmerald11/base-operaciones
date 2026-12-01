@@ -103,6 +103,10 @@ base-operaciones/
 - Reloj SHD (al máximo, personalizado o sin reloj).
 - Especialización como ranura propia, con su árbol completo para activar nodo por nodo; los nodos que suman stats cambian el daño del build.
 
+## En el celular
+
+La herramienta se adapta al celular: el menú se abre con ☰ y se cierra con ✕ o tocando afuera, y los módulos con varias columnas (Comparador y Builds) muestran pestañas arriba para ver una parte por vez. Para un módulo nuevo con columnas, usá `App.mtabs(...)` y ocultá las partes con CSS dentro de `@media (max-width: 760px)`.
+
 ## Publicar una versión nueva
 
 1. Cambiá el `?v=` en **todas** las líneas de `index.html` (estilos y scripts) por la versión nueva. Esa es la versión de la herramienta.
