@@ -4,6 +4,14 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.8.0 — 01/12/2026
+- Nuevo módulo **Rutina semanal**: cuentas regresivas en tu hora local al reinicio diario (08:00 UTC), al semanal (martes 08:00 UTC), a Cassie Mendoza y Danny Weaver (abren los miércoles cerca de las 08:00 UTC por unas 24 h; aproximado) y al cofre de la Incursión.
+- Incursión: las guías no coinciden en la hora (lunes 00:00 o 08:00 UTC). Se usa 00:00 y la tarjeta lo aclara.
+- Checklist con tareas diarias (proyectos, botín dirigido, Terminal Prometheus, Escalation) y semanales (proyectos, vendedores, raids, Summit, Countdown, Descent, legendarias, Manhunt, Incursión, Cassie/Danny), con barra de progreso.
+- Cada tarea se desmarca sola cuando pasa su reinicio, aunque tengas la página cerrada. Si la tenés abierta, se actualiza en el momento y avisa.
+- "Editar tareas": renombrar, cambiar el tipo de reinicio, quitar, agregar las tuyas (también "Sin reinicio") y "Restaurar" la lista original.
+- Probado simulando el reloj: marcado a las 09:36 del martes, al pasar las 05:00 del miércoles se desmarcan las diarias y quedan las semanales. En celular, dos relojes por fila y listas en una columna.
+
 ## 0.7.1 — 01/12/2026
 - Toda la herramienta responsive para celular (revisada a 390 px en todos los módulos; en escritorio no cambia nada).
 - Menú en celular: botón ✕ para cerrarlo, y también se cierra tocando afuera, con Escape o al elegir un módulo (antes el panel tapaba el botón ☰ y no se podía cerrar).

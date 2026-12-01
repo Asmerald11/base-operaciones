@@ -61,6 +61,7 @@ base-operaciones/
 │   ├── enlaces.js            ← enlaces externos del menú (vendedores semanales en SHD Intel)
 │   ├── comparador.js         ← comparador de piezas y armas
 │   ├── farmeo.js             ← lista de farmeo: lo que buscás, con tiradas mínimas y dónde sale
+│   ├── rutina.js             ← rutina semanal: reinicios y checklist
 │   ├── builds.js             ← builds completos: 6 piezas, 3 armas, bonos de marca y set
 │   └── _plantilla.js         ← base para módulos nuevos
 ├── scripts/
@@ -90,6 +91,12 @@ base-operaciones/
 - Te avisa cuando una pieza de tu Inventario ya cumple, o cuánto le falta a la más cercana.
 - Muestra dónde se consigue cada nombrada, exótica, set y arma (The Gear Spreadsheet).
 - El Asesor de Builds agrega sugerencias con el botón "Farmear".
+
+## Rutina semanal
+
+- Cuenta regresiva en tu hora a los reinicios: diario, semanal, Cassie Mendoza / Danny Weaver e Incursión.
+- Checklist diaria y semanal que se desmarca sola en cada reinicio.
+- Podés editar, quitar y agregar tus propias tareas.
 
 ## Builds
 
