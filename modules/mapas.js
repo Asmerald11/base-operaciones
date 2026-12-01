@@ -76,7 +76,8 @@ App.register({
     const mapEl = el('div', { class: 'mp-map', 'aria-label': 'Mapa' });
     const ficha = el('aside', { class: 'mp-ficha', hidden: true, 'aria-live': 'polite' });
     const notice = el('div', { class: 'mp-notice', hidden: true });
-    const stage = el('div', { class: 'mp-stage' }, mapEl, ficha, notice);
+    const tip = el('div', { class: 'mp-tip', hidden: true });
+    const stage = el('div', { class: 'mp-stage' }, mapEl, ficha, notice, tip);
 
     container.append(
       el('div', { class: 'mp-top' },
@@ -111,7 +112,7 @@ App.register({
         const icon = k === 'mios' ? '✎' : (D.TIPOS[k].icon || 'Aa');
         return withVar(el('button', {
           class: 'mp-chip' + (st.layers[k] ? ' on' : ''), 'aria-pressed': st.layers[k] ? 'true' : 'false',
-          onclick: () => { st.layers[k] = !st.layers[k]; saveSt(); drawLayers(); drawMarkers(); }
+          onclick: () => { st.layers[k] = !st.layers[k]; saveSt(); drawLayers(); if (k === 'mios') drawMarkers(); else applyVisibility(); }   // prender o apagar una capa solo cambia el filtro
         }, el('span', { class: 'mp-chip-ic' }, icon), label, el('small', null, k !== 'mios' && D.TIPOS[k].collect ? foundOf(k) + '/' + n : String(n))), '--chip', k === 'mios' ? 'var(--accent)' : D.TIPOS[k].color);
       }));
     }
@@ -172,85 +173,166 @@ App.register({
       };
     }
 
-    /* ---------- Marcadores ---------- */
-    function pinEl(item) {
-      if (item.type === 'zona') {
-        return el('button', { class: 'mp-zone', 'aria-label': 'Zona ' + item.name }, item.name, item.level ? el('small', null, 'Nv ' + item.level) : null);
+    /* ---------- Puntos del juego: dibujados por la placa de video (WebGL) ----------
+       Con cientos de puntos, los marcadores HTML obligaban al navegador a recalcular la página en cada cuadro.
+       Ahora son capas del mapa: los íconos se generan acá en un canvas, MapLibre decide cuáles entran sin pisarse
+       (los de más prioridad primero) y una capa de puntitos de color muestra el resto, que se puede tocar igual.
+       Solo tus marcadores siguen siendo HTML, porque se pueden arrastrar. */
+    const PRIO = { dz: 1, zona: 2, fortaleza: 3, asentamiento: 4, casa: 5, mision: 6, control: 7, secundaria: 8, shd: 9, hunter: 10, colec: 11, elite: 12, lugar: 13, llave: 14, recurso: 15, sub: 16, dzx: 17, otro: 18 };
+    const RATIO = Math.min(Math.max(window.devicePixelRatio || 1, 1), 3);
+    const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    const placeById = new Map();
+    let glReady = false;
+    const colorOf = (p) => p.faction && D.FACCIONES[p.faction] ? D.FACCIONES[p.faction].color : (D.TIPOS[p.type] || {}).color || '#cfd5dc';
+
+    function canvas(w, h) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(w * RATIO); c.height = Math.ceil(h * RATIO);
+      const g = c.getContext('2d'); g.scale(RATIO, RATIO);
+      return [c, g];
+    }
+    const imageOf = ([c, g]) => g.getImageData(0, 0, c.width, c.height);
+    function roundRect(g, x, y, w, h, r) {
+      g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+    }
+    // pin con la punta en (15, alto-2); el ícono del tipo adentro
+    function drawPin(g, color, glyph, dashed, small) {
+      const r = small ? 8.5 : 11, cx = 15, cy = r + 2, tip = small ? 25 : 31;
+      g.beginPath(); g.moveTo(cx, tip);
+      g.bezierCurveTo(cx - r * 0.55, tip - r * 0.8, cx - r, cy + r * 0.7, cx - r, cy);
+      g.arc(cx, cy, r, Math.PI, 0);
+      g.bezierCurveTo(cx + r, cy + r * 0.7, cx + r * 0.55, tip - r * 0.8, cx, tip);
+      g.closePath();
+      g.fillStyle = '#111418'; g.fill();
+      g.lineWidth = 2; g.strokeStyle = color; g.setLineDash(dashed ? [3, 2] : []); g.stroke(); g.setLineDash([]);
+      g.fillStyle = color; g.font = '700 ' + (small ? 10 : 13) + 'px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(glyph, cx, cy + 0.5);
+      return tip + 2;
+    }
+    function measure(text, font) { const g = canvas(1, 1)[1]; g.font = font; return Math.ceil(g.measureText(text).width); }
+    /** Genera el ícono que pide el mapa: 'p|tipo|color|punteado|chico', 'l|id' (pin con nombre), 'z|id|grande' (etiqueta de zona) */
+    function makeImage(key) {
+      const parts = key.split('|');
+      if (parts[0] === 'p') {
+        const small = parts[4] === '1', cv = canvas(30, small ? 27 : 33);
+        drawPin(cv[1], parts[2], (D.TIPOS[parts[1]] || {}).icon || '•', parts[3] === '1', small);
+        return imageOf(cv);
       }
-      if (item.type === 'dz') {
-        return el('button', { class: 'mp-dz', 'aria-label': item.name }, '☣ ', item.name);
+      const p = placeById.get(parts[1]);
+      if (!p) return null;
+      if (parts[0] === 'l') {
+        const font = '600 11px ' + FONT, name = p.name.length > 34 ? p.name.slice(0, 33) + '…' : p.name;
+        const tw = measure(name, font), small = !!p.clue, h = small ? 27 : 33;
+        const cv = canvas(30 + 4 + tw + 12, h), g = cv[1];
+        drawPin(g, colorOf(p), (D.TIPOS[p.type] || {}).icon || '•', p.prec === 'aprox', small);
+        const cy = (small ? 8.5 : 11) + 2;
+        roundRect(g, 32, cy - 9, tw + 12, 18, 4); g.fillStyle = 'rgba(15,17,20,.86)'; g.fill();
+        g.fillStyle = '#e7e9ec'; g.font = font; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 38, cy + 0.5);
+        return imageOf(cv);
       }
-      if (item.mine) {
-        const c = CAT[item.cat] || CAT.nota;
-        return el('button', { class: 'mp-pin mp-mine' + (item.done ? ' done' : ''), title: item.name, 'aria-label': item.name }, el('span', null, el('i', null, c.icon)));
+      if (parts[0] === 'z') {
+        const big = parts[2] === '1', dz = p.type === 'dz';
+        const title = (dz ? '☣ ' : '') + p.name.toUpperCase(), sub = big && p.level ? 'Nv ' + p.level : '';
+        const tf = '700 ' + (big ? 12 : 10) + 'px ' + FONT, sf = '500 10px ' + FONT;
+        const w = Math.max(measure(title, tf) + (big ? 1.2 : 1) * title.length * 0.6, sub ? measure(sub, sf) : 0) + 16, h = sub ? 34 : (big ? 22 : 18);
+        const cv = canvas(w, h), g = cv[1];
+        roundRect(g, 0.5, 0.5, w - 1, h - 1, 5);
+        g.fillStyle = dz ? 'rgba(60,10,12,.78)' : 'rgba(15,17,20,.62)'; g.fill();
+        g.lineWidth = 1; g.strokeStyle = dz ? '#e5484d' : 'rgba(207,213,220,.3)'; g.stroke();
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = tf; g.fillStyle = dz ? '#ff9a9d' : '#e3e7eb';
+        if ('letterSpacing' in g) g.letterSpacing = '0.6px';
+        g.fillText(title, w / 2, sub ? 12 : h / 2 + 0.5);
+        if (sub) { g.letterSpacing = '0px'; g.font = sf; g.fillStyle = '#8d97a3'; g.fillText(sub, w / 2, 25); }
+        return imageOf(cv);
       }
-      const t = D.TIPOS[item.type];
-      const color = item.faction && D.FACCIONES[item.faction] ? D.FACCIONES[item.faction].color : t.color;
-      return withVar(el('button', { class: 'mp-pin mp-' + item.type + (item.prec === 'aprox' ? ' aprox' : '') + (found[item.id] ? ' done' : '') + (item.clue ? ' clue' : ''), title: item.name, 'aria-label': item.name },
-        el('span', null, el('i', null, t.icon)), el('em', null, item.name)), '--pin', color);
+      return null;
+    }
+
+    function featureOf(p) {
+      const zone = p.type === 'zona' || p.type === 'dz';
+      const color = colorOf(p);
+      return {
+        type: 'Feature', geometry: { type: 'Point', coordinates: p.at },
+        properties: {
+          id: p.id, type: p.type, color, zone, big: p.type === 'asentamiento' || p.type === 'fortaleza',
+          icon: zone ? 'z|' + p.id + '|0' : 'p|' + p.type + '|' + color + '|' + (p.prec === 'aprox' ? 1 : 0) + '|' + (p.clue ? 1 : 0),
+          iconL: zone ? 'z|' + p.id + '|1' : 'l|' + p.id,
+          prio: PRIO[p.type] || 20, done: !!found[p.id]
+        }
+      };
+    }
+    const activeTypes = () => LAYERS.filter((k) => k !== 'mios' && st.layers[k]);
+    function setupGL() {
+      if (!map || glReady) return;
+      map.addSource('pts', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+      const anchor = ['case', ['get', 'zone'], 'center', 'bottom-left'];
+      const offset = ['case', ['get', 'zone'], ['literal', [0, 0]], ['literal', [-15, 2]]];
+      map.addLayer({ id: 'pts-dots', type: 'circle', source: 'pts', filter: ['!', ['get', 'zone']],
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.4, 16, 4.2],
+          'circle-color': ['get', 'color'], 'circle-stroke-color': '#0b0d10', 'circle-stroke-width': 1,
+          'circle-opacity': ['case', ['get', 'done'], 0.35, 0.95], 'circle-stroke-opacity': ['case', ['get', 'done'], 0.35, 0.9]
+        } });
+      map.addLayer({ id: 'pts-pins', type: 'symbol', source: 'pts', filter: ['!', ['get', 'zone']],
+        layout: {
+          'icon-image': ['step', ['zoom'], ['get', 'icon'], 14.6, ['case', ['get', 'big'], ['get', 'iconL'], ['get', 'icon']], 16, ['get', 'iconL']],
+          'icon-anchor': anchor, 'icon-offset': offset, 'icon-allow-overlap': false, 'icon-padding': 1, 'symbol-sort-key': ['get', 'prio']
+        },
+        paint: { 'icon-opacity': ['case', ['get', 'done'], 0.45, 1] } });
+      map.addLayer({ id: 'pts-zones', type: 'symbol', source: 'pts', filter: ['get', 'zone'],
+        layout: { 'icon-image': ['step', ['zoom'], ['get', 'icon'], 14.6, ['get', 'iconL']], 'icon-anchor': 'center', 'icon-allow-overlap': false, 'icon-padding': 2, 'symbol-sort-key': ['get', 'prio'] },
+        paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 15.5, 1, 16.5, 0.6] } });
+      map.addLayer({ id: 'pts-sel-ring', type: 'circle', source: 'pts', filter: ['==', ['get', 'id'], ''],
+        paint: { 'circle-radius': 8, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ff7a1a', 'circle-stroke-width': 2.5 } });
+      map.addLayer({ id: 'pts-sel', type: 'symbol', source: 'pts', filter: ['==', ['get', 'id'], ''],
+        layout: { 'icon-image': ['get', 'iconL'], 'icon-anchor': anchor, 'icon-offset': offset, 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+      glReady = true;
     }
     function clearMarkers() { while (markerObjs.length) markerObjs.pop().marker.remove(); }
+    // tus marcadores: HTML, arrastrables
     function addMarker(item) {
-      const node = pinEl(item);
-      const marker = new window.maplibregl.Marker({ element: node, anchor: item.type === 'zona' || item.type === 'dz' ? 'center' : 'bottom', draggable: !!item.mine })
-        .setLngLat(item.at).addTo(map);
-      node.addEventListener('click', (e) => { e.stopPropagation(); if (adding) return; item.mine ? openMark(item.id) : openPlace(item); });
-      if (item.mine) {
-        marker.on('dragend', () => {
-          const m = marks.find((x) => x.id === item.id); if (!m) return;
-          const ll = marker.getLngLat(); m.at = [+ll.lng.toFixed(6), +ll.lat.toFixed(6)]; saveMarks();
-        });
-      }
+      const c = CAT[item.cat] || CAT.nota;
+      const node = el('button', { class: 'mp-pin mp-mine' + (item.done ? ' done' : ''), title: item.name, 'aria-label': item.name }, el('span', null, el('i', null, c.icon)));
+      const marker = new window.maplibregl.Marker({ element: node, anchor: 'bottom', draggable: true }).setLngLat(item.at).addTo(map);
+      node.addEventListener('click', (e) => { e.stopPropagation(); if (!adding) openMark(item.id); });
+      marker.on('dragend', () => {
+        const m = marks.find((x) => x.id === item.id); if (!m) return;
+        const ll = marker.getLngLat(); m.at = [+ll.lng.toFixed(6), +ll.lat.toFixed(6)]; saveMarks();
+      });
       markerObjs.push({ marker, item, node });
     }
     function drawMarkers() {
       if (!map) return;
+      placeById.clear();
+      const list = allPlaces().filter((p) => p.city === st.city);
+      list.forEach((p) => placeById.set(p.id, p));
+      if (glReady) map.getSource('pts').setData({ type: 'FeatureCollection', features: list.map(featureOf) });
       clearMarkers();
-      // solo se crean los marcadores de las capas prendidas (con cientos de puntos, el mapa va más fluido)
-      allPlaces().filter((p) => p.city === st.city && st.layers[p.type]).forEach(addMarker);
       if (st.layers.mios) marks.filter((m) => m.city === st.city).forEach((m) => addMarker(Object.assign({ mine: true, type: 'mios' }, m)));
       applyVisibility();
     }
     function applyVisibility() {
-      for (const o of markerObjs) {
-        const k = o.item.mine ? 'mios' : o.item.type;
-        o.node.classList.toggle('off', !st.layers[k]);
-        o.node.classList.toggle('sel', o.item.id === selectedId);
-      }
-      declutter();
+      for (const o of markerObjs) o.node.classList.toggle('sel', o.item.id === selectedId);
+      if (!glReady) return;
+      const types = ['in', ['get', 'type'], ['literal', activeTypes()]];
+      map.setFilter('pts-dots', ['all', ['!', ['get', 'zone']], types]);
+      map.setFilter('pts-pins', ['all', ['!', ['get', 'zone']], types]);
+      map.setFilter('pts-zones', ['all', ['get', 'zone'], types]);
+      const sel = ['all', ['==', ['get', 'id'], placeById.has(selectedId) ? selectedId : ''], types];
+      map.setFilter('pts-sel', sel);
+      map.setFilter('pts-sel-ring', ['all', sel, ['!', ['get', 'zone']]]);
     }
-    /* Si dos marcadores se pisan en pantalla, el de menor importancia se achica a un punto (o se oculta, si es una etiqueta);
-       al acercar vuelven a verse completos. Tus marcadores y el seleccionado siempre se ven enteros. */
-    const PRIO = { mios: 0, dz: 1, zona: 2, fortaleza: 3, asentamiento: 4, casa: 5, mision: 6, control: 7, secundaria: 8, shd: 9, hunter: 10, colec: 11, elite: 12, lugar: 13, llave: 14, recurso: 15, sub: 16, dzx: 17, otro: 18 };
-    function declutter() {
-      if (!map) return;
-      const z = map.getZoom();
-      stage.classList.toggle('z-hi', z >= 14.6);
-      stage.classList.toggle('z-max', z >= 16);
-      const list = markerObjs.filter((o) => !o.node.classList.contains('off'))
-        .sort((a, b) => (a.item.id === selectedId ? -1 : 0) - (b.item.id === selectedId ? -1 : 0) || PRIO[a.item.mine ? 'mios' : a.item.type] - PRIO[b.item.mine ? 'mios' : b.item.type]);
-      const placed = [];
-      const over = (r, q) => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 2 && r.bottom > q.top - 2;
-      for (const o of list) o.node.classList.remove('clash', 'dot');
-      const box = mapEl.getBoundingClientRect();
-      for (const o of list) {
-        const r = o.node.getBoundingClientRect();
-        if (!r.width || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) continue;
-        const isLabel = o.item.type === 'zona' || o.item.type === 'dz';
-        const keep = o.item.mine || o.item.id === selectedId;
-        const hits = placed.filter((q) => over(r, q));
-        if (!hits.length || keep) { placed.push(Object.assign({ label: isLabel }, r.toJSON())); continue; }
-        // las etiquetas se ocultan; los pines quedan como un punto chico (se pueden tocar igual),
-        // salvo que el punto quede encima de una etiqueta de zona
-        if (isLabel) { o.node.classList.add('clash'); continue; }
-        const cx = (r.left + r.right) / 2, by = r.bottom;
-        const dotR = { left: cx - 6, right: cx + 6, top: by - 12, bottom: by };
-        const minor = PRIO[o.item.type] > PRIO.casa;   // asentamientos y fortalezas siempre quedan al menos como punto
-        o.node.classList.add(minor && placed.some((q) => q.label && over(dotR, q)) ? 'clash' : 'dot');
+    /** Lugar bajo un punto de la pantalla (primero el seleccionado, después etiquetas, pines y puntitos) */
+    function placeAt(point) {
+      if (!glReady) return null;
+      const pad = app.isNarrow() ? 12 : 5;
+      const bbox = [[point.x - pad, point.y - pad], [point.x + pad, point.y + pad]];
+      for (const lid of ['pts-sel', 'pts-zones', 'pts-pins', 'pts-dots']) {
+        const f = map.queryRenderedFeatures(bbox, { layers: [lid] });
+        if (f.length) return placeById.get(f[0].properties.id) || null;
       }
+      return null;
     }
-    let dcPending = false;
-    const declutterSoon = () => { if (dcPending) return; dcPending = true; requestAnimationFrame(() => { dcPending = false; if (alive) declutter(); }); };
 
     /* ---------- Fichas ---------- */
     function openFicha(...content) {
@@ -272,8 +354,7 @@ App.register({
       if (!D.TIPOS[p.type] || !D.TIPOS[p.type].collect) return null;
       return el('label', { class: 'mp-check mp-found' }, el('input', { type: 'checkbox', checked: !!found[p.id], onchange: (e) => {
         if (e.target.checked) found[p.id] = true; else delete found[p.id];
-        saveFound(); drawLayers();
-        const o = markerObjs.find((x) => x.item.id === p.id); if (o) o.node.classList.toggle('done', !!found[p.id]);
+        saveFound(); drawLayers(); drawMarkers();
       } }), 'Ya lo encontré');
     }
 
@@ -457,10 +538,33 @@ App.register({
         maxPitch: 70, minZoom: 10, maxZoom: 19, dragRotate: true, touchPitch: true
       }, camFor(st.city)));
       map.addControl(new gl.NavigationControl({ visualizePitch: true }), 'top-right');
+      // para pruebas automáticas: acceso al mapa y a los lugares cargados
+      mapEl.bdo = { map: () => map, place: (id) => placeById.get(id), open: (id) => { const p = placeById.get(id); if (p) openPlace(p); }, ids: () => [...placeById.keys()] };
       if (!st.cam[st.city]) map.jumpTo(camFor(st.city));
-      map.on('load', () => { if (alive) drawMarkers(); });
-      map.on('moveend', () => { rememberCam(); declutter(); });
-      map.on('move', declutterSoon);
+      map.on('styleimagemissing', (e) => {
+        if (map.hasImage(e.id)) return;
+        const img = makeImage(e.id);
+        if (img) map.addImage(e.id, img, { pixelRatio: RATIO });
+      });
+      map.on('load', () => { if (!alive) return; setupGL(); drawMarkers(); });
+      map.on('moveend', rememberCam);
+      // escritorio: nombre al pasar el mouse y cursor de mano sobre los puntos
+      let hoverPt = null, hoverRaf = false;
+      map.on('mousemove', (e) => {
+        hoverPt = e.point;
+        if (hoverRaf) return;
+        hoverRaf = true;
+        requestAnimationFrame(() => {
+          hoverRaf = false;
+          const pt = hoverPt;
+          if (!alive || !map || !pt) return;
+          const p = placeAt(pt);
+          map.getCanvas().style.cursor = p ? 'pointer' : (adding ? 'crosshair' : '');
+          if (p && p.type !== 'zona' && p.type !== 'dz') { tip.hidden = false; tip.textContent = p.name; tip.style.left = pt.x + 'px'; tip.style.top = pt.y + 'px'; }
+          else tip.hidden = true;
+        });
+      });
+      map.on('mouseout', () => { tip.hidden = true; });
       map.on('error', (e) => {
         const msg = String((e && e.error && e.error.message) || '');
         if (tileErrorShown || !/tile|source|fetch|Failed|load/i.test(msg + (e.sourceId || ''))) return;
@@ -475,6 +579,8 @@ App.register({
           addMarker(Object.assign({ mine: true, type: 'mios' }, m)); drawLayers(); openMark(m.id);
           return;
         }
+        const hit = placeAt(e.point);
+        if (hit) { openPlace(hit); return; }
         if (!ficha.hidden) closeFicha();
       });
     }).catch((err) => {

@@ -4,6 +4,12 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.9.3 — 01/12/2026
+- Mapas más rápido: los puntos del juego ahora los dibuja la placa de video, como capas del propio mapa, en vez de ser cientos de elementos de la página. Medido arrastrando D.C. con todas las capas prendidas y el procesador frenado 6 veces (como un celular): el trabajo del navegador bajó unas 13 veces en escritorio y 16 en celular, y el tiempo de recalcular la página pasó de casi todo el trabajo a cero.
+- La causa: el control de superposición leía y modificaba cada marcador en cada cuadro, y eso obligaba al navegador a recalcular la página una y otra vez. Ahora MapLibre decide qué íconos entran sin pisarse (primero los más importantes) y los que no entran quedan como puntitos de color, que se pueden tocar igual.
+- Los íconos y las etiquetas de zona se generan en la página, nítidos en pantallas de alta densidad. Los nombres aparecen al acercar (asentamientos y fortalezas antes), el seleccionado se resalta con un anillo y en escritorio se ve el nombre al pasar el mouse.
+- Prender o apagar una capa solo cambia el filtro del mapa, sin rehacer los puntos. Tus marcadores siguen como antes (se pueden arrastrar).
+
 ## 0.9.2 — 01/12/2026
 - **Aviso cuando falla una fuente** (en toda la herramienta): cada lectura de internet queda registrada (catálogo de BuildStation, robot del repo, The Gear Spreadsheet, GameStrafe, logos de marca). Si una fuente devuelve 404 (borraron o movieron el repo) o cambió de formato, aparece un aviso arriba con un botón "Ver fuentes". Si solo no responde, avisa recién cuando falla en dos aperturas seguidas y hay conexión, para no alarmar por un corte de internet. Mientras tanto se usa lo último guardado. El aviso se puede cerrar por la sesión y desaparece solo cuando la fuente vuelve.
 - Inicio: nueva tarjeta **Fuentes de datos** con el estado de cada una (funciona, con problemas, falló una vez, límite de uso), cuándo anduvo bien por última vez y qué dirección falla.
