@@ -19,11 +19,13 @@ App.register({
       farmeo: { name: 'Farmeo', icon: '⌖' },
       nota: { name: 'Nota', icon: '✎' }
     };
-    const LAYERS = ['zona', 'dz', 'asentamiento', 'fortaleza', 'mision', 'control', 'lugar', 'mios'];
+    const LAYERS = ['zona', 'dz', 'asentamiento', 'casa', 'fortaleza', 'mision', 'control', 'lugar', 'shd', 'hunter', 'colec', 'elite', 'recurso', 'sub', 'otro', 'mios'];
 
     const st = Object.assign({ city: 'dc', d3: true, cam: {} }, store.get('state', {}));
     st.layers = Object.assign(Object.fromEntries(LAYERS.map((k) => [k, true])), st.layers || {});
     let marks = store.get('marks', []);
+    let found = store.get('found', {});          // id → true: cachés, comms, Hunters que ya encontraste
+    const saveFound = () => store.set('found', found);
     const saveSt = () => store.set('state', st);
     const saveMarks = () => store.set('marks', marks);
 
@@ -71,6 +73,7 @@ App.register({
       if (type === 'mios') return marks.filter((m) => m.city === st.city).length;
       return D.LUGARES.filter((p) => p.city === st.city && p.type === type).length;
     }
+    const foundOf = (type) => D.LUGARES.filter((p) => p.city === st.city && p.type === type && found[p.id]).length;
     function drawLayers() {
       app.fill(layersBox, LAYERS.map((k) => {
         const n = countOf(k);
@@ -80,7 +83,7 @@ App.register({
         return withVar(el('button', {
           class: 'mp-chip' + (st.layers[k] ? ' on' : ''), 'aria-pressed': st.layers[k] ? 'true' : 'false',
           onclick: () => { st.layers[k] = !st.layers[k]; saveSt(); drawLayers(); applyVisibility(); }
-        }, el('span', { class: 'mp-chip-ic' }, icon), label, el('small', null, String(n))), '--chip', k === 'mios' ? 'var(--accent)' : D.TIPOS[k].color);
+        }, el('span', { class: 'mp-chip-ic' }, icon), label, el('small', null, k !== 'mios' && D.TIPOS[k].collect ? foundOf(k) + '/' + n : String(n))), '--chip', k === 'mios' ? 'var(--accent)' : D.TIPOS[k].color);
       }));
     }
     function draw3d() { btn3d.textContent = st.d3 ? 'Vista plana' : 'Vista 3D'; }
@@ -154,7 +157,7 @@ App.register({
       }
       const t = D.TIPOS[item.type];
       const color = item.faction && D.FACCIONES[item.faction] ? D.FACCIONES[item.faction].color : t.color;
-      return withVar(el('button', { class: 'mp-pin mp-' + item.type + (item.prec === 'aprox' ? ' aprox' : ''), title: item.name, 'aria-label': item.name },
+      return withVar(el('button', { class: 'mp-pin mp-' + item.type + (item.prec === 'aprox' ? ' aprox' : '') + (found[item.id] ? ' done' : '') + (item.clue ? ' clue' : ''), title: item.name, 'aria-label': item.name },
         el('span', null, el('i', null, t.icon)), el('em', null, item.name)), '--pin', color);
     }
     function clearMarkers() { while (markerObjs.length) markerObjs.pop().marker.remove(); }
@@ -181,31 +184,38 @@ App.register({
     function applyVisibility() {
       for (const o of markerObjs) {
         const k = o.item.mine ? 'mios' : o.item.type;
-        o.node.hidden = !st.layers[k];
+        o.node.classList.toggle('off', !st.layers[k]);
         o.node.classList.toggle('sel', o.item.id === selectedId);
       }
       declutter();
     }
     /* Si dos marcadores se pisan en pantalla, el de menor importancia se achica a un punto (o se oculta, si es una etiqueta);
        al acercar vuelven a verse completos. Tus marcadores y el seleccionado siempre se ven enteros. */
-    const PRIO = { mios: 0, dz: 1, zona: 2, fortaleza: 3, asentamiento: 4, mision: 5, control: 6, lugar: 7 };
+    const PRIO = { mios: 0, dz: 1, zona: 2, fortaleza: 3, asentamiento: 4, casa: 5, mision: 6, control: 7, shd: 8, hunter: 9, colec: 10, elite: 11, lugar: 12, recurso: 13, sub: 14, otro: 15 };
     function declutter() {
       if (!map) return;
       const z = map.getZoom();
       stage.classList.toggle('z-hi', z >= 14.6);
       stage.classList.toggle('z-max', z >= 16);
-      const list = markerObjs.filter((o) => !o.node.hidden)
+      const list = markerObjs.filter((o) => !o.node.classList.contains('off'))
         .sort((a, b) => (a.item.id === selectedId ? -1 : 0) - (b.item.id === selectedId ? -1 : 0) || PRIO[a.item.mine ? 'mios' : a.item.type] - PRIO[b.item.mine ? 'mios' : b.item.type]);
       const placed = [];
+      const over = (r, q) => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 2 && r.bottom > q.top - 2;
       for (const o of list) o.node.classList.remove('clash', 'dot');
       for (const o of list) {
         const r = o.node.getBoundingClientRect();
         if (!r.width) continue;
+        const isLabel = o.item.type === 'zona' || o.item.type === 'dz';
         const keep = o.item.mine || o.item.id === selectedId;
-        const hit = placed.some((q) => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 2 && r.bottom > q.top - 2);
-        if (!hit || keep) { placed.push(r); continue; }
-        // las etiquetas se ocultan; los pines quedan como un punto chico (se pueden tocar igual)
-        o.node.classList.add(o.item.type === 'zona' || o.item.type === 'dz' ? 'clash' : 'dot');
+        const hits = placed.filter((q) => over(r, q));
+        if (!hits.length || keep) { placed.push(Object.assign({ label: isLabel }, r.toJSON())); continue; }
+        // las etiquetas se ocultan; los pines quedan como un punto chico (se pueden tocar igual),
+        // salvo que el punto quede encima de una etiqueta de zona
+        if (isLabel) { o.node.classList.add('clash'); continue; }
+        const cx = (r.left + r.right) / 2, by = r.bottom;
+        const dotR = { left: cx - 6, right: cx + 6, top: by - 12, bottom: by };
+        const minor = PRIO[o.item.type] > PRIO.casa;   // asentamientos y fortalezas siempre quedan al menos como punto
+        o.node.classList.add(minor && placed.some((q) => q.label && over(dotR, q)) ? 'clash' : 'dot');
       }
     }
     let dcPending = false;
@@ -220,12 +230,24 @@ App.register({
     const facBadge = (f) => f && D.FACCIONES[f] ? withVar(el('span', { class: 'mp-fac' }, D.FACCIONES[f].name), '--fac', D.FACCIONES[f].color) : null;
     const precLine = (p) => p.prec === 'real'
       ? el('p', { class: 'small mp-prec ok' }, '✓ En el lugar real que recrea el juego.')
-      : el('p', { class: 'small mp-prec' }, p.type === 'zona' ? 'La etiqueta marca el centro aproximado de la zona.' : '≈ Ubicación aproximada.');
+      : p.prec === 'conv'
+        ? el('p', { class: 'small mp-prec' }, '≈ Convertido del mapa del juego (error estimado 10-25 m).')
+        : el('p', { class: 'small mp-prec' }, p.type === 'zona' ? 'La etiqueta marca el centro aproximado de la zona.' : '≈ Ubicación aproximada.');
     const wikiLink = (p) => p.wiki ? el('a', { href: D.WIKI + p.wiki, target: '_blank', rel: 'noopener', class: 'small' }, 'Ver en The Division Wiki ↗') : null;
+    const srcLine = (p) => p.src && D.FUENTES[p.src] ? el('p', { class: 'muted small' }, 'Fuente: ', el('a', { href: D.FUENTES[p.src].url, target: '_blank', rel: 'noopener' }, D.FUENTES[p.src].name)) : null;
+    function foundBox(p) {
+      if (!D.TIPOS[p.type] || !D.TIPOS[p.type].collect) return null;
+      return el('label', { class: 'mp-check mp-found' }, el('input', { type: 'checkbox', checked: !!found[p.id], onchange: (e) => {
+        if (e.target.checked) found[p.id] = true; else delete found[p.id];
+        saveFound(); drawLayers();
+        const o = markerObjs.find((x) => x.item.id === p.id); if (o) o.node.classList.toggle('done', !!found[p.id]);
+      } }), 'Ya lo encontré');
+    }
 
     function openPlace(p) {
       selectedId = p.id; applyVisibility();
-      const typeName = p.type === 'zona' ? 'Zona' : p.type === 'dz' ? 'Zona Oscura' : D.TIPOS[p.type].name.replace(/s$/, '').replace(/Puntos de control/, 'Punto de control');
+      const SING = { asentamiento: 'Asentamiento', fortaleza: 'Fortaleza', mision: 'Misión', control: 'Punto de control', lugar: 'Lugar', casa: 'Casa segura', shd: 'Caché SHD', hunter: 'Hunter', colec: 'Coleccionable', elite: 'Named Elite', recurso: 'Recurso', sub: 'Subterráneo', otro: 'Otro' };
+      const typeName = p.type === 'zona' ? 'Zona' : p.type === 'dz' ? 'Zona Oscura' : SING[p.type] || D.TIPOS[p.type].name;
       const list = (title, items, render) => items && items.length
         ? el('div', { class: 'mp-sec' }, el('div', { class: 'stat-label' }, title), el('ul', null, items.map((x) => el('li', null, render ? render(x) : x))))
         : null;
@@ -240,7 +262,9 @@ App.register({
         list('Puntos de control', p.controls, ([n, f]) => el('span', null, n, ' ', facBadge(f))),
         list('Misiones', p.missions),
         list('Misiones secundarias', p.side),
-        precLine(p), wikiLink(p));
+        foundBox(p),
+        p.guide ? el('p', null, el('a', { href: p.guide, target: '_blank', rel: 'noopener' }, 'Ver guía ↗')) : null,
+        precLine(p), srcLine(p), wikiLink(p));
     }
     function openCity() {
       const c = cityOf(st.city);
@@ -286,7 +310,7 @@ App.register({
       const v = Object.assign({}, c.view);
       if (map && c.core) {
         const fit = map.cameraForBounds(c.core, { padding: app.isNarrow() ? 24 : 50, bearing: c.view.bearing });
-        if (fit) { v.center = fit.center; v.zoom = Math.min(fit.zoom + (app.isNarrow() ? 0.85 : 0.35), 17); }   // + algo: la perspectiva 3D muestra más
+        if (fit) { v.center = fit.center; v.zoom = Math.min(fit.zoom + (app.isNarrow() ? 0.85 : 0.35) + (c.fitBoost || 0), 17); }   // + algo: la perspectiva 3D muestra más
       }
       if (app.isNarrow()) v.pitch = Math.min(v.pitch, 45);   // pantalla angosta y alta: menos inclinación para aprovecharla
       return v;

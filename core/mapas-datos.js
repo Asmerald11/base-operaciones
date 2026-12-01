@@ -24,7 +24,18 @@ App.mapasDatos = (function () {
     fortaleza: { name: 'Fortalezas', icon: '★', color: '#ff7a1a' },
     mision: { name: 'Misiones', icon: '◆', color: '#ffd166' },
     control: { name: 'Puntos de control', icon: '⚑', color: '#e5484d' },
-    lugar: { name: 'Lugares', icon: '●', color: '#8ec5ff' }
+    lugar: { name: 'Lugares', icon: '●', color: '#8ec5ff' },
+    casa: { name: 'Casas seguras', icon: '◘', color: '#7ee0c3' },
+    shd: { name: 'Cachés SHD', icon: '▣', color: '#ff9f43', collect: true },
+    hunter: { name: 'Hunters', icon: '☠', color: '#c084fc', collect: true },
+    colec: { name: 'Comms y ECHO', icon: '✉', color: '#f6d365', collect: true },
+    elite: { name: 'Named Elites', icon: '♛', color: '#ff6b6b' },
+    recurso: { name: 'Recursos', icon: '◈', color: '#7bd88f' },
+    sub: { name: 'Subterráneo', icon: '⇩', color: '#9aa3ad' },
+    otro: { name: 'Otros', icon: '?', color: '#cfd5dc', collect: true }
+  };
+  const FUENTES = {
+    bk: { name: 'TD2 Brooklyn Map (Strappazzon), CC BY-SA 4.0', url: 'https://github.com/Strappazzon/td2-map-brooklyn' }
   };
 
   const WIKI = 'https://thedivision.fandom.com/wiki/';
@@ -65,11 +76,12 @@ App.mapasDatos = (function () {
     {
       id: 'bk', name: 'Brooklyn', short: 'Brooklyn',
       view: { center: [-73.9905, 40.7000], zoom: 15.4, pitch: 55, bearing: 20 },
-      core: [[-73.9985, 40.6940], [-73.9850, 40.7060]],
+      core: [[-73.9975, 40.6970], [-73.9828, 40.7062]], fitBoost: 0.3,
       bounds: [[-74.005, 40.69], [-73.975, 40.71]],
-      intro: 'Battle for Brooklyn (2025): 2 zonas, el asentamiento The Bridge y 4 puntos de control. Nivel 40.',
+      intro: 'Battle for Brooklyn (2025): 2 zonas, el asentamiento The Bridge, 4 puntos de control, 10 cachés SHD, 8 Hunters y más. Nivel 40.',
       extra: [
-        { title: 'Asentamiento', items: ['The Bridge (sin punto exacto confirmado)'] }
+        { title: 'Misiones principales (se juegan en instancias aparte)', items: ['H5 Refinery (jefes: Violet, Jasinski)', 'The Art Museum (jefes: Vinnie-Gogh, "Rat Queen", Donnie, Monet; adentro está el ECHO "Born")', 'Army Terminal (jefes: Johnny "Grey" Linder, LM-21 "Marauder")'] },
+        { title: 'Sobre las ubicaciones', items: ['Convertidas del mapa del juego de TD2 Brooklyn Map (CC BY-SA 4.0) a coordenadas reales, con un error estimado de 10 a 25 m.'] }
       ]
     }
   ];
@@ -194,16 +206,8 @@ App.mapasDatos = (function () {
 
     /* ===================== Coney Island ===================== */
     P({ id: 'm-ball', city: 'coney', type: 'mision', name: 'Coney Island Ballpark', at: [-73.9845, 40.5745], prec: 'real', based: 'Estadio de béisbol de Coney Island (Maimonides Park)', desc: 'Misión del año 1.' }),
-    P({ id: 'm-amuse', city: 'coney', type: 'mision', name: 'Coney Island Amusement Park', at: [-73.9787, 40.5747], prec: 'aprox', based: 'Parque de diversiones de Coney Island (Luna Park)', desc: 'Misión del Manhunt de Schaeffer.' }),
-
-    /* ===================== Brooklyn ===================== */
-    P({ id: 'z-dumbo', city: 'bk', type: 'zona', name: 'Dumbo', level: '40', at: [-73.9888, 40.7033], prec: 'aprox',
-      controls: [['The Warehouse', 'cleaners'], ['The Farm', 'cleaners']], wiki: 'Battle_for_Brooklyn' }),
-    P({ id: 'z-bh', city: 'bk', type: 'zona', name: 'Brooklyn Heights', level: '40', at: [-73.9952, 40.6962], prec: 'aprox',
-      controls: [['Fulton Ferry Market', 'rikers'], ['Cadman Plaza', 'rikers']], wiki: 'Battle_for_Brooklyn' }),
-    P({ id: 'c-cadman', city: 'bk', type: 'control', name: 'Cadman Plaza', faction: 'rikers', zone: 'Brooklyn Heights', at: [-73.9905, 40.6985], prec: 'aprox', based: 'Cadman Plaza Park', wiki: 'Cadman_Plaza' }),
-    P({ id: 'c-fulton', city: 'bk', type: 'control', name: 'Fulton Ferry Market', faction: 'rikers', zone: 'Brooklyn Heights', at: [-73.9944, 40.7031], prec: 'aprox', based: 'Fulton Ferry Landing, junto al Puente de Brooklyn', wiki: 'Fulton_Ferry_Market' })
+    P({ id: 'm-amuse', city: 'coney', type: 'mision', name: 'Coney Island Amusement Park', at: [-73.9787, 40.5747], prec: 'aprox', based: 'Parque de diversiones de Coney Island (Luna Park)', desc: 'Misión del Manhunt de Schaeffer.' })
   ];
 
-  return { FACCIONES, TIPOS, CIUDADES, LUGARES, WIKI };
+  return { FACCIONES, TIPOS, CIUDADES, LUGARES, WIKI, FUENTES };
 })();

@@ -4,6 +4,15 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.9.1 — 01/12/2026
+- Mapas, arreglo: los botones de capas no ocultaban nada. Los pines tenían un estilo que pisaba la orden de ocultar; ahora se ocultan con una clase propia. La prueba anterior no lo detectaba porque revisaba una propiedad que no refleja lo que se ve; ahora mira lo visible en pantalla en cada capa.
+- Brooklyn completo: 115 puntos de "TD2 Brooklyn Map" de Strappazzon (licencia CC BY-SA 4.0), convertidos del mapa del juego a coordenadas reales. 10 cachés SHD con instrucciones paso a paso, los 8 Hunters y sus 13 pistas (bidones y antenas), 28 comms y 2 ECHO, 7 Named Elites (farmeo de tarjetas de la Danver's Network), 4 misiones de mundo con su jefe, los 4 puntos de control, el asentamiento The Bridge, 2 casas seguras, 12 nodos de recursos, 22 entradas al subterráneo, una llave y el Hoarder. Textos traducidos al castellano y links a las guías.
+- Cómo se convirtieron: ajuste con el carrusel de Jane y la estación Clark Street (coordenadas de Wikipedia) más los centros de los puentes de Brooklyn y Manhattan; la costa real de Brooklyn (contorno oficial de la ciudad de Nueva York) coincide con la del juego. Error estimado: 10 a 25 m; cada ficha lo aclara.
+- Las 3 misiones principales de Brooklyn (H5 Refinery, The Art Museum, Army Terminal) se juegan en instancias aparte: figuran en la ficha de la ciudad con sus jefes, sin pin.
+- Capas nuevas cuando la ciudad las tiene: casas seguras, cachés SHD, Hunters, comms y ECHO, Named Elites, recursos, subterráneo y otros.
+- "Ya lo encontré" en cachés, comms, Hunters y otros: el pin queda atenuado con un tilde y el botón de la capa muestra el avance (ej.: Cachés SHD 3/10). Se guarda en este navegador.
+- Los puntos chicos ya no tapan las etiquetas de zona; asentamientos y fortalezas siempre se ven al menos como punto. Brooklyn arranca más cerca.
+
 ## 0.9.0 — 01/12/2026
 - Nuevo módulo **Mapas**: D.C., Lower Manhattan, Coney Island y Brooklyn sobre el mapa real (el juego recrea las ciudades a escala 1:1). Ciudad en gris, sin texturas ni nombres, con los edificios en relieve según su altura. Vista 3D (inclinada, se puede girar) o plana.
 - Mapa base abierto: datos de OpenStreetMap servidos por OpenFreeMap (gratis, sin claves ni límites), dibujados con MapLibre GL JS, que va incluido en el repo y se carga solo al abrir el módulo.
