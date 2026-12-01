@@ -35,7 +35,7 @@ App.register({
       app.fill(fuentesCard,
         el('h2', null, 'Fuentes de datos'),
         el('p', { class: 'muted small' }, 'Lo que la herramienta lee de internet. Si una fuente desaparece o cambia de formato, arriba aparece un aviso para buscar otra.'),
-        rows.length ? el('div', { class: 'fuentes-list' }, rows) : el('p', { class: 'muted small' }, 'Todavía no se leyó ninguna fuente en este navegador. Abrí Builds, Comparador o Mapas y volvé.'));
+        rows.length ? el('div', { class: 'fuentes-list' }, rows) : el('p', { class: 'muted small' }, 'Todavía no se leyó ninguna fuente en este navegador. Aparecen acá cuando abrís un módulo que lee datos de internet.'));
     }
     drawFuentes();
     const offSources = app.on('sources', drawFuentes);
@@ -48,7 +48,7 @@ App.register({
                 icon(m.icon || '•'), el('h3', null, m.name), el('p', { class: 'muted small' }, m.description || ''))
             : el('a', { class: 'card clickable card-link', href: l.url, target: '_blank', rel: 'noopener noreferrer' },
                 icon(l.icon || '↗'), el('h3', null, l.name, el('span', { class: 'nav-ext' }, ' ↗')),
-                el('p', { class: 'muted small' }, (l.description || '') + ' Se abre en una pestaña nueva.'))))
+                el('p', { class: 'muted small' }, (l.description ? l.description.replace(/([^.!?])$/, '$1.') + ' ' : '') + 'Se abre en una pestaña nueva.'))))
         : el('div', { class: 'card' }, 'Todavía no hay módulos cargados.'),
 
       fuentesCard,

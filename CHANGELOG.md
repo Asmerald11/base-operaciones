@@ -4,6 +4,11 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.9.5 — 01/12/2026
+- Inicio: los enlaces externos terminan su descripción con punto antes de "Se abre en una pestaña nueva." (antes quedaba "…(shd.gg) Se abre…").
+- Inicio: el aviso de "todavía no se leyó ninguna fuente" ya no nombra módulos de TD2, porque el núcleo es el mismo para otros juegos.
+- Cómo se probó: Inicio en escritorio y celular, y la herramienta de Destiny 2 (que usa este mismo núcleo).
+
 ## 0.9.4 — 01/12/2026
 - **Separación entre núcleo y juego**, para poder armar la herramienta para otros juegos con la misma base. Para vos no cambia nada: mismos módulos, mismos datos guardados, misma página.
 - `core/` y `modules/` quedan como núcleo genérico (menú, guardado, cargador de datos con avisos de fuentes, Inicio, Notas y Rutina). Todo lo de The Division 2 pasó a `juego/`: catálogo, daño, editor, Builds, Comparador, Lista de farmeo, Mapas y sus datos.

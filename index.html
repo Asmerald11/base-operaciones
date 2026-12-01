@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Base de Operaciones</title>
-  <link rel="stylesheet" href="core/styles.css?v=0.9.4">
-  <link rel="stylesheet" href="juego/estilos.css?v=0.9.4">
+  <link rel="stylesheet" href="core/styles.css?v=0.9.5">
+  <link rel="stylesheet" href="juego/estilos.css?v=0.9.5">
 </head>
 <body>
   <div class="layout">
@@ -49,36 +49,36 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <!-- 1) Núcleo: igual para cualquier juego (no se toca para agregar módulos ni para otro juego) -->
-  <script src="config.js?v=0.9.4"></script>
-  <script src="core/app.js?v=0.9.4"></script>
-  <script src="core/site.js?v=0.9.4"></script>
+  <script src="config.js?v=0.9.5"></script>
+  <script src="core/app.js?v=0.9.5"></script>
+  <script src="core/site.js?v=0.9.5"></script>
 
   <!-- 2) El juego: todo lo propio de The Division 2 vive en juego/. juego.js va primero. -->
-  <script src="juego/juego.js?v=0.9.4"></script>
-  <script src="juego/core/danio.js?v=0.9.4"></script>
-  <script src="juego/core/td2.js?v=0.9.4"></script>
-  <script src="juego/core/piezas.js?v=0.9.4"></script>
-  <script src="juego/core/editor.js?v=0.9.4"></script>
-  <script src="juego/core/inventario.js?v=0.9.4"></script>
-  <script src="juego/core/especializaciones.js?v=0.9.4"></script>
-  <script src="juego/core/mis-builds.js?v=0.9.4"></script>
-  <script src="juego/core/optimizador.js?v=0.9.4"></script>
-  <script src="juego/core/fuentes.js?v=0.9.4"></script>
-  <script src="juego/core/mapas-datos.js?v=0.9.4"></script>
-  <script src="juego/core/mapas-brooklyn.js?v=0.9.4"></script>
-  <script src="juego/core/mapas-gamestrafe.js?v=0.9.4"></script>
+  <script src="juego/juego.js?v=0.9.5"></script>
+  <script src="juego/core/danio.js?v=0.9.5"></script>
+  <script src="juego/core/td2.js?v=0.9.5"></script>
+  <script src="juego/core/piezas.js?v=0.9.5"></script>
+  <script src="juego/core/editor.js?v=0.9.5"></script>
+  <script src="juego/core/inventario.js?v=0.9.5"></script>
+  <script src="juego/core/especializaciones.js?v=0.9.5"></script>
+  <script src="juego/core/mis-builds.js?v=0.9.5"></script>
+  <script src="juego/core/optimizador.js?v=0.9.5"></script>
+  <script src="juego/core/fuentes.js?v=0.9.5"></script>
+  <script src="juego/core/mapas-datos.js?v=0.9.5"></script>
+  <script src="juego/core/mapas-brooklyn.js?v=0.9.5"></script>
+  <script src="juego/core/mapas-gamestrafe.js?v=0.9.5"></script>
 
   <!-- 3) Módulos: uno por línea. Los genéricos están en modules/, los del juego en juego/modules/.
        Para agregar uno, copiá modules/_plantilla.js, renombralo y sumá su <script> acá. El orden del menú lo define "order".
        Versión: el "?v=" de cada archivo es la versión de la herramienta (la única fuente).
        Al publicar una versión nueva se cambia en todas las líneas para que el navegador baje todo junto. -->
-  <script src="modules/inicio.js?v=0.9.4"></script>
-  <script src="modules/notas.js?v=0.9.4"></script>
-  <script src="modules/rutina.js?v=0.9.4"></script>
-  <script src="juego/modules/farmeo.js?v=0.9.4"></script>
-  <script src="juego/modules/mapas.js?v=0.9.4"></script>
-  <script src="juego/modules/builds.js?v=0.9.4"></script>
-  <script src="juego/modules/comparador.js?v=0.9.4"></script>
-  <!-- <script src="modules/_plantilla.js?v=0.9.4"></script> -->
+  <script src="modules/inicio.js?v=0.9.5"></script>
+  <script src="modules/notas.js?v=0.9.5"></script>
+  <script src="modules/rutina.js?v=0.9.5"></script>
+  <script src="juego/modules/farmeo.js?v=0.9.5"></script>
+  <script src="juego/modules/mapas.js?v=0.9.5"></script>
+  <script src="juego/modules/builds.js?v=0.9.5"></script>
+  <script src="juego/modules/comparador.js?v=0.9.5"></script>
+  <!-- <script src="modules/_plantilla.js?v=0.9.5"></script> -->
 </body>
 </html>
