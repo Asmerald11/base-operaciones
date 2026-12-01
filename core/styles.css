@@ -336,6 +336,18 @@ textarea { resize: vertical; min-height: 90px; }
 /* Aviso de versión nueva */
 .update-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 28px 0; padding: 10px 14px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); }
 .update-bar span { flex: 1; min-width: 200px; }
+.source-bar { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin: 12px 28px 0; padding: 10px 14px; border: 1px solid var(--danger); border-radius: var(--radius); background: rgba(255, 92, 92, .1); }
+.source-bar-text { flex: 1; min-width: 220px; }
+.source-bar-text ul { margin: 4px 0; padding-left: 18px; }
+.fuentes-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.fuente { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--line); }
+.fuente:first-child { border-top: 0; }
+.fuente-name { font-weight: 600; flex: 1; min-width: 180px; }
+.fuente-st { font-size: .8rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.fuente-st.ok { color: var(--ok); border-color: var(--ok); }
+.fuente-st.bad { color: var(--danger); border-color: var(--danger); }
+.fuente-st.warn { color: #e8b923; border-color: #e8b923; }
+.fuente-urls { flex-basis: 100%; margin: 0; padding-left: 18px; word-break: break-all; }
 
 .cr-full { grid-column: 1 / -1; text-align: center; padding: 4px 0 8px; }
 .cr-full select { max-width: 100%; margin-left: 6px; }
@@ -432,6 +444,7 @@ textarea { resize: vertical; min-height: 90px; }
   .fm-grid { grid-template-columns: minmax(0, 1fr); }
   .ctx-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .update-bar { margin: 10px 12px 0; }
+  .source-bar { margin: 10px 12px 0; }
 
   /* en iPhone, un campo con letra menor a 16px hace zoom al tocarlo */
   input[type="text"], input[type="number"], input[type="search"], textarea, select, .input { font-size: 16px; }

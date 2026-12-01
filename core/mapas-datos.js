@@ -32,10 +32,14 @@ App.mapasDatos = (function () {
     elite: { name: 'Named Elites', icon: '♛', color: '#ff6b6b' },
     recurso: { name: 'Recursos', icon: '◈', color: '#7bd88f' },
     sub: { name: 'Subterráneo', icon: '⇩', color: '#9aa3ad' },
-    otro: { name: 'Otros', icon: '?', color: '#cfd5dc', collect: true }
+    otro: { name: 'Otros', icon: '?', color: '#cfd5dc', collect: true },
+    secundaria: { name: 'Misiones secundarias', icon: '◇', color: '#ffe08a' },
+    llave: { name: 'Cajas y llaves', icon: '⚿', color: '#d4a373', collect: true },
+    dzx: { name: 'Detalle de Zonas Oscuras', icon: '☣', color: '#ff8a8a' }
   };
   const FUENTES = {
-    bk: { name: 'TD2 Brooklyn Map (Strappazzon), CC BY-SA 4.0', url: 'https://github.com/Strappazzon/td2-map-brooklyn' }
+    bk: { name: 'TD2 Brooklyn Map (Strappazzon), CC BY-SA 4.0', url: 'https://github.com/Strappazzon/td2-map-brooklyn' },
+    gs: { name: 'GameStrafe (se lee en vivo de su GitHub; no se copia)', url: 'https://github.com/gamestrafe/thedivision2' }
   };
 
   const WIKI = 'https://thedivision.fandom.com/wiki/';
@@ -175,10 +179,10 @@ App.mapasDatos = (function () {
 
     /* ===================== D.C. — puntos de control con lugar real ===================== */
     P({ id: 'c-wm', city: 'dc', type: 'control', name: 'Washington Monument', faction: 'trueSons', zone: 'West Potomac Park', at: [-77.0353, 38.8895], prec: 'real', based: 'Monumento a Washington', wiki: 'Washington_Monument' }),
-    P({ id: 'c-efd', city: 'dc', type: 'control', name: 'Ellipse Fuel Depot', faction: 'trueSons', zone: 'White House', at: [-77.0365, 38.8938], prec: 'real', based: 'The Ellipse, al sur de la Casa Blanca', wiki: 'Ellipse_Fuel_Depot' }),
+    P({ id: 'c-efd', city: 'dc', type: 'control', name: 'Ellipse Fuel Depot', faction: 'trueSons', zone: 'White House', at: [-77.0365, 38.8938], prec: 'aprox', gsReplace: true, based: 'Zona de The Ellipse, al sur de la Casa Blanca', wiki: 'Ellipse_Fuel_Depot' }),
     P({ id: 'c-mlk', city: 'dc', type: 'control', name: 'MLK Memorial Library', faction: 'hyenas', zone: 'Downtown East', at: [-77.0248, 38.8986], prec: 'real', based: 'Biblioteca Martin Luther King Jr. (901 G St NW)', wiki: 'MLK_Memorial_Library' }),
-    P({ id: 'c-nh', city: 'dc', type: 'control', name: 'Navy Hill', faction: 'outcasts', zone: 'Foggy Bottom', at: [-77.0512, 38.8953], prec: 'real', based: 'Navy Hill, calle 23 y E (antiguo Observatorio Naval)', wiki: 'Navy_Hill' }),
-    P({ id: 'c-crash', city: 'dc', type: 'control', name: 'Crash Site', faction: 'trueSons', zone: 'East Mall', at: [-77.0127, 38.8898], prec: 'aprox', based: 'Donde cayó el Air Force One, frente al Capitolio (al norte del Jardín Botánico)', wiki: 'Crash_Site' }),
+    P({ id: 'c-nh', city: 'dc', type: 'control', name: 'Navy Hill', faction: 'outcasts', zone: 'Foggy Bottom', at: [-77.0512, 38.8953], prec: 'aprox', gsReplace: true, based: 'Zona de Navy Hill, Foggy Bottom', wiki: 'Navy_Hill' }),
+    P({ id: 'c-crash', city: 'dc', type: 'control', name: 'Crash Site', faction: 'trueSons', zone: 'East Mall', at: [-77.0127, 38.8898], prec: 'aprox', gsReplace: true, based: 'Donde cayó el Air Force One, frente al Capitolio (al norte del Jardín Botánico)', wiki: 'Crash_Site' }),
 
     /* ===================== D.C. — lugares de misiones secundarias ===================== */
     P({ id: 'l-arch', city: 'dc', type: 'lugar', name: 'National Archives', at: [-77.0230, 38.8928], prec: 'real', based: 'Archivos Nacionales', desc: 'Misión secundaria en Federal Triangle.' }),

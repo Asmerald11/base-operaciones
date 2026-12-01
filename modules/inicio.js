@@ -15,6 +15,31 @@ App.register({
       .sort((a, b) => ((a.m || a.l).order ?? 100) - ((b.m || b.l).order ?? 100));
     const icon = (txt) => el('div', { style: { fontSize: '1.6rem', marginBottom: '6px' } }, txt);
 
+    // Estado de las fuentes externas que lee la herramienta
+    const fuentesCard = el('div', { class: 'card', id: 'fuentes-estado', style: { marginTop: '24px' } });
+    function drawFuentes() {
+      const list = Object.entries(app.sources.list()).sort((a, b) => a[1].label.localeCompare(b[1].label));
+      const probs = app.sources.problems();
+      const rows = list.map(([id, s]) => {
+        const urls = Object.entries(s.urls || {});
+        const bad = urls.filter(([, u]) => u.kind && !(u.lastOk && u.lastOk > u.lastFail));
+        const alert = probs.some((p) => p.id === id);
+        const kinds = [...new Set(bad.map(([, u]) => u.kind))];
+        const label = !bad.length ? 'Funciona' : alert ? 'Con problemas' : kinds.includes('limit') ? 'Límite de uso' : 'Falló una vez';
+        return el('div', { class: 'fuente' },
+          el('span', { class: 'fuente-name' }, s.label),
+          el('span', { class: 'fuente-st ' + (!bad.length ? 'ok' : alert ? 'bad' : 'warn') }, label),
+          el('span', { class: 'muted small' }, s.lastOk ? 'última vez bien ' + app.data.ago(new Date(s.lastOk).toISOString()) : 'nunca respondió bien'),
+          bad.length ? el('ul', { class: 'fuente-urls muted small' }, bad.map(([url, u]) => el('li', null, app.sources.KIND_ES[u.kind] + ' — ', el('a', { href: url, target: '_blank', rel: 'noopener' }, url)))) : null);
+      });
+      app.fill(fuentesCard,
+        el('h2', null, 'Fuentes de datos'),
+        el('p', { class: 'muted small' }, 'Lo que la herramienta lee de internet. Si una fuente desaparece o cambia de formato, arriba aparece un aviso para buscar otra.'),
+        rows.length ? el('div', { class: 'fuentes-list' }, rows) : el('p', { class: 'muted small' }, 'Todavía no se leyó ninguna fuente en este navegador. Abrí Builds, Comparador o Mapas y volvé.'));
+    }
+    drawFuentes();
+    const offSources = app.on('sources', drawFuentes);
+
     container.append(
       el('p', { class: 'muted' }, 'Elegí una herramienta. Todo lo que cargues se guarda en este navegador.'),
       entries.length
@@ -26,6 +51,8 @@ App.register({
                 el('p', { class: 'muted small' }, (l.description || '') + ' Se abre en una pestaña nueva.'))))
         : el('div', { class: 'card' }, 'Todavía no hay módulos cargados.'),
 
+      fuentesCard,
+
       el('div', { class: 'card', style: { marginTop: '24px' } },
         el('h2', null, 'Cómo agregar un módulo'),
         el('ol', { class: 'muted' },
@@ -35,5 +62,6 @@ App.register({
           el('li', null, 'Recargá la página. Aparece solo en el menú.')),
         el('p', { class: 'muted small' }, 'Tip: usá "Exportar datos" de vez en cuando para tener una copia de seguridad.'))
     );
+    return () => offSources();
   }
 });

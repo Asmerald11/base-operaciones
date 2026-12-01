@@ -43,7 +43,9 @@
       const url = cat.brandIcon ? cat.brandIcon(i.brand, i.quality) : null;
       if (!url) return i.quality === 'Exotic' ? null : initials();
       const img = el('img', { class: 'brand-logo', src: url, alt: '', title: brand, loading: 'lazy', decoding: 'async' });
-      img.addEventListener('error', () => img.replaceWith(initials()));
+      const base = url.replace(/[^/]*$/, '');
+      img.addEventListener('load', () => App.sources.image('logos-mxswat', 'Logos de marca (mxswat)', base, true));
+      img.addEventListener('error', () => { App.sources.image('logos-mxswat', 'Logos de marca (mxswat)', base, false); img.replaceWith(initials()); });
       return img;
     }
 

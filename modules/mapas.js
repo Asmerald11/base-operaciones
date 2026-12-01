@@ -19,10 +19,12 @@ App.register({
       farmeo: { name: 'Farmeo', icon: '⌖' },
       nota: { name: 'Nota', icon: '✎' }
     };
-    const LAYERS = ['zona', 'dz', 'asentamiento', 'casa', 'fortaleza', 'mision', 'control', 'lugar', 'shd', 'hunter', 'colec', 'elite', 'recurso', 'sub', 'otro', 'mios'];
+    const LAYERS = ['zona', 'dz', 'asentamiento', 'casa', 'fortaleza', 'mision', 'secundaria', 'control', 'lugar', 'shd', 'hunter', 'colec', 'llave', 'elite', 'recurso', 'sub', 'dzx', 'otro', 'mios'];
+    const DEFAULT_OFF = ['colec', 'llave', 'sub', 'dzx'];   // muchos puntos: se prenden a pedido
 
     const st = Object.assign({ city: 'dc', d3: true, cam: {} }, store.get('state', {}));
-    st.layers = Object.assign(Object.fromEntries(LAYERS.map((k) => [k, true])), st.layers || {});
+    st.layers = Object.assign(Object.fromEntries(LAYERS.map((k) => [k, !DEFAULT_OFF.includes(k)])), st.layers || {});
+    if (st.layersV !== 2) { DEFAULT_OFF.forEach((k) => { st.layers[k] = false; }); st.layersV = 2; }   // con D.C. completo, las capas grandes arrancan apagadas
     let marks = store.get('marks', []);
     let found = store.get('found', {});          // id → true: cachés, comms, Hunters que ya encontraste
     const saveFound = () => store.set('found', found);
@@ -33,6 +35,33 @@ App.register({
     let alive = true, map = null, adding = false, selectedId = null;
     const markerObjs = [];          // { marker, item, el }
     const cityOf = (id) => D.CIUDADES.find((c) => c.id === id) || D.CIUDADES[0];
+
+    /* ---------- Capa de GameStrafe (D.C., lectura en vivo) ---------- */
+    const gs = { state: 'idle', points: [], error: '', fromCache: false };
+    const normName = (n) => String(n).toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]/g, '');
+    // facción y zona de cada punto de control, según las fichas de zona
+    const CP_INFO = {};
+    for (const z of D.LUGARES) for (const [n, f] of z.controls || []) CP_INFO[z.city + ':' + normName(n)] = { faction: f, zone: z.name };
+    function allPlaces() {
+      if (gs.state !== 'ok') return D.LUGARES;
+      const curated = D.LUGARES.filter((p) => !p.gsReplace);
+      const taken = new Set(curated.filter((p) => p.city === 'dc' && p.type !== 'zona').map((p) => normName(p.name)));
+      const extra = gs.points.filter((p) => !taken.has(normName(p.name))).map((p) => p.type === 'control' ? Object.assign({}, CP_INFO['dc:' + normName(p.name)] || {}, p) : p);
+      return curated.concat(extra);
+    }
+    function loadGS(force) {
+      if (!App.mapasGS) return;
+      gs.state = 'loading';
+      App.mapasGS.load(force).then((r) => {
+        if (!alive) return;
+        Object.assign(gs, { state: 'ok', points: r.points, error: '', fromCache: r.fromCache, offline: r.offline });
+        if (st.city === 'dc') { drawLayers(); drawMarkers(); }
+      }).catch((e) => {
+        if (!alive) return;
+        Object.assign(gs, { state: 'error', error: e.message });
+        if (st.city === 'dc') { notice.hidden = false; app.fill(notice, 'No se pudo leer la capa de GameStrafe. Se muestran solo los lugares propios.'); setTimeout(() => { if (!adding) notice.hidden = true; }, 6000); }
+      });
+    }
     const withVar = (node, name, value) => { node.style.setProperty(name, value); return node; };
 
     /* ---------- Estructura ---------- */
@@ -71,9 +100,9 @@ App.register({
     }
     function countOf(type) {
       if (type === 'mios') return marks.filter((m) => m.city === st.city).length;
-      return D.LUGARES.filter((p) => p.city === st.city && p.type === type).length;
+      return allPlaces().filter((p) => p.city === st.city && p.type === type).length;
     }
-    const foundOf = (type) => D.LUGARES.filter((p) => p.city === st.city && p.type === type && found[p.id]).length;
+    const foundOf = (type) => allPlaces().filter((p) => p.city === st.city && p.type === type && found[p.id]).length;
     function drawLayers() {
       app.fill(layersBox, LAYERS.map((k) => {
         const n = countOf(k);
@@ -82,7 +111,7 @@ App.register({
         const icon = k === 'mios' ? '✎' : (D.TIPOS[k].icon || 'Aa');
         return withVar(el('button', {
           class: 'mp-chip' + (st.layers[k] ? ' on' : ''), 'aria-pressed': st.layers[k] ? 'true' : 'false',
-          onclick: () => { st.layers[k] = !st.layers[k]; saveSt(); drawLayers(); applyVisibility(); }
+          onclick: () => { st.layers[k] = !st.layers[k]; saveSt(); drawLayers(); drawMarkers(); }
         }, el('span', { class: 'mp-chip-ic' }, icon), label, el('small', null, k !== 'mios' && D.TIPOS[k].collect ? foundOf(k) + '/' + n : String(n))), '--chip', k === 'mios' ? 'var(--accent)' : D.TIPOS[k].color);
       }));
     }
@@ -177,8 +206,9 @@ App.register({
     function drawMarkers() {
       if (!map) return;
       clearMarkers();
-      D.LUGARES.filter((p) => p.city === st.city).forEach(addMarker);
-      marks.filter((m) => m.city === st.city).forEach((m) => addMarker(Object.assign({ mine: true, type: 'mios' }, m)));
+      // solo se crean los marcadores de las capas prendidas (con cientos de puntos, el mapa va más fluido)
+      allPlaces().filter((p) => p.city === st.city && st.layers[p.type]).forEach(addMarker);
+      if (st.layers.mios) marks.filter((m) => m.city === st.city).forEach((m) => addMarker(Object.assign({ mine: true, type: 'mios' }, m)));
       applyVisibility();
     }
     function applyVisibility() {
@@ -191,7 +221,7 @@ App.register({
     }
     /* Si dos marcadores se pisan en pantalla, el de menor importancia se achica a un punto (o se oculta, si es una etiqueta);
        al acercar vuelven a verse completos. Tus marcadores y el seleccionado siempre se ven enteros. */
-    const PRIO = { mios: 0, dz: 1, zona: 2, fortaleza: 3, asentamiento: 4, casa: 5, mision: 6, control: 7, shd: 8, hunter: 9, colec: 10, elite: 11, lugar: 12, recurso: 13, sub: 14, otro: 15 };
+    const PRIO = { mios: 0, dz: 1, zona: 2, fortaleza: 3, asentamiento: 4, casa: 5, mision: 6, control: 7, secundaria: 8, shd: 9, hunter: 10, colec: 11, elite: 12, lugar: 13, llave: 14, recurso: 15, sub: 16, dzx: 17, otro: 18 };
     function declutter() {
       if (!map) return;
       const z = map.getZoom();
@@ -202,9 +232,10 @@ App.register({
       const placed = [];
       const over = (r, q) => r.left < q.right + 2 && r.right > q.left - 2 && r.top < q.bottom + 2 && r.bottom > q.top - 2;
       for (const o of list) o.node.classList.remove('clash', 'dot');
+      const box = mapEl.getBoundingClientRect();
       for (const o of list) {
         const r = o.node.getBoundingClientRect();
-        if (!r.width) continue;
+        if (!r.width || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) continue;
         const isLabel = o.item.type === 'zona' || o.item.type === 'dz';
         const keep = o.item.mine || o.item.id === selectedId;
         const hits = placed.filter((q) => over(r, q));
@@ -232,6 +263,8 @@ App.register({
       ? el('p', { class: 'small mp-prec ok' }, '✓ En el lugar real que recrea el juego.')
       : p.prec === 'conv'
         ? el('p', { class: 'small mp-prec' }, '≈ Convertido del mapa del juego (error estimado 10-25 m).')
+        : p.prec === 'gs'
+          ? el('p', { class: 'small mp-prec' }, '≈ Convertido del mapa de GameStrafe (error típico 40-50 m).')
         : el('p', { class: 'small mp-prec' }, p.type === 'zona' ? 'La etiqueta marca el centro aproximado de la zona.' : '≈ Ubicación aproximada.');
     const wikiLink = (p) => p.wiki ? el('a', { href: D.WIKI + p.wiki, target: '_blank', rel: 'noopener', class: 'small' }, 'Ver en The Division Wiki ↗') : null;
     const srcLine = (p) => p.src && D.FUENTES[p.src] ? el('p', { class: 'muted small' }, 'Fuente: ', el('a', { href: D.FUENTES[p.src].url, target: '_blank', rel: 'noopener' }, D.FUENTES[p.src].name)) : null;
@@ -246,7 +279,7 @@ App.register({
 
     function openPlace(p) {
       selectedId = p.id; applyVisibility();
-      const SING = { asentamiento: 'Asentamiento', fortaleza: 'Fortaleza', mision: 'Misión', control: 'Punto de control', lugar: 'Lugar', casa: 'Casa segura', shd: 'Caché SHD', hunter: 'Hunter', colec: 'Coleccionable', elite: 'Named Elite', recurso: 'Recurso', sub: 'Subterráneo', otro: 'Otro' };
+      const SING = { asentamiento: 'Asentamiento', fortaleza: 'Fortaleza', mision: 'Misión', secundaria: 'Misión secundaria', control: 'Punto de control', lugar: 'Lugar', casa: 'Casa segura', shd: 'Caché SHD', hunter: 'Hunter', colec: 'Coleccionable', llave: 'Caja / llave', elite: 'Named Elite', recurso: 'Recurso', sub: 'Subterráneo', dzx: 'Zona Oscura', otro: 'Otro' };
       const typeName = p.type === 'zona' ? 'Zona' : p.type === 'dz' ? 'Zona Oscura' : SING[p.type] || D.TIPOS[p.type].name;
       const list = (title, items, render) => items && items.length
         ? el('div', { class: 'mp-sec' }, el('div', { class: 'stat-label' }, title), el('ul', null, items.map((x) => el('li', null, render ? render(x) : x))))
@@ -262,6 +295,8 @@ App.register({
         list('Puntos de control', p.controls, ([n, f]) => el('span', null, n, ' ', facBadge(f))),
         list('Misiones', p.missions),
         list('Misiones secundarias', p.side),
+        p.z ? el('p', { class: 'small' }, el('span', { class: 'muted' }, 'Nivel: '), p.z) : null,
+        p.note ? el('p', { class: 'small mp-note' }, el('span', { class: 'muted' }, 'Nota de GameStrafe (en inglés): '), p.note) : null,
         foundBox(p),
         p.guide ? el('p', null, el('a', { href: p.guide, target: '_blank', rel: 'noopener' }, 'Ver guía ↗')) : null,
         precLine(p), srcLine(p), wikiLink(p));
@@ -269,7 +304,7 @@ App.register({
     function openCity() {
       const c = cityOf(st.city);
       selectedId = null; applyVisibility();
-      const zonas = D.LUGARES.filter((p) => p.city === c.id && p.type === 'zona');
+      const zonas = allPlaces().filter((p) => p.city === c.id && p.type === 'zona');
       openFicha(
         el('div', { class: 'stat-label' }, 'Ciudad'),
         el('h2', null, c.name),
@@ -277,6 +312,10 @@ App.register({
         zonas.length ? el('div', { class: 'mp-sec' }, el('div', { class: 'stat-label' }, 'Zonas'),
           el('ul', null, zonas.map((z) => el('li', null, el('a', { href: '#', onclick: (e) => { e.preventDefault(); flyTo(z); openPlace(z); } }, z.name), z.level ? ' · Nv ' + z.level : '')))) : null,
         c.extra.map((x) => el('div', { class: 'mp-sec' }, el('div', { class: 'stat-label' }, x.title), el('ul', null, x.items.map((i) => el('li', null, i))))),
+        c.id === 'dc' ? el('div', { class: 'mp-sec' }, el('div', { class: 'stat-label' }, 'Capa de GameStrafe'),
+          el('p', { class: 'small' }, gs.state === 'ok' ? gs.points.length + ' puntos leídos de su GitHub' + (gs.offline ? ' (copia guardada: la fuente no respondió)' : '') + '. Puntos de control, cachés SHD, casas seguras, Hunters, comms, cajas, subterráneo y detalle de Zonas Oscuras.'
+            : gs.state === 'error' ? 'No se pudo leer: ' + gs.error : 'Cargando…'),
+          gs.state === 'error' ? el('button', { class: 'btn btn-sm', onclick: () => { loadGS(true); openCity(); } }, 'Reintentar') : null) : null,
         el('p', { class: 'muted small' }, 'Lo que no tiene un punto confirmado va en estas listas en lugar de un pin en un lugar dudoso. Podés marcarlo vos con "+ Marcador".'));
     }
     function openMark(id) {
@@ -342,7 +381,7 @@ App.register({
     function doSearch() {
       const q = norm(searchIn.value.trim());
       if (!q) { searchList.hidden = true; return; }
-      const pool = D.LUGARES.map((p) => ({ p, text: [p.name, p.based, p.zone, ...(p.controls || []).map((c) => c[0])].filter(Boolean).join(' ') }))
+      const pool = allPlaces().map((p) => ({ p, text: [p.name, p.based, p.zone, ...(p.controls || []).map((c) => c[0])].filter(Boolean).join(' ') }))
         .concat(marks.map((m) => ({ p: Object.assign({ mine: true, type: 'mios' }, m), text: m.name + ' ' + (m.note || '') })));
       const hits = pool.filter((x) => norm(x.text).includes(q)).slice(0, 8);
       app.fill(searchList, hits.length ? hits.map(({ p }) => el('button', { class: 'mp-hit', onclick: () => {
@@ -405,6 +444,7 @@ App.register({
 
     /* ---------- Arranque ---------- */
     drawCities(); drawLayers(); draw3d();
+    loadGS(false);
     app.fill(mapEl, el('div', { class: 'mp-loading muted' }, 'Cargando mapa…'));
     let tileErrorShown = false;
     loadLib().then(() => {

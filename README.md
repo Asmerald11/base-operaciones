@@ -55,6 +55,7 @@ base-operaciones/
 │   ├── fuentes.js            ← de dónde sale cada pieza (The Gear Spreadsheet)
 │   ├── mapas-datos.js        ← lugares del juego para el módulo Mapas
 │   ├── mapas-brooklyn.js     ← puntos de Brooklyn (CC BY-SA 4.0, ver encabezado)
+│   ├── mapas-gamestrafe.js   ← lee en vivo el mapa de D.C. de GameStrafe (no se copian sus datos)
 │   ├── vendor/maplibre/      ← librería del mapa (MapLibre GL JS, licencia BSD-3)
 │   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
 │   └── styles.css            ← estilos compartidos
@@ -108,6 +109,7 @@ base-operaciones/
 - Capas: zonas con su nivel, Zonas Oscuras, asentamientos, fortalezas, misiones, puntos de control y lugares. Cada ficha dice en qué edificio real está y si la ubicación es aproximada.
 - Lo que no tiene un punto confirmado (puntos de control con nombre inventado, casas seguras) figura en la ficha de su zona o de la ciudad, sin pin.
 - Brooklyn completo (cachés SHD, Hunters, comms, Named Elites, recursos, subterráneo…), con "Ya lo encontré" para llevar la cuenta.
+- D.C. completo desde GameStrafe (puntos de control, cachés SHD, casas seguras, Hunters, comms, cajas, subterráneo, Zonas Oscuras), leído en vivo de su GitHub.
 - Tus marcadores: tocá "+ Marcador" y después el mapa. Nombre, categoría, nota y tilde de encontrado; se pueden arrastrar. Exportar e importar para compartirlos.
 - La librería del mapa se carga solo al abrir el módulo.
 
@@ -142,6 +144,8 @@ La herramienta se adapta al celular: el menú se abre con ☰ y se cierra con �
 
 ## Fuentes de datos
 
+Si una fuente desaparece (404), cambia de formato o deja de responder en dos aperturas seguidas, arriba aparece un aviso y en Inicio, la tarjeta **Fuentes de datos** muestra cuál y qué dirección falla. Para leer datos nuevos de internet usá siempre `App.data.load(...)` (con `id` y `label` en cada fuente): así entran solos en el aviso.
+
 - **Catálogo** (armas, piezas, talentos, atributos, marcas): API de BuildStation, `buildstation.app/api/td2/v2/data/mx/…`. Respaldo: CSV del repo `mxswat/mx-division-builds` (versión vieja del juego).
 - **The Gear Spreadsheet** (en `data/gearsheet/`): el robot la descarga; todavía no la usa ningún módulo.
 - **Vendedores semanales**: enlace a [SHD Intel](https://shd.gg/vendors). Sus términos no permiten republicar su base de datos, así que la herramienta no copia esos datos: solo los abre en una pestaña nueva.
@@ -149,7 +153,7 @@ La herramienta se adapta al celular: el menú se abre con ☰ y se cierra con �
 - Reloj SHD y árbol de especializaciones: The Gear Spreadsheet.
 - Logos de marca: repo `mxswat/mx-division-builds` (licencia CC BY-NC-SA 4.0). Los logos son marcas del juego, propiedad de Ubisoft.
 - Rangos de Prototype: The Gear Spreadsheet. Augments: SHD Intel (shd.gg/prototype).
-- Mapas: datos de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), teselas de [OpenFreeMap](https://openfreemap.org) (esquema OpenMapTiles), dibujados con MapLibre GL JS. Lugares, niveles y facciones: The Division Wiki (Fandom, CC BY-SA), NamuWiki y guías de la comunidad; las descripciones son propias. No se usan imágenes ni íconos del juego. Brooklyn: "TD2 Brooklyn Map" de Strappazzon (CC BY-SA 4.0); el archivo `core/mapas-brooklyn.js` es una obra derivada (posiciones convertidas a coordenadas reales, textos traducidos) y se comparte con la misma licencia. Costa de referencia: contorno de los distritos de la ciudad de Nueva York (NYC Department of City Planning).
+- Mapas: datos de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), teselas de [OpenFreeMap](https://openfreemap.org) (esquema OpenMapTiles), dibujados con MapLibre GL JS. Lugares, niveles y facciones: The Division Wiki (Fandom, CC BY-SA), NamuWiki y guías de la comunidad; las descripciones son propias. No se usan imágenes ni íconos del juego. Brooklyn: "TD2 Brooklyn Map" de Strappazzon (CC BY-SA 4.0); el archivo `core/mapas-brooklyn.js` es una obra derivada (posiciones convertidas a coordenadas reales, textos traducidos) y se comparte con la misma licencia. Costa de referencia: contorno de los distritos de la ciudad de Nueva York (NYC Department of City Planning). D.C. ampliado: el mapa de [GameStrafe](https://github.com/gamestrafe/thedivision2), que no tiene licencia: por eso no se copia al repo y el navegador lo lee directo de su GitHub.
 
 ## Agregar un enlace al menú
 

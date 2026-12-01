@@ -86,7 +86,7 @@
     const timer = setTimeout(() => ctrl.abort(), ms);
     try {
       const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
       return res;
     } finally {
       clearTimeout(timer);
@@ -114,10 +114,15 @@
 
       const errors = [];
       for (const src of sources) {
+        const sid = src.id || src.label;
+        let stage = 'fetch';
         try {
           const res = await fetchWithTimeout(src.url, src.timeout || o.timeout);
-          const payload = o.format === 'text' ? await res.text() : await res.json();
+          stage = 'format';
+          let payload = o.format === 'text' ? await res.text() : await res.json();
           if (src.validate && !src.validate(payload)) throw new Error('formato inesperado');
+          if (o.transform) payload = o.transform(payload);   // ej: extraer solo lo que sirve de un archivo grande
+          sources_.ok(sid, src.label, src.url, key);
           let updated = toIso(res.headers.get('last-modified'));
           if (src.updatedAt) {
             try { updated = toIso(await src.updatedAt()) || updated; } catch (e) { /* sin fecha */ }
@@ -130,6 +135,7 @@
           return Object.assign({}, entry, { fromCache: false, changed });
         } catch (e) {
           errors.push(src.label + ': ' + (e.name === 'AbortError' ? 'tiempo agotado' : e.message));
+          sources_.fail(sid, src.label, src.url, key, sources_.classify(e, stage), e.message);
         }
       }
       if (cached) return Object.assign({}, cached, { fromCache: true, offline: true, errors });
@@ -157,6 +163,88 @@
       return 'hace ' + Math.round(hrs / 24) + ' días';
     },
     daysSince(iso) { return iso ? (Date.now() - new Date(iso)) / 86400000 : Infinity; }
+  };
+
+  /* ---------- Estado de las fuentes externas ----------
+     Cada lectura (catálogo, planilla, mapas, logos…) se anota acá. Si una fuente desaparece (404), cambia de
+     formato o deja de responder en dos aperturas seguidas, se muestra un aviso para buscar otra fuente. */
+  const srcStore = store('_fuentes');
+  const failedThisSession = new Set();
+  const okThisSession = new Set();
+  const KIND_ES = { removed: 'ya no existe en esa dirección (¿borraron o movieron el repo?)', format: 'cambió de formato y no se pudo leer', down: 'el servidor da error', timeout: 'no responde (tiempo agotado)', network: 'no responde', limit: 'límite de uso alcanzado (se reintenta solo)' };
+  const sources_ = {
+    KIND_ES,
+    classify(e, stage) {
+      if (stage === 'format') return 'format';
+      if (e && (e.status === 404 || e.status === 410 || e.status === 451)) return 'removed';
+      if (e && (e.status === 403 || e.status === 429)) return 'limit';
+      if (e && e.status >= 500) return 'down';
+      if (e && e.name === 'AbortError') return 'timeout';
+      return 'network';
+    },
+    list() { return srcStore.get('list', {}); },
+    _save(list) { srcStore.set('list', list); sources_.drawBar(); App.emit('sources', list); },
+    ok(id, label, url, usedBy) {
+      const list = sources_.list();
+      const s = list[id] || (list[id] = { label, urls: {} });
+      s.label = label; s.lastOk = Date.now();
+      s.urls[url] = Object.assign(s.urls[url] || {}, { lastOk: Date.now(), kind: null, detail: null, streak: 0, usedBy: usedBy || (s.urls[url] || {}).usedBy });
+      okThisSession.add(id + ' ' + url);
+      sources_._save(list);
+    },
+    fail(id, label, url, usedBy, kind, detail) {
+      const list = sources_.list();
+      const s = list[id] || (list[id] = { label, urls: {} });
+      s.label = label;
+      const u = s.urls[url] || (s.urls[url] = { streak: 0 });
+      const k = id + ' ' + url;
+      if (!failedThisSession.has(k)) { u.streak = (u.streak || 0) + 1; failedThisSession.add(k); }
+      Object.assign(u, { lastFail: Date.now(), kind, detail, usedBy: usedBy || u.usedBy });
+      sources_._save(list);
+    },
+    /** Problemas que merecen aviso: [{ id, label, url, kind, usedBy }] */
+    problems() {
+      const out = [];
+      for (const [id, s] of Object.entries(sources_.list())) {
+        for (const [url, u] of Object.entries(s.urls || {})) {
+          if (!u.kind || (u.lastOk && u.lastOk > u.lastFail)) continue;
+          const serious = u.kind === 'removed' || u.kind === 'format';
+          const flaky = (u.kind === 'down' || u.kind === 'timeout' || u.kind === 'network') && u.streak >= 2 && navigator.onLine !== false;
+          if (serious || flaky) out.push({ id, label: s.label, url, kind: u.kind, usedBy: u.usedBy });
+        }
+      }
+      return out;
+    },
+    /** Imágenes (logos): si en esta apertura no cargó ninguna y fallaron varias, cuenta como fuente caída */
+    _img: {},
+    image(id, label, base, ok) {
+      const st = sources_._img[id] || (sources_._img[id] = { ok: 0, fail: 0, reported: false });
+      if (ok) { st.ok++; if (!okThisSession.has(id + ' ' + base)) sources_.ok(id, label, base, 'logos'); return; }
+      st.fail++;
+      if (!st.ok && st.fail >= 4 && !st.reported && navigator.onLine !== false) { st.reported = true; sources_.fail(id, label, base, 'logos', 'network', 'no cargó ningún logo'); }
+    },
+    drawBar() {
+      const main = document.querySelector('.main');
+      if (!main) return;
+      let bar = document.getElementById('source-bar');
+      const probs = sources_.problems();
+      const sig = probs.map((p) => p.id + p.url + p.kind).sort().join('|');
+      let dismissed = '';
+      try { dismissed = sessionStorage.getItem('bdo-fuentes-cerrado') || ''; } catch (e) { /* sin sessionStorage */ }
+      if (!probs.length || sig === dismissed) { if (bar) bar.remove(); return; }
+      const byId = {};
+      for (const p of probs) (byId[p.id] = byId[p.id] || []).push(p);
+      const lines = Object.values(byId).map((ps) => el('li', null, el('strong', null, ps[0].label), ': ', KIND_ES[ps[0].kind] + (ps.length > 1 ? ' (' + ps.length + ' archivos)' : '') + '.'));
+      const content = [
+        el('div', { class: 'source-bar-text' },
+          el('strong', null, '⚠ Una fuente de datos dejó de funcionar'),
+          el('ul', null, lines),
+          el('span', { class: 'small' }, 'Mientras tanto se usa lo último guardado, si hay. Conviene buscar otra fuente.')),
+        el('button', { class: 'btn btn-sm', onclick: () => { App.go('inicio'); setTimeout(() => { const c = document.getElementById('fuentes-estado'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 150); } }, 'Ver fuentes'),
+        el('button', { class: 'btn btn-ghost btn-sm', 'aria-label': 'Cerrar aviso', onclick: () => { try { sessionStorage.setItem('bdo-fuentes-cerrado', sig); } catch (e) { /* nada */ } bar.remove(); } }, '✕')];
+      if (!bar) { bar = el('div', { class: 'source-bar', id: 'source-bar', role: 'alert' }); main.prepend(bar); }
+      bar.replaceChildren(...content);
+    }
   };
 
   /* ---------- CSV → lista de objetos (respeta comillas) ---------- */
@@ -407,6 +495,7 @@
     links: () => links.slice().sort((a, b) => (a.order ?? 100) - (b.order ?? 100)),
     store,
     data,
+    sources: sources_,
     csv: parseCSV,
     el,
     mtabs,
@@ -473,6 +562,7 @@
     App.on('data:updated', drawSyncStatus);
     setupAutoRefresh();
     route();
+    sources_.drawBar();   // avisos de fuentes que ya fallaban en aperturas anteriores
     setTimeout(checkNewVersion, 3000);
   });
 })();
