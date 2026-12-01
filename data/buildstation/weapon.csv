@@ -264,11 +264,11 @@ M1A,Doctor Home,P,Exotic,Rifle,129179.6,60,320,10,2320,80,Rifle Damage,15,Critic
 G28,Sacrum Imperium,P,Exotic,Marksman Rifle,206425,50,180,20,3600,0,Marksman Rifle Damage,15,Headshot Damage,111,A,The Trap,Sacrum Imperium,Sacrum Imperium,Sacrum Imperium,Sacrum Imperium,g28.png,w_mr_hk_g28_t1
 G28,Relic,P,Named,Marksman Rifle,206425,50,180,20,3600,0,Marksman Rifle Damage,15,Headshot Damage,111,A,Perfect Determined,Neutral / Short / Long,Side / Short / Long,8.02,8.02,g28.png,w_mr_hk_g28_t1
 Magnum,Prophet,S,Named,Pistol,233278.2,16,160,6,2540,100,Pistol Damage,15,,,A,Perfect Determined,Micro / Neutral / Short,,Revolver Drum,,magnum.png,w_p_s&w586_t1
-M4,St. Elmo's Engine,P,Exotic,Assault Rifle,46918,31,850,40,2240,55,Assault Rifle Damage,15,Health Damage,21,A,Actum Est,St Elmo's Engine,St Elmo's Engine,St Elmo's Engine,St Elmo's Engine,st_elmos.png,w_ar_m4_t1
+M4,St. Elmo's Engine,P,Exotic,Assault Rifle,46918,31,850,30,2240,55,Assault Rifle Damage,15,Health Damage,21,A,Actum Est,St Elmo's Engine,St Elmo's Engine,St Elmo's Engine,St Elmo's Engine,st_elmos.png,w_ar_m4_t1
 MG5,Big Show,P,Named,LMG,54322.4,35,800,50,2960,85,LMG Damage,15,Damage to TOC,12,A,Perfect Thunder Strike,Neutral / Short / Long,Side / Short,Ammunition Belt,,big_show.png,w_lmg_hk121_t1
 MP5,Cabaret,P,Named,SMG,53904,21,800,30,1790,50,SMG Damage,15,Critical Hit Chance,21,A,Perfect Thunder Strike,Neutral / Short / Long / Ironsights,Side / Short / Long,9mm,9mm,mp5.png,w_smg_mp5_t1
 MG5,Iron Lung,P,Exotic,LMG,54322.4,35,800,50,2960,85,LMG Damage,15,Damage to TOC,12,A,Ardent,Iron Lung,Iron Lung,Iron Lung,,iron_lung.png,player_weapon_lightmachinegun_hk121_t1_v1_exotic_icon
-Vector,Ouroboros,P,Exotic,SMG,38300.7,15,1275,50,2060,50,SMG Damage,15,Critical Hit Chance,21,A,Rule Them All,Ouroboros,Ouroboros,Ouroboros,Ouroboros,ouroboros.png,w_smg_krissvector_t1_exotic_inc
+Vector,Ouroboros,P,Exotic,SMG,38300.7,15,1200,25,2060,50,SMG Damage,15,Critical Hit Chance,21,A,Rule Them All,Ouroboros,Ouroboros,Ouroboros,Ouroboros,ouroboros.png,w_smg_krissvector_t1_exotic_inc
 G36,Born Great,P,Named,Assault Rifle,52564.1,35,750,30,2340,55,Assault Rifle Damage,15,Health Damage,21,A,Perfect Stabilize,Neutral / Short / Long,Side / Short / Long,5.56,5.56,g36.png,w_ar_g36_t1
 Thompson,Grown Great,P,Named,SMG,50627.2,19,900,50,1540,50,SMG Damage,15,Critical Hit Chance,21,A,Perfect Stabilize,,,,,thompson.png,w_smg_thompson_t1
 Mosquito,Mosquito,S,Exotic,Pistol,102584.9,16,350,15,1900,100,Pistol Damage,15,,,A,Mosquito Song,,,Mosquito,Mosquito,mosquito.png,player_weapon_pistol_m9_t1_v1_exotic_icon.png

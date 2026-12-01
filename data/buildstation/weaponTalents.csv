@@ -49,7 +49,7 @@ E,Electromagnetic Accelerator,,,,,,,,Shots fired deal 0-100% [60% PvP] weapon da
 E,Big Game Hunter,,,,,,,,"When scoped, switches to semi-automatic fire mode, dealing 450% weapon damage with each shot.
 
 Headshots grant +6% [2% PvP] headshot damage. Stacks up to 25 [22 PvP] times. Once at full stacks, 10 [4 PvP] stacks decay every 4 [2 PvP] seconds until all stacks have been removed. Headshots delay decaying of stacks.",,
-E,Eagle's Strike,,,,,,,,"Accuracy increases as you continuously fire, up to +30% [20% PvP].
+E,Eagle's Strike,,,,,,,,"Accuracy increases as you continuously fire, up to +60% [20% PvP].
 
 Headshot kills grant the Tenacity buff for 15s [4s PvP].
 
@@ -114,10 +114,10 @@ Cooldown: 15s.
 Melee attacks kill players with 20% armor or less.",,
 E,Breathe Free,,,,,,,,"When moving, gain 4 [2 PvP] stacks per second, or 8 [4 PvP] stacks if sprinting. Max stack is equal to the weapon's Magazine Size.
 
-Each round fired consumes a stack, amplifying damage by 75% [28% PvP].
+Each round fired consumes a stack, amplifying damage by 120% [28% PvP].
 
 Kills grant +20% [6% PvP] movement speed for 10s.",,
-E,Incessant Chatter,,,,,,,,"When you reload, rate of fire is increased by 25% [20% PvP] for each enemy within 15m [10m PvP] for the duration of that magazine.
+E,Incessant Chatter,,,,,,,,"When you reload, rate of fire is increased by 30% [20% PvP] for each enemy within 15m [10m PvP] for the duration of that magazine.
 
 Max stacks: 5 [4 PvP]
 
@@ -281,7 +281,7 @@ After 4 [3 PvP] kills, applies shock to the next enemy you hit.",,
 N,Perfect Thunder-Strike,,,,,,,,"Amplifies weapon damage by 35% [18% PvP] to shocked enemies.
 
 After 3 kills, applies shock to the next enemy you hit.",,
-E,Ardent,,,,,,,,"Shooting heats up the weapon, filling up heat meter.  The meter is equivalent to 50% [85% PvP] of the weapon's standard Magazine Size.
+E,Ardent,,,,,,,,"Shooting heats up the weapon, filling up heat meter.  The meter is equivalent to 40% [85% PvP] of the weapon's standard Magazine Size.
 
 When the meter is full, rounds shot by the weapon ignite enemies.
 
@@ -297,7 +297,7 @@ N,Perfect Stabilize,,,,,,,,"Firing your weapon increases Weapon Accuracy by 1% a
 If you stop firing, the bonuses reset after 6 [3 PvP] seconds.",,
 E,Mosquito Song,,,,,,,,"PvE: Hitting an enemy applies a stack. Stacks are shared between players.
 
-At 5 stacks, the enemy will forcefully target the last player to apply a stack for 5s and take 25% more damage to armor.
+At 3 stacks, the enemy will forcefully target the last player to apply a stack for 5s and take 25% more damage to armor.
 
 Stacks deplete every 5s. Activating the effect on an enemy will remove all stacks from other enemies.
 
@@ -320,20 +320,20 @@ N,Perfectly Behind You,,,,,,,,"PvE: Amplifies weapon damage by +25% to enemies t
 PvP: This talent has no functionality against enemy agents.
 
 Amplifies weapon damage by +25% to enemies that are not targeting you.",,
-E,Capitulate,,,,,,,,Hitting an enemy applies -4% [3% PvP] Movement Speed for each pellet hit for 5 [6 PvP] seconds. Shooting the enemy again will reapply the stacks.,,
+E,Capitulate,,,,,,,,Hitting an enemy applies -7% [3% PvP] Movement Speed for each pellet hit for 12 [6 PvP] seconds. Shooting the enemy again will reapply the stacks.,,
 N,Perfect Brazen,,,,,,,,"Receive +3.5% [1.5% PvP] Amplified Damage on the next shot with the weapon for each pellet that hits the target, if at least 4 pellets hit.",,
 A,Brazen,,,,,,,x,"Receive +3.5% [1.5% PvP] Amplified Damage  on the next shot with the weapon for each pellet that hits the target, if at least 6 pellets hit.",,
 E,Unnerve,,,,,,,,"Killing an enemy will apply a mark on every enemy within 20m [30m PvP] of it. Multiple marks can be applied to the same enemy. Max number of marks that can be applied to an enemy is 5 [2 PvP]. All marks on an enemy will disappear 10s after the last one has been applied.
-Deal +15% Amplified Damage per mark to marked enemies.",,
+Deal +25% [15% PvP] Amplified Damage per mark to marked enemies.",,
 A,Precision Strike,x,x,x,,x,,,"Killing enemies farther than 20m [25m PvP] builds up stacks. Max stack is 3.
 Hitting an enemy within 20m [25m PvP] will use all stacks to provide +20% [18% PvP] Amplified Damage to enemies within 20m [25m PvP] for 5s [8s PvP].",,
 N,Perfect Precision Strike,,,,,,,,"Killing enemies farther than 20m [25m PvP] builds up stacks. Max stack is 2 [3 PvP].
 Hitting an enemy within 20m [25m PvP] will use all stacks to provide +35% [24% PvP] Amplified Damage to enemies within 20m [25m PvP] for 5s.",,
-E,Symbiosis,,,,,,,,"While having a Shield deployed, lose Shield Health at a rate of 10% per second.
-Your Shield receives repairs of 25% of the damage dealt by this weapon.",,
+E,Symbiosis,,,,,,,,"While having a Shield deployed, lose Shield Health at a rate of 8% [10% PvP] per second.
+Your Shield receives repairs of 35% [25% PvP] of the damage dealt by this weapon.",,
 N,Perfect Pressure Point,,,,,,,,Amplifies weapon damage by 20% [15% PvP] to enemies under Status Effects.,,
 A,Pressure Point,x,x,x,x,x,x,x,Amplifies weapon damage by 15% [10% PvP] to enemies under Status Effects.,,
-E,Pakhan,,,,,,,,"Each kill with this weapon gains a stack of 75% [50% PvP] Base Magazine Size increase to the next magazine, up to 4 stacks.",,
+E,Pakhan,,,,,,,,"Each kill with this weapon gains a stack of 125% [50% PvP] Base Magazine Size increase to the next magazine, up to 3 [4 PvP] stacks.",,
 N,Perfect Streamline,,,,,,,,Increase Weapon Damage by 47% [20% PvP] when no Skills are on cooldown.,,
 A,Streamline,x,x,x,x,x,x,x,Increase Weapon Damage by 42% [16% PvP] when no Skills are on cooldown.,,
 E,High Priority Target,,,,,,,,"Amplifies Weapon Damage by 125% [62% PvP] to the highest ranking enemies currently in combat, as per the Tier hierarchy.
@@ -372,7 +372,7 @@ The bonus damage is cancelled by reloading, swapping weapons or exiting combat."
 N,Perfect Measured - DO NOT USE REPORT ME!!,,,,,,,,The top half of the magazine has 25% rate of fire and -30% weapon damage. The bottom half of the magazine has -18% rate of fire and 38% total weapon damage.,,
 E,Perturb,,,,,,,,"While this weapon is holstered, generate 50% less Threat when shooting. Keeping this weapon holstered for 10s will prime it.
 
-While primed, swapping to this weapon grants +25% [10% PvP] Rate of Fire, +30% [22% PvP] Weapon Damage and you generate 100% more Threat when shooting for 20s [10s PvP].
+While primed, swapping to this weapon grants +30% [10% PvP] Rate of Fire, +30% [22% PvP] Weapon Damage and you generate 100% more Threat when shooting for 20s [10s PvP].
 
 Swapping from this weapon before the timer ends removes the bonuses.",,
 E,Faster Than Reloading,,,,,,,,"Having this weapon holstered for 5s [8s PvP] reloads and primes it.
@@ -406,9 +406,9 @@ E,Gangland Hit,,,,,,,,"Shooting an enemy with this weapon applies a mark. You ca
 
 More marks can be applied on the same enemy by other agents using this weapon. Maximum amount of marks that can be applied on an enemy is 4 [2 PvP].
 
-This weapon deals +20% [14% PvP] Amplified Damage to marked enemies. The bonus is increased by 5% [2% PvP] for each extra mark on the enemy other than your own.",,
-E,You can look...,,,,,,,,"When out of combat, receive 10 [5 PvP] stacks.
-This weapon deals +11% [6% PvP] Amplified Damage per stack.",,
+This weapon deals +25% [14% PvP] Amplified Damage to marked enemies. The bonus is increased by 5% [2% PvP] for each extra mark on the enemy other than your own.",,
+E,You can look...,,,,,,,,"When out of combat, receive 5 stacks.
+This weapon deals +22% [6% PvP] Amplified Damage per stack.",,
 N,Foam at the Mouth,,,,,,,,"After killing an enemy with a headshot, applies Ensnare to the next enemy you hit.Amplifies Weapon Damage by 25% [16% PvP] to ensnared enemies.",,
 N,Perfect Boiling Point,,,,,,,,The first 48% [70% PvP] of your magazine will have -100% Critical Hit Chance. The rest will have 100%.,,
 E,Dragon's Breath,,,,,,,,"This weapon fires Dragon's Breath shells.
@@ -433,9 +433,9 @@ E,Convergent,,,,,,,,"2 bullet hits to the body from this weapon build a stack. A
 N,Perfect Technophobia,,,,,,,,Deal +50% Amplified Damage to Skill Proxies and Mechanical Enemies.,,
 A,Technophobia,,,,,,,,Deal +30% Amplified Damage to Skill Proxies and Mechanical Enemies.,,
 E,Voracious,,,,,,,,"This weapon deals increased Amplified Damage proportionate to the amount of combined Armor and Health the enemy has lost.
-Base maximum Amplified Damage is 0%.
+Base maximum Amplified Damage is 0%. For enemies without any base Armor, the minimum Amplified Damage will be half of the current maximum Amplified Damage by default.
 
 100 weapon hits grant a stack. Max stack is 4 [2 PvP].
 Each stack increases the maximum Amplified Damage by 20% [18% PvP] and grants +15% [20% PvP] Reload Speed.
 
-After 3s of not shooting or reloading, 1 stack decays every 4s.",,
+After 5s [3s PvP] of not shooting or reloading, 1 stack decays every 5s [4s PvP].",,
