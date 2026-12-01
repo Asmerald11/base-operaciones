@@ -1,13 +1,19 @@
 /* =========================================================
-   Base de Operaciones — núcleo
-   Registra módulos, maneja la navegación, el guardado local
-   y la exportación/importación de datos.
-   No hace falta tocar este archivo para agregar módulos.
+   Base de Operaciones — núcleo (igual para cualquier juego)
+   Registra módulos, maneja la navegación, el guardado local,
+   la exportación/importación de datos y el estado de las fuentes.
+   No hace falta tocar este archivo para agregar módulos ni para otro juego:
+   lo propio de cada juego va en config.js y en la carpeta juego/.
    ========================================================= */
 (function () {
   'use strict';
 
-  const PREFIX = 'bdo:';          // prefijo de todas las claves en localStorage
+  const CONFIG = window.BDO_CONFIG || {};
+  // Prefijo de todas las claves en localStorage. Cada juego usa el suyo (config.js): los sitios de un mismo
+  // usuario de GitHub comparten el almacenamiento del navegador y así no se mezclan sus datos.
+  const PREFIX = (CONFIG.prefijo || 'bdo') + ':';
+  const APP_NAME = CONFIG.nombre || 'Base de Operaciones';
+  const APP_ID = CONFIG.appId || 'base-operaciones';     // marca de las copias exportadas
   // La versión sale del "?v=" con que index.html carga este archivo (única fuente)
   const VERSION = (() => {
     try { return new URL(document.currentScript.src).searchParams.get('v') || 'dev'; } catch (e) { return 'dev'; }
@@ -230,7 +236,7 @@
       const probs = sources_.problems();
       const sig = probs.map((p) => p.id + p.url + p.kind).sort().join('|');
       let dismissed = '';
-      try { dismissed = sessionStorage.getItem('bdo-fuentes-cerrado') || ''; } catch (e) { /* sin sessionStorage */ }
+      try { dismissed = sessionStorage.getItem(PREFIX + 'fuentes-cerrado') || ''; } catch (e) { /* sin sessionStorage */ }
       if (!probs.length || sig === dismissed) { if (bar) bar.remove(); return; }
       const byId = {};
       for (const p of probs) (byId[p.id] = byId[p.id] || []).push(p);
@@ -241,7 +247,7 @@
           el('ul', null, lines),
           el('span', { class: 'small' }, 'Mientras tanto se usa lo último guardado, si hay. Conviene buscar otra fuente.')),
         el('button', { class: 'btn btn-sm', onclick: () => { App.go('inicio'); setTimeout(() => { const c = document.getElementById('fuentes-estado'); if (c) c.scrollIntoView({ behavior: 'smooth' }); }, 150); } }, 'Ver fuentes'),
-        el('button', { class: 'btn btn-ghost btn-sm', 'aria-label': 'Cerrar aviso', onclick: () => { try { sessionStorage.setItem('bdo-fuentes-cerrado', sig); } catch (e) { /* nada */ } bar.remove(); } }, '✕')];
+        el('button', { class: 'btn btn-ghost btn-sm', 'aria-label': 'Cerrar aviso', onclick: () => { try { sessionStorage.setItem(PREFIX + 'fuentes-cerrado', sig); } catch (e) { /* nada */ } bar.remove(); } }, '✕')];
       if (!bar) { bar = el('div', { class: 'source-bar', id: 'source-bar', role: 'alert' }); main.prepend(bar); }
       bar.replaceChildren(...content);
     }
@@ -279,9 +285,9 @@
       // los datos descargados (caché) no se exportan: se vuelven a bajar solos
       if (k && k.startsWith(PREFIX) && !k.startsWith(PREFIX + '_cache:')) data[k] = localStorage.getItem(k);
     }
-    const payload = { app: 'base-operaciones', version: App.version, exported: new Date().toISOString(), data };
+    const payload = { app: APP_ID, version: App.version, exported: new Date().toISOString(), data };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const a = el('a', { href: URL.createObjectURL(blob), download: 'base-operaciones-' + new Date().toISOString().slice(0, 10) + '.json' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: APP_ID + '-' + new Date().toISOString().slice(0, 10) + '.json' });
     document.body.append(a);
     a.click();
     a.remove();
@@ -294,7 +300,7 @@
     reader.onload = () => {
       try {
         const payload = JSON.parse(reader.result);
-        if (!payload || payload.app !== 'base-operaciones' || typeof payload.data !== 'object') {
+        if (!payload || payload.app !== APP_ID || typeof payload.data !== 'object') {
           throw new Error('formato');
         }
         if (!confirm('Esto reemplaza los datos actuales por los de la copia. ¿Seguir?')) return;
@@ -303,7 +309,7 @@
         toast('Datos importados.', 'ok');
         route();
       } catch (e) {
-        toast('El archivo no es una copia válida de Base de Operaciones.', 'error');
+        toast('El archivo no es una copia válida de ' + APP_NAME + '.', 'error');
       }
     };
     reader.readAsText(file);
@@ -353,7 +359,7 @@
     const view = document.getElementById('view');
     view.replaceChildren();
     document.getElementById('view-title').textContent = mod.name;
-    document.title = mod.name + ' · Base de Operaciones';
+    document.title = mod.name + ' · ' + APP_NAME;
     current = { mod, cleanup: null };
 
     try {
@@ -494,6 +500,8 @@
     },
     links: () => links.slice().sort((a, b) => (a.order ?? 100) - (b.order ?? 100)),
     store,
+    prefix: PREFIX,
+    nombre: APP_NAME,
     data,
     sources: sources_,
     csv: parseCSV,
@@ -524,21 +532,12 @@
 
   window.App = App;
 
-  /* ---------- Limpieza de datos de versiones anteriores ---------- */
-  // El módulo Vendedores se quitó en la 0.5.0: se borran su configuración y su caché.
-  function cleanupRemoved() {
-    try {
-      for (const k of Object.keys(localStorage)) {
-        if (k.startsWith(PREFIX + 'vendedores:') || k.startsWith(PREFIX + '_cache:vendors-')) localStorage.removeItem(k);
-      }
-    } catch (e) { /* sin acceso al almacenamiento: no pasa nada */ }
-  }
-
   /* ---------- Arranque ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     started = true;
-    cleanupRemoved();
-    document.getElementById('app-version').textContent = 'v' + App.version + ' · ' + modules.length + ' módulos';
+    const brand = document.querySelector('.brand-name');
+    if (brand) brand.textContent = APP_NAME;
+    document.getElementById('app-version').textContent = 'v' + App.version + ' · ' + modules.length + ' módulos' + (App.juego && App.juego.nombre ? ' · ' + App.juego.nombre : '');
     document.getElementById('nav-search').addEventListener('input', renderNav);
     document.getElementById('btn-export').addEventListener('click', exportAll);
     document.getElementById('file-import').addEventListener('change', (e) => {

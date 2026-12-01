@@ -1,6 +1,7 @@
 /* Módulo: Rutina semanal — cuentas regresivas a los reinicios y checklist diaria/semanal.
-   Las tareas se desmarcan solas cuando pasa su reinicio. Horarios en UTC según guías de la comunidad,
-   mostrados en tu hora local. */
+   Módulo genérico: los reinicios, las ventanas (vendedores que abren unas horas) y las tareas
+   los define cada juego en juego/juego.js (App.juego.rutina). Las tareas se desmarcan solas
+   cuando pasa su reinicio. Horarios en UTC, mostrados en tu hora local. */
 App.register({
   id: 'rutina',
   name: 'Rutina semanal',
@@ -12,54 +13,38 @@ App.register({
     const el = app.el;
     const H = 3600e3, D = 24 * H;
 
-    /* ---------- Reinicios (UTC) ---------- */
-    // Momento más reciente (≤ ahora) en que ocurrió un reinicio diario: todos los días 08:00 UTC
-    function lastDaily(now) {
+    /* ---------- Reinicios (UTC), definidos por cada juego en juego/juego.js ---------- */
+    const CFG = (App.juego && App.juego.rutina) || null;
+    if (!CFG || !(CFG.reinicios || []).length) {
+      container.append(el('div', { class: 'card' }, el('h2', null, 'Sin relojes configurados'),
+        el('p', { class: 'muted' }, 'Este juego todavía no definió sus reinicios. Se configuran en ', el('code', null, 'juego/juego.js'), ' (App.juego.rutina).')));
+      return () => {};
+    }
+    // Momento más reciente (≤ ahora) de un reinicio diario o semanal (dia: 0 = domingo) a una hora UTC
+    function lastOf(r, now) {
       const d = new Date(now);
-      let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 8);
-      if (t > now) t -= D;
+      let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), r.hora || 0, r.minuto || 0);
+      if (r.cada === 'semana') t -= ((d.getUTCDay() - r.dia + 7) % 7) * D;
+      if (t > now) t -= r.cada === 'semana' ? 7 * D : D;
       return t;
     }
-    // Reinicio semanal de un día de la semana (0 = domingo) a una hora UTC
-    function lastWeekly(now, weekday, hour) {
-      const d = new Date(now);
-      let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hour);
-      t -= ((d.getUTCDay() - weekday + 7) % 7) * D;
-      if (t > now) t -= 7 * D;
-      return t;
+    const RESETS = {};
+    const WINDOWS = [];
+    for (const r of CFG.reinicios) {
+      const o = Object.assign({ period: r.cada === 'semana' ? 7 * D : D, last: (n) => lastOf(r, n) }, r);
+      if (r.abiertoHoras) WINDOWS.push(o); else RESETS[r.id] = o;
     }
-    const RESETS = {
-      daily: { label: 'Reinicio diario', what: 'Botín dirigido, proyectos diarios, Terminal Prometheus', last: (n) => lastDaily(n), period: D },
-      weekly: { label: 'Reinicio semanal', what: 'Vendedores, proyectos semanales, raids, invasiones, rotación de legendarias', last: (n) => lastWeekly(n, 2, 8), period: 7 * D },
-      incursion: { label: 'Incursión', what: 'Cofre de la incursión', last: (n) => lastWeekly(n, 1, 0), period: 7 * D,
-        note: 'Las guías no coinciden en la hora: lunes 00:00 o 08:00 UTC. Acá se usa 00:00.' }
-    };
-    // Cassie Mendoza y Danny Weaver: miércoles ~08:00 UTC, abiertos unas 24 h (aproximado)
-    function specialVendors(now) {
-      const open = lastWeekly(now, 3, 8);
-      const isOpen = now < open + D;
-      return { isOpen, until: isOpen ? open + D : open + 7 * D };
+    // Ventanas (ej: un vendedor que abre unas horas por semana): ¿está abierto y hasta cuándo?
+    function windowState(w, now) {
+      const open = w.last(now), len = w.abiertoHoras * H;
+      const isOpen = now < open + len;
+      return { isOpen, until: isOpen ? open + len : open + w.period };
     }
     const nextOf = (key, now) => RESETS[key].last(now) + RESETS[key].period;
 
     /* ---------- Tareas ---------- */
-    const DEFAULT_TASKS = [
-      { id: 'd-projects', name: 'Proyectos diarios', reset: 'daily' },
-      { id: 'd-target', name: 'Revisar el botín dirigido del día', reset: 'daily' },
-      { id: 'd-prometheus', name: 'Terminal Prometheus (tienda diaria)', reset: 'daily' },
-      { id: 'd-escalation', name: 'Botín dirigido de Escalation', reset: 'daily' },
-      { id: 'w-projects', name: 'Proyectos semanales', reset: 'weekly' },
-      { id: 'w-vendors', name: 'Revisar vendedores', reset: 'weekly', link: 'https://shd.gg/vendors' },
-      { id: 'w-raids', name: 'Cajas semanales de raids', reset: 'weekly' },
-      { id: 'w-summit', name: 'The Summit', reset: 'weekly' },
-      { id: 'w-countdown', name: 'Countdown', reset: 'weekly' },
-      { id: 'w-descent', name: 'Descent', reset: 'weekly' },
-      { id: 'w-legendary', name: 'Misiones legendarias e invasiones', reset: 'weekly' },
-      { id: 'w-manhunt', name: 'Manhunt: objetivos de la semana', reset: 'weekly' },
-      { id: 'w-incursion', name: 'Incursión', reset: 'incursion' },
-      { id: 'w-cassie', name: 'Cassie Mendoza / Danny Weaver', reset: 'weekly' }
-    ];
-    const RESET_ES = { daily: 'Diaria', weekly: 'Semanal', incursion: 'Incursión (lunes)', none: 'Sin reinicio' };
+    const DEFAULT_TASKS = (CFG.tareas || []).map((t) => Object.assign({}, t));
+    const RESET_ES = Object.assign(Object.fromEntries(Object.values(RESETS).map((r) => [r.id, r.opcion || r.nombre])), { none: 'Sin reinicio' });
     let tasks = store.get('tasks', null) || DEFAULT_TASKS.map((t) => Object.assign({}, t));
     let done = store.get('done', {});            // id → momento en que la marcaste
     const st = Object.assign({ editing: false }, store.get('state', {}));
@@ -88,7 +73,7 @@ App.register({
     const timersBox = el('div', { class: 'rt-timers' });
     const listsBox = el('div', { class: 'rt-lists' });
     const footBox = el('p', { class: 'muted small', style: { marginTop: '14px' } },
-      'Horarios según guías de la comunidad (reinicio diario 08:00 UTC, semanal los martes 08:00 UTC), mostrados en tu hora' + (tzName ? ' (' + tzName + ')' : '') + '. Lo marcado se guarda en este navegador.');
+      (CFG.nota || 'Horarios en UTC') + ', mostrados en tu hora' + (tzName ? ' (' + tzName + ')' : '') + '. Lo marcado se guarda en este navegador.');
     container.append(timersBox, listsBox, footBox);
     const live = [];          // { node, fn } textos que se actualizan cada segundo
 
@@ -102,21 +87,24 @@ App.register({
         return el('div', { class: 'card rt-timer' }, el('div', { class: 'stat-label' }, title), left, when,
           el('div', { class: 'small' }, what), extra ? el('div', { class: 'muted small' }, extra) : null);
       };
-      const timerCards = ['daily', 'weekly'].map((k) => card(RESETS[k].label, RESETS[k].what,
-        (n) => fmtLeft(nextOf(k, n) - n), (n) => 'el ' + fmtWhen(nextOf(k, n))));
-      timerCards.push(card('Cassie Mendoza y Danny Weaver', 'Vendedores especiales: armas y exóticos (Cassie) y textiles (Danny)',
-        (n) => { const v = specialVendors(n); return (v.isOpen ? 'Abiertos · cierran en ' : 'Abren en ') + fmtLeft(v.until - n); },
-        (n) => (specialVendors(n).isOpen ? 'cierran el ' : 'abren el ') + fmtWhen(specialVendors(n).until),
-        'Aproximado: abren los miércoles cerca de las 08:00 UTC por unas 24 h. Confirmalo en el juego.'));
-      timerCards.push(card(RESETS.incursion.label, RESETS.incursion.what,
-        (n) => fmtLeft(nextOf('incursion', n) - n), (n) => 'el ' + fmtWhen(nextOf('incursion', n)), RESETS.incursion.note));
+      // un reloj por reinicio o ventana, en el orden en que los define el juego
+      const timerCards = CFG.reinicios.map((r) => {
+        if (r.abiertoHoras) {
+          const w = WINDOWS.find((x) => x.id === r.id);
+          const tx = Object.assign({ abierto: 'Abierto · cierra en ', cerrado: 'Abre en ', cierraEl: 'cierra el ', abreEl: 'abre el ' }, r.textos || {});
+          return card(r.nombre, r.que,
+            (n) => { const v = windowState(w, n); return (v.isOpen ? tx.abierto : tx.cerrado) + fmtLeft(v.until - n); },
+            (n) => { const v = windowState(w, n); return (v.isOpen ? tx.cierraEl : tx.abreEl) + fmtWhen(v.until); }, r.nota);
+        }
+        return card(r.nombre, r.que, (n) => fmtLeft(nextOf(r.id, n) - n), (n) => 'el ' + fmtWhen(nextOf(r.id, n)), r.nota);
+      });
       app.fill(timersBox, timerCards);
       tick(now);
     }
 
     function drawLists() {
       const now = Date.now();
-      const groups = [['daily', 'Diarias'], ['weekly', 'Semanales'], ['incursion', 'Incursión'], ['none', 'Sin reinicio']];
+      const groups = Object.values(RESETS).map((r) => [r.id, r.grupo || r.nombre]).concat([['none', 'Sin reinicio']]);
       const section = ([key, title]) => {
         const list = tasks.filter((t) => (t.reset || 'none') === key);
         if (!list.length && !st.editing) return null;
@@ -148,7 +136,7 @@ App.register({
           key !== 'none' && list.length && !st.editing ? el('div', { class: 'muted small' }, 'Se desmarca sola el ' + fmtWhen(nextOf(key, now))) : null);
       };
 
-      const addName = el('input', { type: 'text', placeholder: 'Nueva tarea (ej: farmear Contractor\'s Gloves)' });
+      const addName = el('input', { type: 'text', placeholder: 'Nueva tarea' + (CFG.ejemploTarea ? ' (ej: ' + CFG.ejemploTarea + ')' : '') });
       const addReset = el('select', null, Object.entries(RESET_ES).map(([k, v]) => el('option', { value: k }, v)));
       const add = () => {
         const name = addName.value.trim();
@@ -172,7 +160,7 @@ App.register({
     }
 
     // cada segundo: actualiza las cuentas regresivas; si pasó un reinicio, redibuja la checklist
-    let lastSeen = { daily: RESETS.daily.last(Date.now()), weekly: RESETS.weekly.last(Date.now()), incursion: RESETS.incursion.last(Date.now()) };
+    let lastSeen = Object.fromEntries(Object.keys(RESETS).map((k) => [k, RESETS[k].last(Date.now())]));
     function tick(now) {
       for (const { node, fn } of live) node.textContent = fn(now);
       const changed = Object.keys(lastSeen).some((k) => RESETS[k].last(now) !== lastSeen[k]);

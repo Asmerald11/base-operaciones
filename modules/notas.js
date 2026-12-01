@@ -8,7 +8,9 @@ App.register({
 
   render(container, { store, app }) {
     const el = app.el;
-    let notes = store.get('items', []);
+    // tolera notas incompletas (ej: de una copia importada): les completa lo que falte
+    let notes = (Array.isArray(store.get('items', [])) ? store.get('items', []) : []).filter((n) => n && typeof n === 'object')
+      .map((n) => Object.assign({ id: App.uid(), title: '', body: '', created: Date.now() }, n, { tags: Array.isArray(n.tags) ? n.tags : [] }));
     let filter = '';
     let editingId = null;
 

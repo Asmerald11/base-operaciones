@@ -1,47 +1,27 @@
 /* =========================================================
-   Robot de datos de Base de Operaciones
+   Robot de datos de Base de Operaciones — motor (igual para cualquier juego)
    Lo corre GitHub Actions cada 3 horas (.github/workflows/actualizar-datos.yml).
-   Baja las tablas de BuildStation y The Gear Spreadsheet y las guarda en data/.
-   Solo reescribe un archivo si su contenido cambió; si una fuente falla,
-   conserva la última copia buena.
+   Qué baja lo define el juego en juego/robot.mjs; este motor lo guarda en data/,
+   solo reescribe un archivo si su contenido cambió y, si una fuente falla,
+   conserva la última copia buena. Deja el estado de cada archivo en data/meta.json.
    Uso local: node scripts/actualizar-datos.mjs
    ========================================================= */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
-const BS = process.env.BS_BASE || 'https://buildstation.app/api/td2/v2/data/mx/';
-
-// Tablas que usa el constructor de mxswat (algunas quedan listas para módulos futuros)
-const TABLES = [
-  'weapon', 'weaponAttributes', 'weaponTalents', 'weaponMods',
-  'mask', 'chest', 'backpack', 'gloves', 'holster', 'kneepads',
-  'gearAttributes', 'gearMods', 'gearTalents', 'brandsetBonuses', 'brands',
-  'specialization', 'skill', 'skillMods', 'skillStats', 'statsMapping'
-];
-
-// The Gear Spreadsheet (canal #build-advice del Discord de The Division 2): la base más al día.
-const SHEET_ID = process.env.GEARSHEET_ID || '1nrPBmOrtpkEW1j5fbcRT7L-AXgsGOqMqxXoVtopsiGM';
 const SHEET_BASE = process.env.GEARSHEET_BASE || 'https://docs.google.com/spreadsheets/d/';
-const SHEET_TABS = [
-  'Weapons', 'Weapons: Named + Exotics', 'Weapon Talents', 'Weapon Mods',
-  'Gearsets', 'Brandsets', 'Gear: Named + Exotics', 'Gear Talents',
-  'Attribute Info', 'Specializations', 'Skill List', 'Skill Info'
-];
-
-// Ítems que el robot busca en cada fuente para saber cuál está al día
-const WATCH = ["St. Elmo's Engine", 'Memento', 'Iron Will', 'Fafnir', 'Ratel', 'Apex Protocol', 'Heartbreaker', "Hunter's Fury", 'Striker'];
 
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const decode = (t) => t.replace(/&amp;/g, '&').replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/\\x26/g, '&').replace(/\\u0026/g, '&');
 
-/** Lee los nombres y gid de las pestañas de la planilla pública (para exportar cada una como CSV) */
-async function sheetTabs() {
+/** Pestañas de una planilla pública de Google: { gids: nombre → gid, sources(pestaña, etiqueta) → fuentes para save() } */
+async function googleSheetTabs(sheetId) {
   const found = {};
   try {
-    const { text } = await get(SHEET_BASE + SHEET_ID + '/htmlview');
+    const { text } = await get(SHEET_BASE + sheetId + '/htmlview');
     const unescape = (t) => t
       .replace(/\\x([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
       .replace(/\\u([0-9a-f]{4})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
@@ -51,7 +31,11 @@ async function sheetTabs() {
   } catch (e) {
     console.log('· no se pudo leer la lista de pestañas de la planilla (' + e.message + '); se piden por nombre');
   }
-  return found;
+  const sources = (tab, label) => [
+    ...(found[tab] ? [{ url: SHEET_BASE + sheetId + '/export?format=csv&gid=' + found[tab], label }] : []),
+    { url: SHEET_BASE + sheetId + '/gviz/tq?tqx=out:csv&headers=0&sheet=' + encodeURIComponent(tab), label: label + ' (gviz)' }
+  ];
+  return { gids: found, sources };
 }
 
 async function get(url, timeoutMs = 30000) {
@@ -116,40 +100,15 @@ async function main() {
   }
 
   const csvRows = (t) => Math.max(0, t.split(/\r?\n/).filter((l) => l.trim()).length - 1);
-  for (const t of TABLES) {
-    await save('buildstation/' + t + '.csv', [{ url: BS + t, label: 'BuildStation' }], validCsv, csvRows);
-  }
 
-  // The Gear Spreadsheet: cada pestaña como CSV crudo (los módulos la interpretan)
-  const gids = await sheetTabs();
-  const tabsInfo = {};
-  for (const tab of SHEET_TABS) {
-    const gid = gids[tab];
-    const byGid = gid ? [{ url: SHEET_BASE + SHEET_ID + '/export?format=csv&gid=' + gid, label: 'Gear Spreadsheet' }] : [];
-    const byName = [{ url: SHEET_BASE + SHEET_ID + '/gviz/tq?tqx=out:csv&headers=0&sheet=' + encodeURIComponent(tab), label: 'Gear Spreadsheet (gviz)' }];
-    const rel = 'gearsheet/' + slug(tab) + '.csv';
-    tabsInfo[tab] = { file: rel, gid: gid || null };
-    await save(rel, [...byGid, ...byName], validCsv, csvRows);
-  }
-
-  // Diagnóstico: en qué archivos aparece cada ítem clave
-  const norm = (t) => t.toLowerCase().replace(/[’`´]/g, "'");
-  const checks = {};
-  for (const item of WATCH) checks[item] = [];
-  for (const rel of Object.keys(files)) {
-    const text = norm(await readOr(join(DATA, rel), ''));
-    for (const item of WATCH) if (text.includes(norm(item))) checks[item].push(rel);
-  }
-  console.log('\nDiagnóstico — dónde aparece cada ítem:');
-  for (const [item, where] of Object.entries(checks)) {
-    const groups = [...new Set(where.map((w) => w.split('/')[0]))];
-    console.log('  ' + (where.length ? '✔ ' : '✖ ') + item + (groups.length ? ' → ' + groups.join(', ') : ''));
-  }
-  if (JSON.stringify(checks) !== JSON.stringify(prev.checks || {})) statusChanged = true;
-  if (JSON.stringify(tabsInfo) !== JSON.stringify(prev.gearsheetTabs || {})) statusChanged = true;
+  // Lo que baja cada juego: juego/robot.mjs
+  const juego = (await import(pathToFileURL(join(ROOT, 'juego', 'robot.mjs')).href)).default;
+  const tools = { save, get, googleSheetTabs, validCsv, csvRows, slug, decode, files, readData: (rel) => readOr(join(DATA, rel), '') };
+  const extra = ((await juego(tools)) || {}).meta || {};
+  for (const [k, v] of Object.entries(extra)) if (JSON.stringify(v) !== JSON.stringify(prev[k] || {})) statusChanged = true;
 
   if (dataChanged || statusChanged || !prev.lastRun) {
-    const meta = { lastRun: now, lastDataChange: dataChanged ? now : (prev.lastDataChange || null), checks, gearsheetTabs: tabsInfo, files };
+    const meta = Object.assign({ lastRun: now, lastDataChange: dataChanged ? now : (prev.lastDataChange || null) }, extra, { files });
     await mkdir(DATA, { recursive: true });
     await writeFile(metaPath, JSON.stringify(meta, null, 2) + '\n');
   }

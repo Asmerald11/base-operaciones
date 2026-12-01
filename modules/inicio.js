@@ -56,9 +56,9 @@ App.register({
       el('div', { class: 'card', style: { marginTop: '24px' } },
         el('h2', null, 'Cómo agregar un módulo'),
         el('ol', { class: 'muted' },
-          el('li', null, 'Copiá ', el('code', null, 'modules/_plantilla.js'), ' y renombralo, por ejemplo ', el('code', null, 'modules/builds.js'), '.'),
+          el('li', null, 'Copiá ', el('code', null, 'modules/_plantilla.js'), ' y renombralo. Si es propio del juego, guardalo en ', el('code', null, 'juego/modules/'), '; si sirve para cualquier juego, en ', el('code', null, 'modules/'), '.'),
           el('li', null, 'Cambiá el ', el('code', null, 'id'), ', el nombre, el ícono y el contenido de ', el('code', null, 'render()'), '.'),
-          el('li', null, 'Sumá ', el('code', null, '<script src="modules/builds.js"></script>'), ' al final de ', el('code', null, 'index.html'), '.'),
+          el('li', null, 'Sumá su ', el('code', null, '<script src="…"></script>'), ' al final de ', el('code', null, 'index.html'), '.'),
           el('li', null, 'Recargá la página. Aparece solo en el menú.')),
         el('p', { class: 'muted small' }, 'Tip: usá "Exportar datos" de vez en cuando para tener una copia de seguridad.'))
     );

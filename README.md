@@ -17,7 +17,7 @@ BuildStation + Gear Spreadsheet ──(cada 3 h)──▶ robot de GitHub ──
 ## Publicarla (una sola vez, ~10 minutos)
 
 1. **Creá el repo.** En GitHub: botón **New repository** → nombre `base-operaciones` → **Public** (GitHub Pages gratis necesita repo público) → sin README → **Create repository**.
-2. **Subí los archivos.** En el repo vacío, tocá **uploading an existing file**. Arrastrá **todo el contenido** de esta carpeta (no la carpeta en sí): `index.html`, `config.js`, `core/`, `modules/`, `scripts/`, `.github/` y este README. Abajo, **Commit changes**.
+2. **Subí los archivos.** En el repo vacío, tocá **uploading an existing file**. Arrastrá **todo el contenido** de esta carpeta (no la carpeta en sí): `index.html`, `config.js`, `core/`, `modules/`, `juego/`, `scripts/`, `.github/` y este README. Abajo, **Commit changes**.
    - Revisá que exista `.github/workflows/actualizar-datos.yml` en el repo: es el robot.
 3. **Activá GitHub Pages.** **Settings** → **Pages** → en *Build and deployment*, Source: **Deploy from a branch** → Branch: **main** y carpeta **/ (root)** → **Save**. En 1 o 2 minutos queda en `https://TU-USUARIO.github.io/base-operaciones/`.
 4. **Corré el robot por primera vez.** Pestaña **Actions** → si pregunta, habilitá los workflows → **Actualizar datos** → **Run workflow**. Tarda menos de un minuto.
@@ -38,42 +38,52 @@ Tus notas, alertas y piezas guardadas viven en cada navegador. En la versión lo
 
 ## Estructura
 
+La herramienta está separada en dos partes: el **núcleo**, que sirve para cualquier juego, y el **juego** (todo lo de The Division 2, en `juego/`). Para armarla para otro juego solo cambia `config.js`, `index.html` y la carpeta `juego/` (ver **Otro juego**, más abajo).
+
 ```
 base-operaciones/
-├── index.html                ← página principal: acá se enchufan los módulos
-├── config.js                 ← opcional: repo y rama si no se detectan solos
-├── core/
-│   ├── app.js                ← núcleo: menú, guardado, datos online, actualización automática
+├── index.html                ← página principal: carga el núcleo, después el juego y al final los módulos
+├── config.js                 ← nombre, prefijo de guardado (bdo) y, si hace falta, repo y rama
+│
+├── core/                     ← NÚCLEO: igual para cualquier juego
+│   ├── app.js                ← menú, guardado, datos online, avisos de fuentes, actualización automática
 │   ├── site.js               ← detecta el repo y arma las direcciones de data/
-│   ├── danio.js              ← fórmula de daño de The Division 2 (compartida)
-│   ├── piezas.js             ← cálculos de piezas y armas: totales, Prototype, base efectiva, tirada a mejorar
-│   ├── editor.js             ← editor de piezas y armas (lo usan Comparador y Builds)
-│   ├── inventario.js         ← inventario y lista de farmeo (compartidos)
-│   ├── especializaciones.js  ← árbol de las especializaciones (The Gear Spreadsheet)
-│   ├── mis-builds.js         ← builds guardados, reloj SHD y bonos fuera del equipo (compartido)
-│   ├── optimizador.js        ← Asesor: motor local de piezas óptimas
-│   ├── fuentes.js            ← de dónde sale cada pieza (The Gear Spreadsheet)
-│   ├── mapas-datos.js        ← lugares del juego para el módulo Mapas
-│   ├── mapas-brooklyn.js     ← puntos de Brooklyn (CC BY-SA 4.0, ver encabezado)
-│   ├── mapas-gamestrafe.js   ← lee en vivo el mapa de D.C. de GameStrafe (no se copian sus datos)
-│   ├── vendor/maplibre/      ← librería del mapa (MapLibre GL JS, licencia BSD-3)
-│   ├── td2.js                ← catálogo de ítems de The Division 2 (compartido)
-│   └── styles.css            ← estilos compartidos
-├── modules/
-│   ├── inicio.js             ← panel principal
+│   ├── styles.css            ← estilos generales
+│   └── vendor/maplibre/      ← librería de mapas (MapLibre GL JS, licencia BSD-3)
+├── modules/                  ← MÓDULOS GENÉRICOS: iguales para cualquier juego
+│   ├── inicio.js             ← panel principal y estado de las fuentes
 │   ├── notas.js              ← notas rápidas con etiquetas
-│   ├── enlaces.js            ← enlaces externos del menú (vendedores semanales en SHD Intel)
-│   ├── comparador.js         ← comparador de piezas y armas
-│   ├── farmeo.js             ← lista de farmeo: lo que buscás, con tiradas mínimas y dónde sale
-│   ├── rutina.js             ← rutina semanal: reinicios y checklist
-│   ├── mapas.js              ← mapas 3D de D.C., Nueva York y Brooklyn
-│   ├── builds.js             ← builds completos: 6 piezas, 3 armas, bonos de marca y set
+│   ├── rutina.js             ← rutina semanal (los reinicios y tareas los define el juego)
 │   └── _plantilla.js         ← base para módulos nuevos
 ├── scripts/
-│   └── actualizar-datos.mjs  ← lo que corre el robot (también: node scripts/actualizar-datos.mjs)
+│   └── actualizar-datos.mjs  ← motor del robot de datos (qué baja lo define juego/robot.mjs)
+│
+├── juego/                    ← THE DIVISION 2: lo único que cambia de un juego a otro
+│   ├── juego.js              ← nombre del juego, reinicios y tareas de la rutina, enlaces del menú
+│   ├── robot.mjs             ← qué baja el robot (BuildStation y The Gear Spreadsheet)
+│   ├── estilos.css           ← estilos de los módulos del juego
+│   ├── core/                 ← lógica compartida del juego
+│   │   ├── td2.js            ← catálogo de ítems
+│   │   ├── danio.js          ← fórmula de daño
+│   │   ├── piezas.js         ← cálculos de piezas y armas: totales, Prototype, base efectiva, tirada a mejorar
+│   │   ├── editor.js         ← editor de piezas y armas (lo usan Comparador y Builds)
+│   │   ├── inventario.js     ← inventario y lista de farmeo
+│   │   ├── especializaciones.js ← árbol de especializaciones
+│   │   ├── mis-builds.js     ← builds guardados, reloj SHD y bonos fuera del equipo
+│   │   ├── optimizador.js    ← Asesor: motor local de piezas óptimas
+│   │   ├── fuentes.js        ← de dónde sale cada pieza (The Gear Spreadsheet)
+│   │   ├── mapas-datos.js    ← lugares del juego para Mapas
+│   │   ├── mapas-brooklyn.js ← puntos de Brooklyn (CC BY-SA 4.0, ver encabezado)
+│   │   └── mapas-gamestrafe.js ← lee en vivo el mapa de D.C. de GameStrafe (no se copian sus datos)
+│   └── modules/              ← módulos del juego
+│       ├── comparador.js     ← comparador de piezas y armas
+│       ├── builds.js         ← builds completos: 6 piezas, 3 armas, bonos de marca y set, Asesor
+│       ├── farmeo.js         ← lista de farmeo: lo que buscás, con tiradas mínimas y dónde sale
+│       └── mapas.js          ← mapas 3D de D.C., Nueva York y Brooklyn
+│
+├── plantilla/                ← punto de partida para armar la herramienta para otro juego
 ├── data/                     ← lo crea el robot: BuildStation, Gear Spreadsheet y meta.json
-└── .github/workflows/
-    └── actualizar-datos.yml  ← el robot (cada 3 h y a mano desde Actions)
+└── .github/workflows/        ← cada cuánto corre el robot
 ```
 
 ## Comparador
@@ -137,9 +147,9 @@ La herramienta se adapta al celular: el menú se abre con ☰ y se cierra con �
 
 ## Agregar un módulo
 
-1. Copiá `modules/_plantilla.js` → `modules/mi-modulo.js`.
+1. Copiá `modules/_plantilla.js` → `juego/modules/mi-modulo.js` si es propio del juego, o `modules/mi-modulo.js` si sirve para cualquier juego.
 2. Cambiá `id`, `name`, `icon`, `description`, `order` y el contenido de `render()`.
-3. En `index.html`, sumá `<script src="modules/mi-modulo.js"></script>` debajo de los otros módulos.
+3. En `index.html`, sumá su `<script src="…"></script>` en la sección de módulos.
 4. Para datos online usá `App.data.load(clave, fuentes, opciones)`; para el catálogo del juego, `App.td2.loadCatalog()`. Para actualizarte solo, escuchá `App.on('refresh', ...)` y devolvé en `render()` una función que corte la escucha.
 
 ## Fuentes de datos
@@ -153,8 +163,19 @@ Si una fuente desaparece (404), cambia de formato o deja de responder en dos ape
 - Reloj SHD y árbol de especializaciones: The Gear Spreadsheet.
 - Logos de marca: repo `mxswat/mx-division-builds` (licencia CC BY-NC-SA 4.0). Los logos son marcas del juego, propiedad de Ubisoft.
 - Rangos de Prototype: The Gear Spreadsheet. Augments: SHD Intel (shd.gg/prototype).
-- Mapas: datos de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), teselas de [OpenFreeMap](https://openfreemap.org) (esquema OpenMapTiles), dibujados con MapLibre GL JS. Lugares, niveles y facciones: The Division Wiki (Fandom, CC BY-SA), NamuWiki y guías de la comunidad; las descripciones son propias. No se usan imágenes ni íconos del juego. Brooklyn: "TD2 Brooklyn Map" de Strappazzon (CC BY-SA 4.0); el archivo `core/mapas-brooklyn.js` es una obra derivada (posiciones convertidas a coordenadas reales, textos traducidos) y se comparte con la misma licencia. Costa de referencia: contorno de los distritos de la ciudad de Nueva York (NYC Department of City Planning). D.C. ampliado: el mapa de [GameStrafe](https://github.com/gamestrafe/thedivision2), que no tiene licencia: por eso no se copia al repo y el navegador lo lee directo de su GitHub.
+- Mapas: datos de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), teselas de [OpenFreeMap](https://openfreemap.org) (esquema OpenMapTiles), dibujados con MapLibre GL JS. Lugares, niveles y facciones: The Division Wiki (Fandom, CC BY-SA), NamuWiki y guías de la comunidad; las descripciones son propias. No se usan imágenes ni íconos del juego. Brooklyn: "TD2 Brooklyn Map" de Strappazzon (CC BY-SA 4.0); el archivo `juego/core/mapas-brooklyn.js` es una obra derivada (posiciones convertidas a coordenadas reales, textos traducidos) y se comparte con la misma licencia. Costa de referencia: contorno de los distritos de la ciudad de Nueva York (NYC Department of City Planning). D.C. ampliado: el mapa de [GameStrafe](https://github.com/gamestrafe/thedivision2), que no tiene licencia: por eso no se copia al repo y el navegador lo lee directo de su GitHub.
 
 ## Agregar un enlace al menú
 
-En `modules/enlaces.js`, copiá un bloque `App.registerLink({...})` y cambiá `id`, `name`, `icon`, `url`, `description` y `order` (la posición entre los módulos).
+En `juego/juego.js`, copiá un bloque `App.registerLink({...})` y cambiá `id`, `name`, `icon`, `url`, `description` y `order` (la posición entre los módulos).
+
+## Otro juego
+
+El núcleo (`core/`, `modules/` y `scripts/`) sirve para cualquier juego. Para armar la herramienta para otro:
+
+1. Repo nuevo en GitHub: copiá `core/`, `modules/`, `scripts/` y `.github/`, y todo el contenido de `plantilla/` (index.html, config.js y la carpeta juego/).
+2. En `config.js`, el nombre y **un prefijo de guardado propio** (ej: `bdo-d2`): todos tus sitios de GitHub Pages comparten el almacenamiento del navegador y con el mismo prefijo se pisarían los datos.
+3. En `juego/juego.js`, los reinicios y tareas de la Rutina y los enlaces del menú. En `juego/robot.mjs`, qué fuentes baja el robot.
+4. Los módulos del juego van en `juego/modules/` y su lógica compartida en `juego/core/`.
+
+Para pasar una mejora del núcleo a otro juego, se copian de nuevo `core/`, `modules/` y `scripts/`. `plantilla/LEEME.md` tiene los mismos pasos.

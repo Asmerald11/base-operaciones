@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi juego</title>
+  <link rel="stylesheet" href="core/styles.css?v=0.1.0">
+  <link rel="stylesheet" href="juego/estilos.css?v=0.1.0">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark">◆</span>
+        <div>
+          <div class="brand-name">Mi juego</div>
+          <div class="brand-sub" id="app-version"></div>
+        </div>
+        <button class="btn btn-ghost menu-close" id="menu-close" aria-label="Cerrar menú">✕</button>
+      </div>
+      <input class="nav-search" id="nav-search" type="search" placeholder="Buscar módulo…" aria-label="Buscar módulo">
+      <nav class="nav" id="nav"></nav>
+      <div class="sync-box">
+        <div class="row" style="justify-content: space-between;">
+          <span class="small muted">Actualización automática</span>
+          <button class="btn btn-ghost btn-sm" id="refresh-now" title="Pedir los datos a la fuente ahora">↻</button>
+        </div>
+        <select id="refresh-select" aria-label="Frecuencia de actualización"></select>
+        <div class="small muted" id="sync-status"></div>
+      </div>
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost" id="btn-export" title="Descargar una copia de todos tus datos">⇩ Exportar datos</button>
+        <label class="btn btn-ghost" title="Restaurar datos desde una copia">
+          ⇧ Importar datos
+          <input type="file" id="file-import" accept="application/json" hidden>
+        </label>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="btn btn-ghost menu-toggle" id="menu-toggle" aria-label="Abrir menú">☰</button>
+        <h1 class="view-title" id="view-title"></h1>
+      </header>
+      <section class="view" id="view"></section>
+    </main>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- 1) Núcleo: igual para cualquier juego (no se toca para agregar módulos ni para otro juego) -->
+  <script src="config.js?v=0.1.0"></script>
+  <script src="core/app.js?v=0.1.0"></script>
+  <script src="core/site.js?v=0.1.0"></script>
+
+  <!-- 2) El juego: todo lo propio del juego vive en juego/. juego.js va primero. -->
+  <script src="juego/juego.js?v=0.1.0"></script>
+
+  <!-- 3) Módulos: uno por línea. Los genéricos están en modules/, los del juego en juego/modules/.
+       Para agregar uno, copiá modules/_plantilla.js, renombralo y sumá su <script> acá. El orden del menú lo define "order".
+       Versión: el "?v=" de cada archivo es la versión de la herramienta (la única fuente).
+       Al publicar una versión nueva se cambia en todas las líneas para que el navegador baje todo junto. -->
+  <script src="modules/inicio.js?v=0.1.0"></script>
+  <script src="modules/notas.js?v=0.1.0"></script>
+  <script src="modules/rutina.js?v=0.1.0"></script>
+  <!-- <script src="modules/_plantilla.js?v=0.1.0"></script> -->
+</body>
+</html>

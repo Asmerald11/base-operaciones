@@ -4,6 +4,17 @@ Cada cambio a la herramienta se anota acá: qué cambió, por qué y cómo se pr
 
 **Numeración:** `0.M.x`. El número del medio (`M`) sube cuando se agrega o se quita un módulo; el último (`x`) sube con cada cambio dentro de un módulo existente.
 
+## 0.9.4 — 01/12/2026
+- **Separación entre núcleo y juego**, para poder armar la herramienta para otros juegos con la misma base. Para vos no cambia nada: mismos módulos, mismos datos guardados, misma página.
+- `core/` y `modules/` quedan como núcleo genérico (menú, guardado, cargador de datos con avisos de fuentes, Inicio, Notas y Rutina). Todo lo de The Division 2 pasó a `juego/`: catálogo, daño, editor, Builds, Comparador, Lista de farmeo, Mapas y sus datos.
+- `juego/juego.js` describe el juego: nombre, reinicios y tareas de la Rutina y enlaces del menú. La Rutina ahora es un motor que lee esa configuración (reinicios diarios o semanales y "ventanas" como la de Cassie y Danny).
+- El robot de datos se dividió en un motor genérico (`scripts/actualizar-datos.mjs`, el que corre GitHub) y la lista de qué baja para TD2 (`juego/robot.mjs`).
+- `config.js` define el nombre de la herramienta y el **prefijo de guardado** de cada juego (TD2 sigue con `bdo`, así que no se pierde nada): todos los sitios de un mismo usuario de GitHub comparten el almacenamiento del navegador, y con prefijos distintos no se mezclan.
+- Estilos separados: `core/styles.css` (general) y `juego/estilos.css` (módulos de TD2).
+- Nueva carpeta `plantilla/` con lo mínimo para arrancar otro juego (index.html, config.js, juego/ de ejemplo y pasos en LEEME.md). README con la estructura nueva y una sección "Otro juego".
+- Notas tolera notas incompletas (por ejemplo, de una copia importada) en vez de fallar.
+- Cómo se probó: los mismos tests de siempre pasan; capturas de cada módulo idénticas píxel por píxel antes y después (en escritorio y celular, salvo el texto de ayuda de Inicio que se actualizó); las 414 reglas de estilo están todas, sin duplicar; el robot nuevo da los mismos archivos, el mismo meta.json y la misma salida que el viejo contra un servidor de prueba (con un dato nuevo y una fuente caída); los datos guardados con la versión anterior se siguen leyendo; y la plantilla sola funciona como un juego vacío con su propio prefijo.
+
 ## 0.9.3 — 01/12/2026
 - Mapas más rápido: los puntos del juego ahora los dibuja la placa de video, como capas del propio mapa, en vez de ser cientos de elementos de la página. Medido arrastrando D.C. con todas las capas prendidas y el procesador frenado 6 veces (como un celular): el trabajo del navegador bajó unas 13 veces en escritorio y 16 en celular, y el tiempo de recalcular la página pasó de casi todo el trabajo a cero.
 - La causa: el control de superposición leía y modificaba cada marcador en cada cuadro, y eso obligaba al navegador a recalcular la página una y otra vez. Ahora MapLibre decide qué íconos entran sin pisarse (primero los más importantes) y los que no entran quedan como puntitos de color, que se pueden tocar igual.
