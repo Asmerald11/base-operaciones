@@ -409,7 +409,8 @@ More marks can be applied on the same enemy by other agents using this weapon. M
 This weapon deals +25% [14% PvP] Amplified Damage to marked enemies. The bonus is increased by 5% [2% PvP] for each extra mark on the enemy other than your own.",,
 E,You can look...,,,,,,,,"When out of combat, receive 5 stacks.
 This weapon deals +22% [6% PvP] Amplified Damage per stack.",,
-N,Foam at the Mouth,,,,,,,,"After killing an enemy with a headshot, applies Ensnare to the next enemy you hit.Amplifies Weapon Damage by 25% [16% PvP] to ensnared enemies.",,
+N,Foam at the Mouth,,,,,,,,"After killing an enemy with a headshot, applies Ensnare to the next enemy you hit.
+Amplifies Weapon Damage by 25% [16% PvP] to ensnared enemies.",,
 N,Perfect Boiling Point,,,,,,,,The first 48% [70% PvP] of your magazine will have -100% Critical Hit Chance. The rest will have 100%.,,
 E,Dragon's Breath,,,,,,,,"This weapon fires Dragon's Breath shells.
 

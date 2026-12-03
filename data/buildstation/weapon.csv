@@ -307,7 +307,7 @@ Super 90,Sheriff,P,Exotic,Shotgun,526414.1,100,160,8,3650,45,Shotgun Damage,15,D
 M870,Lockdown,P,Named,Shotgun,703675.6,11,75,5,3350,45,Shotgun Damage,15,Damage to Armor,12,A,Perfect Immobilize,Neutral / Short / Long,Side / Short / Long,Tubular,,m870.png,w_stg_870_t1
 Vector,Froth,P,Named,SMG,40505.5,15,1200,19,1690,50,SMG Damage,15,Critical Hit Chance,21,A,Perfect Immobilize,Neutral / Short / Long / Ironsights,Side / Short,9mm,9mm,vector.png,w_smg_krissvector_t1
 M1911,Quickstep,S,Named,Pistol,117436,12,310,7,2330,100,Pistol Damage,15,,,A,Sport Mode,Micro / Neutral,Gadget,Pistol,.45 ACP,quickstep.png,w_p_m1911_t2
-M249,Big Alejandro,P,Exotic,LMG,39278.5,35,1100,200,4030,85,LMG Damage,15,Damage to TOC,12,A,Cover Shooter,,,,,big-alejandro.png,
+M249,Big Alejandro,P,Exotic,LMG,39278.5,35,1100,200,4030,85,LMG Damage,15,Damage to TOC,12,A,Cover Shooter,,,,Big Alejandro,big-alejandro.png,
 M249,Gear Shift,P,Named,LMG,48300.1,35,850,100,4540,65,LMG Damage,15,Damage to TOC,12,A,Perfectly Measured,Neutral / Short / Long,Side / Short / Long,Ammunition Belt,5.56,gear-shift.png,
 F2000,Agitator,P,Exotic,Assault Rifle,49104,31,850,30,2400,55,Assault Rifle Damage,15,Health Damage,21,A,Perturb,Agitator,,Agitator,Agitator,agitator.png,
 Rhino4,Whiplash,S,Exotic,Pistol,198306,18,180,6,1930,100,Pistol Damage,15,,,A,Faster Than Reloading,Whiplash,Whiplash,Whiplash,,whiplash.png,w_p_rhino_t3_player

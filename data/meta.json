@@ -1,6 +1,6 @@
 {
-  "lastRun": "2026-12-01T05:47:12.696Z",
-  "lastDataChange": "2026-12-01T05:47:12.696Z",
+  "lastRun": "2026-12-03T02:13:53.359Z",
+  "lastDataChange": "2026-12-03T02:13:53.359Z",
   "checks": {
     "St. Elmo's Engine": [
       "buildstation/weapon.csv",
@@ -129,7 +129,7 @@
       "ok": true,
       "source": "BuildStation",
       "rows": 341,
-      "changedAt": "2026-12-01T05:47:12.696Z",
+      "changedAt": "2026-12-03T02:13:53.359Z",
       "sourceUpdatedAt": null
     },
     "buildstation/weaponAttributes.csv": {
@@ -142,15 +142,15 @@
     "buildstation/weaponTalents.csv": {
       "ok": true,
       "source": "BuildStation",
-      "rows": 318,
-      "changedAt": "2026-12-01T05:47:12.696Z",
+      "rows": 319,
+      "changedAt": "2026-12-03T02:13:53.359Z",
       "sourceUpdatedAt": null
     },
     "buildstation/weaponMods.csv": {
       "ok": true,
       "source": "BuildStation",
-      "rows": 267,
-      "changedAt": "2026-11-30T02:06:24.502Z",
+      "rows": 268,
+      "changedAt": "2026-12-03T02:13:53.359Z",
       "sourceUpdatedAt": null
     },
     "buildstation/mask.csv": {
