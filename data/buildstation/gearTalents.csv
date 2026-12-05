@@ -478,12 +478,7 @@ E,Mask,Abridged,"PvE: If your Primary and Secondary weapons are not Exotic or Na
 Does not apply if the Primary or Secondary Weapon's Talent includes weapon swapping.
 Does not apply if the Primary and Secondary Weapons' Talents are the same.
 
-PvP: This talent has no effect in PvP environments.
-
-If your Primary and Secondary weapons are not Exotic or Named and of the same type, the Secondary Weapon's talent will also be applied to the Primary Weapon.
-
-Does not apply if the Primary or Secondary Weapon's Talent includes weapon swapping.
-Does not apply if the Primary and Secondary Weapons' Talents are the same.",,
+PvP: This talent has no effect in PvP environments.",,
 S,Chest,Hivemind,Decrease the Overcharge cooldown from 40 [80 PvP]  to 25 [40 PvP].,,
 S,Backpack,Smart Cooperation,Decrease the cooldown for destroying Mortars and enemy Skills from 10 to 1 [5 PvP].,,
 N,Backpack,Perfect Leadership,"Performing a cover to cover grants 20% [25% PvP] of your armor as bonus armor to you and all allies for 10s [6s PvP].

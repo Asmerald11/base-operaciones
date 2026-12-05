@@ -315,7 +315,6 @@ ACR,Trader,P,Named,Rifle,92364.5,45,420,30,2630,80,Rifle Damage,15,Critical Hit 
 AUG_A3P,Interchange,P,Named,SMG,58661.6,22,725,25,2310,50,SMG Damage,15,Critical Hit Chance,21,A,Perfect Back and Forth,Neutral / Short / Long / Ironsights,Side / Short / Long,9mm,9mm,interchange.png,W_SMG_AUG-A3P_T2
 ACR,The Archivist,P,Named,Assault Rifle,58896.6,31,650,30,1910,55,Assault Rifle Damage,15,Health Damage,21,A,Perfect Ranger,Neutral / Short / Long / Ironsights,Side / Short / Long,5.56,5.56,the-archivist.png,W_AR_ACR_T3
 PDR,First Bloom,P,Named,Assault Rifle,57617.9,31,700,30,2040,55,Assault Rifle Damage,15,Health Damage,21,A,Blossom Harvest,Micro / Neutral / Short,,5.56,5.56,first_bloom.png,
-HK121,Bell Ringer,P,Named,LMG,52333.8,35,800,50,3010,85,LMG Damage,15,Damage to TOC,12,A,A,Neutral / Short / Long,Side / Short,Ammunition Belt,8.02,bell-ringer.png,W_LMG_HK121_Krampus
 MK16,Caduceus,P,Exotic,Assault Rifle,59221,31,650,30,2020,55,Assault Rifle Damage,15,Health Damage,21,A,Caduceus,Caduceus,Caduceus,Caduceus,Caduceus,caduceus.png,
 SA80,Insult To Injury,P,Named,LMG,61096.8,30,700,30,3180,65,LMG Damage,15,Damage to TOC,12,A,Perfect Head Scratcher,,,,,insult_to_injury.png,
 MDR,Brain Break,P,Named,Rifle,102970.4,60,380,20,2850,80,Rifle Damage,15,Critical Hit Damage,34,A,Perfect Head Scratcher,Neutral / Short / Long,Side / Short / Long,7.62,7.62,brain_break.png,
@@ -340,3 +339,4 @@ QHoneyBadger,The Ratel,P,Exotic,Assault Rifle,51271.3,28,800,30,2060,55,Assault 
 MP5,Clockwork,P,Named,SMG,55949,31,800,30,1790,50,SMG Damage,15,Critical Hit Chance,21,A,A,Neutral / Short / Long,Side / Short,9mm,9mm,clockwork.png,w_smg_mp5_burst_t1
 FNSCAR_L,Malinois,P,Named,Assault Rifle,59221,31,650,30,2020,55,Assault Rifle Damage,15,Health Damage,21,A,Perfect Ranger,Neutral / Short / Long / Ironsights,Side / Short / Long,5.56,5.56,malinois.png,W_AR_FNSCAR-L_T1
 Fal,The Quartermaster,P,Named,Rifle,157832,60,240,30,2140,55,Rifle Damage,15,Critical Hit Damage,34,A,A,Neutral / Short / Long,Side / Short / Long,7.62,7.62,the_quartermaster.png,w_ar_fal_t1
+HK121,Bell Ringer,P,Named,LMG,52333.8,35,800,50,3010,85,LMG Damage,15,Damage to TOC,12,A,A,Neutral / Short / Long,Side / Short,Ammunition Belt,8.02,bell-ringer.png,W_LMG_HK121_Krampus
