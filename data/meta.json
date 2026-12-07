@@ -1,6 +1,6 @@
 {
-  "lastRun": "2026-12-05T07:44:05.788Z",
-  "lastDataChange": "2026-12-05T07:44:05.788Z",
+  "lastRun": "2026-12-07T22:51:37.630Z",
+  "lastDataChange": "2026-12-07T22:51:37.630Z",
   "checks": {
     "St. Elmo's Engine": [
       "buildstation/weapon.csv",
@@ -150,7 +150,7 @@
       "ok": true,
       "source": "BuildStation",
       "rows": 268,
-      "changedAt": "2026-12-03T02:13:53.359Z",
+      "changedAt": "2026-12-07T22:51:37.630Z",
       "sourceUpdatedAt": null
     },
     "buildstation/mask.csv": {
