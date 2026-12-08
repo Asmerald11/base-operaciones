@@ -641,7 +641,11 @@ During a Full Moon, deploying a Decoy will grant it Overcharge and the cycle wil
 E,Gloves,Afterburn,"Hitting enemies applies stacks to them. An enemy cannot have more than 20 [10 PvP] stacks applied to them.
 
 When reloading or swapping your weapon, all stacks will be consumed to deal 85% [25% PvP] Weapon Damage per stack to the enemy they are applied on.",,
-E,Mask,Strike Order,"Enemies you aim towards for 1s become pulsed and marked for 4s. Marked enemies take +10% Amplified Damage from all sources. When a marked enemy dies, every ally involved in the kill will receive repairs of 10% of their Total Armor.",,
+E,Mask,Strike Order,"Enemies you aim towards for 1s become pulsed and marked for 4s.
+
+Marked enemies take +10% Amplified Damage from all sources.
+
+When a marked enemy dies, every ally involved in the kill will receive repairs of 10% of their Total Armor.",,
 S,A,Helping Hand,"The last enemy damaged by each of your allies is marked. An enemy can only be applied one mark at a time. Deal 40% Amplified Damage (+15% in PvP) to marked enemies.
 
 Assisting in killing a marked enemy will grant every ally +10% (+3% in PvP) Skill Efficiency per every 1 of your Skill Tiers, 200% (+75% in PvP) of your Total Armor as Bonus Armor and +30% (+10% in PvP) Damage to Targets Out of Cover for 10s.

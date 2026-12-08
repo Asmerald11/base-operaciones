@@ -1,6 +1,6 @@
 {
-  "lastRun": "2026-12-07T22:51:37.630Z",
-  "lastDataChange": "2026-12-07T22:51:37.630Z",
+  "lastRun": "2026-12-08T10:55:20.486Z",
+  "lastDataChange": "2026-12-08T10:55:20.486Z",
   "checks": {
     "St. Elmo's Engine": [
       "buildstation/weapon.csv",
@@ -212,8 +212,8 @@
     "buildstation/gearTalents.csv": {
       "ok": true,
       "source": "BuildStation",
-      "rows": 475,
-      "changedAt": "2026-12-05T07:44:05.788Z",
+      "rows": 477,
+      "changedAt": "2026-12-08T10:55:20.486Z",
       "sourceUpdatedAt": null
     },
     "buildstation/brandsetBonuses.csv": {
