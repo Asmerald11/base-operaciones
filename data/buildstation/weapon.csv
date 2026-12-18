@@ -340,3 +340,5 @@ MP5,Clockwork,P,Named,SMG,55949,31,800,30,1790,50,SMG Damage,15,Critical Hit Cha
 FNSCAR_L,Malinois,P,Named,Assault Rifle,59221,31,650,30,2020,55,Assault Rifle Damage,15,Health Damage,21,A,Perfect Ranger,Neutral / Short / Long / Ironsights,Side / Short / Long,5.56,5.56,malinois.png,W_AR_FNSCAR-L_T1
 Fal,The Quartermaster,P,Named,Rifle,157832,60,240,30,2140,55,Rifle Damage,15,Critical Hit Damage,34,A,A,Neutral / Short / Long,Side / Short / Long,7.62,7.62,the_quartermaster.png,w_ar_fal_t1
 HK121,Bell Ringer,P,Named,LMG,52333.8,35,800,50,3010,85,LMG Damage,15,Damage to TOC,12,A,A,Neutral / Short / Long,Side / Short,Ammunition Belt,8.02,bell-ringer.png,W_LMG_HK121_Krampus
+SRS,Blizzard,P,Named,Marksman Rifle,409357,60,60,7,4290,0,Marksman Rifle Damage,15,Headshot Damage,111,A,On My Mark,Neutral / Short / Long / Ironsights,Side / Short / Long,MM 7.62,8.02,blizzard.png,
+ADM_UIC_AR_15,Sentinel,P,Exotic,Rifle,150316.2,60,240,30,1730,80,Rifle Damage,15,Critical Hit Damage,34,A,Subjugate,Sentinel,Sentinel,Sentinel,Sentinel,sentinel.png,w_ar_adm_uic_ar_15_exotic_t1

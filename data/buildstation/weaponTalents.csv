@@ -338,9 +338,9 @@ N,Perfect Streamline,,,,,,,,Increase Weapon Damage by 47% [20% PvP] when no Skil
 A,Streamline,x,x,x,x,x,x,x,Increase Weapon Damage by 42% [16% PvP] when no Skills are on cooldown.,,
 E,High Priority Target,,,,,,,,"Amplifies Weapon Damage by 125% [62% PvP] to the highest ranking enemies currently in combat, as per the Tier hierarchy.
 
-Tier 1: Hunter, Rogue, Leader, Tank, Shield, Heavy Weapons, RPG, Medic, Controller, Warhound, Marauder
+Tier 1: Hunter, Rogue, Guardian, Leader, Tank, Shield, Heavy Weapons, RPG, Medic, Controller, Warhound, Marauder
 
- Tier 2: Support, Engineer, Bodyguard, Immobilizer, Bomber, Mini Tank, Drone Operator
+Tier 2: Support, Engineer, Bodyguard, Immobilizer, Bomber, Mini Tank, Drone Operator
 
 Tier 3: Any other enemy or skill proxy",,
 E,Restrained,,,,,,,,Deal 25% [18% PvP] Amplified Damage for 20s [10s PvP] after your Shield gets broken.,,
@@ -440,3 +440,7 @@ Base maximum Amplified Damage is 0%. For enemies without any base Armor, the min
 Each stack increases the maximum Amplified Damage by 20% [18% PvP] and grants +15% [20% PvP] Reload Speed.
 
 After 5s [3s PvP] of not shooting or reloading, 1 stack decays every 5s [4s PvP].",,
+N,On My Mark,,,,,,,,"Aim at an enemy to mark them, you have 20 [8 PvP] seconds to mark additional enemies.
+Damage dealt to marked targets is amplified by 10% [25% PvP] for each additional enemy marked, however damage will be split among all marked targets before clearing the marks.",,
+E,Subjugate,,,,,,,,"Deploying a Guardian Skill grants and refreshes a stack of +15% Amplified Damage for 20s and removes 12s from the cooldown of any other Guardian Skill.
+Maximum active stacks is 2.",,
