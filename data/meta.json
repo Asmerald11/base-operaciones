@@ -1,9 +1,10 @@
 {
-  "lastRun": "2026-12-18T19:45:33.983Z",
-  "lastDataChange": "2026-12-18T19:45:33.983Z",
+  "lastRun": "2026-12-19T09:11:42.724Z",
+  "lastDataChange": "2026-12-19T09:11:42.724Z",
   "checks": {
     "St. Elmo's Engine": [
       "buildstation/weapon.csv",
+      "buildstation/weaponMods.csv",
       "buildstation/gearTalents.csv",
       "gearsheet/weapons.csv",
       "gearsheet/weapons-named-exotics.csv",
@@ -129,7 +130,7 @@
       "ok": true,
       "source": "BuildStation",
       "rows": 343,
-      "changedAt": "2026-12-18T19:45:33.983Z",
+      "changedAt": "2026-12-19T09:11:42.724Z",
       "sourceUpdatedAt": null
     },
     "buildstation/weaponAttributes.csv": {
@@ -142,15 +143,15 @@
     "buildstation/weaponTalents.csv": {
       "ok": true,
       "source": "BuildStation",
-      "rows": 323,
-      "changedAt": "2026-12-18T19:45:33.983Z",
+      "rows": 327,
+      "changedAt": "2026-12-19T09:11:42.724Z",
       "sourceUpdatedAt": null
     },
     "buildstation/weaponMods.csv": {
       "ok": true,
       "source": "BuildStation",
       "rows": 272,
-      "changedAt": "2026-12-18T19:45:33.983Z",
+      "changedAt": "2026-12-19T09:11:42.724Z",
       "sourceUpdatedAt": null
     },
     "buildstation/mask.csv": {
@@ -212,15 +213,15 @@
     "buildstation/gearTalents.csv": {
       "ok": true,
       "source": "BuildStation",
-      "rows": 477,
-      "changedAt": "2026-12-08T10:55:20.486Z",
+      "rows": 480,
+      "changedAt": "2026-12-19T09:11:42.724Z",
       "sourceUpdatedAt": null
     },
     "buildstation/brandsetBonuses.csv": {
       "ok": true,
       "source": "BuildStation",
       "rows": 268,
-      "changedAt": "2026-12-01T05:47:12.696Z",
+      "changedAt": "2026-12-19T09:11:42.724Z",
       "sourceUpdatedAt": null
     },
     "buildstation/brands.csv": {

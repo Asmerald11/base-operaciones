@@ -1,5 +1,5 @@
 Variant,Name,Slot,Quality,Weapon Type,Base Damage,Optimal Range,RPM,Mag Size,Reload Speed (ms),HSD,Core 1,Core 1 Max,Core 2,Core 2 Max,Attribute 1,Talent,Optics,Under Barrel,Magazine,Muzzle,Icon,Icon Ref
-AUG,The Bighorn Full-Auto Mode,P,Exotic,Assault Rifle,57218.3,40,800,42,1800,55,Assault Rifle Damage,15,Health Damage,21,A,Big Game Hunter,The Bighorn,The Bighorn,The Bighorn,The Bighorn,the-bighorn.png,w_ar_steyr_aug_a3_ar_t1
+AUG,The Bighorn Full-Auto Mode,P,Exotic,Assault Rifle,57218.3,40,800,42,2160,55,Assault Rifle Damage,15,Health Damage,21,A,Big Game Hunter,The Bighorn,The Bighorn,The Bighorn,The Bighorn,the-bighorn.png,w_ar_steyr_aug_a3_ar_t1
 P416,Eagle Bearer,P,Exotic,Assault Rifle,47364.6,26,850,30,2340,55,Assault Rifle Damage,15,Health Damage,21,A,Eagle's Strike,Eagle Bearer,Eagle Bearer,Eagle Bearer,Eagle Bearer,eagle-bearer.png,w_ar_m4_exotic_t1
 Vector,Chameleon,P,Exotic,Assault Rifle,44670.8,20,900,30,2400,50,Assault Rifle Damage,15,Health Damage,21,A,Adaptive Instincts,Chameleon,Chameleon,Chameleon,Chameleon,chameleon.png,w_ar_krissvector_exotic_t1
 ACR,ACR,P,High End,Assault Rifle,58896.6,31,650,30,1910,55,Assault Rifle Damage,15,Health Damage,21,A,A,Neutral / Short / Long / Ironsights,Side / Short / Long,5.56,5.56,acr.png,w_ar_acr_t1
@@ -67,7 +67,7 @@ L86,Tabula Rasa,P,Named,LMG,61096.8,30,700,30,3180,65,LMG Damage,15,Damage to TO
 M249,Black Friday,P,Named,LMG,48300,35,850,100,4540,65,LMG Damage,15,Damage to TOC,12,A,Perfectly Unhinged,Neutral / Short / Long,Side / Short / Long,Ammunition Belt,5.56,m249.png,w_lmg_m249_t1
 M249,The Stinger,P,Named,LMG,48300,35,850,100,4540,65,LMG Damage,15,Damage to TOC,12,A,Swift,Neutral / Short / Long,Side / Short / Long,Ammunition Belt,5.56,m249.png,w_lmg_m249_t1
 M60,Good Times,P,Named,LMG,65233.8,40,600,100,3850,65,LMG Damage,15,Damage to TOC,12,A,Perfect Fast Hands,Neutral / Short / Long,Side / Short / Long,Ammunition Belt,8.02,m60.png,w_lmg_m60_t1
-MG5,Sleipnir,P,Named,LMG,54322,35,800,50,2960,85,LMG Damage,15,Damage to TOC,12,A,Perfect Frenzy,Neutral / Short / Long,Side / Short,Ammunition Belt,,sleipnir.png,w_lmg_hk121_t1
+MG5,Sleipnir,P,Named,LMG,54322.4,35,800,50,2960,85,LMG Damage,15,Damage to TOC,12,A,Perfect Frenzy,Neutral / Short / Long,Side / Short,Ammunition Belt,,sleipnir.png,w_lmg_hk121_t1
 RPK-74,New Reliable,P,Named,LMG,71538.2,30,600,40,4000,65,LMG Damage,15,Damage to TOC,12,A,Perfectly Optimized,Neutral / Short / Long,Side / Short / Long,8.02,8.02,rpk_74.png,w_lmg_rpk_t1
 NEGEV,Carnage,P,Named,LMG,54604.4,40,750,100,4000,65,LMG Damage,15,Damage to TOC,12,A,Perfect Sadist,Micro / Neutral / Short,Side / Short / Long,Ammunition Belt,8.02,negev.png,w_lmg_iwi_negev_t1
 KAC,Quiet Roar,P,Named,LMG,62361.4,40,580,200,3000,65,LMG Damage,15,Damage to TOC,12,A,Perfect Overwhelm,Neutral / Short / Long,Side / Short,Ammunition Belt,QDC,kac.png,w_lmg_kac_lamg_t1
@@ -248,9 +248,9 @@ Sig Sauer 556,SIG 556,P,High End,Assault Rifle,55934.9,28,700,30,2170,55,Assault
 Sig Sauer 556,Mechanical Animal,P,Named,Assault Rifle,55925.5,28,700,30,2170,55,Assault Rifle Damage,15,Health Damage,21,A,Future Perfection,Neutral / Short / Long,Side / Short,5.56,5.56,sig_sauer_556.png,w_ar_sig556_t1
 MPX,Backfire,P,Exotic,SMG,50998.6,22,850,30,2090,50,SMG Damage,15,Critical Hit Chance,21,A,Payment in Kind,Backfire,Backfire,Backfire,Backfire,backfire.png,w_smg_mpx_exotic_t1
 SRS,Mantis,P,Exotic,Marksman Rifle,409357,60,60,7,4290,0,Marksman Rifle Damage,15,Headshot Damage,111,A,In Plain Sight,Mantis,Mantis,Mantis,Mantis,mantis.png,w_mr_srs_exotic_t1
-MK47,Resolute MK47,P,High End,Rifle,124901,55,300,30,1940,60,Rifle Damage,15,Critical Hit Damage,17,A,A,Neutral / Short / Long,Side / Short / Long,8.02,8.02,resolute_mk47.png,w_ar_cmmg_resolute_300_t1
+MK47,Resolute MK47,P,High End,Rifle,124901.5,55,300,30,1940,80,Rifle Damage,15,Critical Hit Damage,34,A,A,Neutral / Short / Long,Side / Short / Long,8.02,8.02,resolute_mk47.png,w_ar_cmmg_resolute_300_t1
 MK47,Harmony,P,Named,Rifle,124901.5,55,300,30,1940,80,Rifle Damage,15,Critical Hit Damage,34,A,Perfectly In Sync,Neutral / Short / Long,Side / Short / Long,8.02,8.02,harmony.png,w_ar_cmmg_resolute_300_t1
-AUG,The Bighorn - Semi-Auto Mode,P,Exotic,Assault Rifle,230829,27,120,42,2100,55,Assault Rifle Damage,15,Health Damage,21,Critical Hit Damage,Big Game Hunter,The Bighorn,The Bighorn,The Bighorn,The Bighorn,the-bighorn.png,w_ar_steyr_aug_a3_ar_t1
+AUG,The Bighorn,P,Exotic,Assault Rifle,57218.3,40,800,42,2160,55,Assault Rifle Damage,15,Health Damage,21,A,Big Game Hunter,The Bighorn,The Bighorn,The Bighorn,The Bighorn,the-bighorn.png,w_ar_steyr_aug_a3_ar_t1
 TKB-408,TKB-408,P,High End,Assault Rifle,63508.5,27,600,30,1870,55,Assault Rifle Damage,15,Health Damage,21,A,A,Neutral / Short / Long,Side / Short / Long,8.02,8.02,tkb_408.png,rewards_season08_blueprint_w_assaultrifle_tkb408_t1_v1
 TKB-408,Kingbreaker,P,Named,Assault Rifle,63508.5,27,600,30,1870,55,Assault Rifle Damage,15,Health Damage,21,A,Perfect Flatline,Neutral / Short / Long,Side / Short / Long,8.02,8.02,kingbreaker.png,rewards_season08_blueprint_w_assaultrifle_tkb408_t1_v1
 HK GR9,GR9,P,High End,LMG,49480.1,35,750,200,3630,65,LMG Damage,15,Damage to TOC,12,A,A,GR9,Side / Short,Ammunition Belt,8.02,gr9.png,player_weapon_lightmachinegun_hkgr9_t1_v1_w_lmg_gr-9_t1

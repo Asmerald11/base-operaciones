@@ -478,7 +478,12 @@ E,Mask,Abridged,"PvE: If your Primary and Secondary weapons are not Exotic or Na
 Does not apply if the Primary or Secondary Weapon's Talent includes weapon swapping.
 Does not apply if the Primary and Secondary Weapons' Talents are the same.
 
-PvP: This talent has no effect in PvP environments.",,
+PvP: This talent has no effect in PvP environments.
+
+If your Primary and Secondary weapons are not Exotic or Named and of the same type, the Secondary Weapon's talent will also be applied to the Primary Weapon.
+
+Does not apply if the Primary or Secondary Weapon's Talent includes weapon swapping.
+Does not apply if the Primary and Secondary Weapons' Talents are the same.",,
 S,Chest,Hivemind,Decrease the Overcharge cooldown from 40 [80 PvP]  to 25 [40 PvP].,,
 S,Backpack,Smart Cooperation,Decrease the cooldown for destroying Mortars and enemy Skills from 10 to 1 [5 PvP].,,
 N,Backpack,Perfect Leadership,"Performing a cover to cover grants 20% [25% PvP] of your armor as bonus armor to you and all allies for 10s [6s PvP].
@@ -503,7 +508,7 @@ Stabilizer
 While burning, you can maintain ADS without disruption.",,
 E,Gloves,Weakest Link,"Amplifies Weapon Damage by 30% [18% PvP] to the lowest ranking enemies currently in combat, as per the Tier hierarchy.
 
-Tier 1: Hunter, Rogue, Leader, Tank, Shield, Heavy Weapons, RPG, Medic, Controller, Warhound, Marauder
+Tier 1: Hunter, Rogue, Guardian, Leader, Tank, Shield, Heavy Weapons, RPG, Medic, Controller, Warhound, Marauder
 
 Tier 2: Support, Engineer, Bodyguard, Immobilizer, Bomber, Mini Tank, Drone Operator
 
@@ -607,7 +612,7 @@ N,Chest,Perfect Empathic Resolve,"Repairing an ally increases their total weapon
 Effectiveness increased by your skill tier.",,
 N,Backpack,Perfect Safeguard,"While at full armor, increases total skill repair by 160% [100% PvP].",,
 E,Kneepads,Impervious,Both you and Allies within 10m [30m PvP] of you receive +40% Hazard Protection.,,
-S,Gearset,Spontaneous Combustion,"Every Status Effect you apply has a 40% [6% PvP] chance of also applying Burn to the enemy.
+S,Gearset,Spontaneous Combustion,"Every Status Effect or Pulse you apply has a 40% [6% PvP] chance of also applying Burn to the enemy.
 
 If the Status Effect initially applied was Burn, the enemy will receive +25% [10% PvP] Burn Damage for the duration of the Burn.",,
 S,Backpack,White Hot,Increase the Duration of the Burn Damage debuff of Spontaneous Combustion by +50% [10% PvP].,,
@@ -641,18 +646,18 @@ During a Full Moon, deploying a Decoy will grant it Overcharge and the cycle wil
 E,Gloves,Afterburn,"Hitting enemies applies stacks to them. An enemy cannot have more than 20 [10 PvP] stacks applied to them.
 
 When reloading or swapping your weapon, all stacks will be consumed to deal 85% [25% PvP] Weapon Damage per stack to the enemy they are applied on.",,
-E,Mask,Strike Order,"Enemies you aim towards for 1s become pulsed and marked for 4s.
+E,Mask,Strike Order,"Enemies you aim towards for 1s [2s PvP] become pulsed and marked for 4s.
 
-Marked enemies take +10% Amplified Damage from all sources.
+Marked enemies take +10% [8% PvP] Amplified Damage from all sources.
 
-When a marked enemy dies, every ally involved in the kill will receive repairs of 10% of their Total Armor.",,
-S,A,Helping Hand,"The last enemy damaged by each of your allies is marked. An enemy can only be applied one mark at a time. Deal 40% Amplified Damage (+15% in PvP) to marked enemies.
+When a marked enemy dies, every ally involved in the kill will receive repairs of 10% [20% PvP] of their Total Armor.",,
+S,Gearset,Helping Hand,"The last enemy damaged by each of your allies is marked. An enemy can only be applied one mark at a time. Deal +40% [15% PvP] Amplified Damage to marked enemies.
 
-Assisting in killing a marked enemy will grant every ally +10% (+3% in PvP) Skill Efficiency per every 1 of your Skill Tiers, 200% (+75% in PvP) of your Total Armor as Bonus Armor and +30% (+10% in PvP) Damage to Targets Out of Cover for 10s.
+Assisting in killing a marked enemy will grant every ally +10% [3% PvP] Skill Efficiency per every 1 of your Skill Tiers, 200% [75% PvP] of your Total Armor as Bonus Armor and +30% [10% PvP] Damage to Targets Out of Cover for 10s.
 
 Generate an Armor Kit for you and your allies every 60s. The timer pauses when out of combat.",,
 S,Backpack,Water Boy,Decrease the Armor Kit generation timer from 60s to 30s.,,
-S,Chest,Blitz,Increase the DTOC bonus from 30% (10% in PvP) to 45% (15% in PvP).,,
+S,Chest,Blitz,Increase the Damage to Targets Out of Cover bonus from 30% [10% PvP] to 45% [15% PvP].,,
 S,Chest,Veer Override,"While at maximum Apex Engine stacks, enemies damaged by your Skills are marked for 10s.
 Deal +20% [5% PvP] Amplified Damage to marked enemies.",,
 S,Backpack,Veer Failsafe,Receive +5% Armor on Kill and +10% [5% PvP] Skill Damage per Apex Engine bonus stack.,,

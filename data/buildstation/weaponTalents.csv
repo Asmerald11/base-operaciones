@@ -430,9 +430,13 @@ E,Startling,,,,,,,,"Whenever this weapon makes an enemy Suppressed, the enemy is
 N,Run and Gun,,,,,,,,"While moving, you accrue 5 [2 PvP] stacks per second, up to a maximum of 100 stacks. Headshots with Lichtenberg grant 15 [10 PvP] stacks and 20% [10% PvP] Movement Speed for 5 [3 PvP] seconds.
 
 While at maximum stacks your next shot with Lichtenberg consumes all stacks, deals 200% [40% PvP] bonus damage and Shocks the target for 2 [1 PvP] seconds.",,
-E,Convergent,,,,,,,,"2 bullet hits to the body from this weapon build a stack. At 25 stacks, all stacks will be consumed upon your next reload to grant +1% Accuracy and +1.5% Headshot Damage for 10s. While the bonuses are active, 4 bullet hits will build a stack instead.",,
+E,Convergent,,,,,,,,"2 bullet hits from this weapon build a stack.
+
+At 25 [10 PvP] stacks, all stacks will be consumed upon your next reload to grant +100% Accuracy and +150% [25% PvP] Headshot Damage for 10s [8s PvP].
+
+While the bonuses are active, 4 bullet hits will build a stack instead.",,
 N,Perfect Technophobia,,,,,,,,Deal +50% Amplified Damage to Skill Proxies and Mechanical Enemies.,,
-A,Technophobia,,,,,,,,Deal +30% Amplified Damage to Skill Proxies and Mechanical Enemies.,,
+A,Technophobia,x,x,x,x,x,x,x,Deal +30% Amplified Damage to Skill Proxies and Mechanical Enemies.,,
 E,Voracious,,,,,,,,"This weapon deals increased Amplified Damage proportionate to the amount of combined Armor and Health the enemy has lost.
 Base maximum Amplified Damage is 0%. For enemies without any base Armor, the minimum Amplified Damage will be half of the current maximum Amplified Damage by default.
 
@@ -444,3 +448,5 @@ N,On My Mark,,,,,,,,"Aim at an enemy to mark them, you have 20 [8 PvP] seconds t
 Damage dealt to marked targets is amplified by 10% [25% PvP] for each additional enemy marked, however damage will be split among all marked targets before clearing the marks.",,
 E,Subjugate,,,,,,,,"Deploying a Guardian Skill grants and refreshes a stack of +15% Amplified Damage for 20s and removes 12s from the cooldown of any other Guardian Skill.
 Maximum active stacks is 2.",,
+N,Refreshing,,,,,,,,"The weapon fires a stream of water. Hitting an ally agent builds stacks on them. Max stack is 5. Stacks deplete every 2s.
+While having at least 1 stack, the ally will have +50% Hazard Protection.",,

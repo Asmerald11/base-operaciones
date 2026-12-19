@@ -297,14 +297,14 @@ Healing an Ally with a Skill will provide them 30% [20% PvP] Hazard Protection f
 Cooldown per ally: 10s [18s PvP]."
 Ember Engine1,Skill Efficiency,8,,,
 Ember Engine2,Status Effects,30,,,
-Ember Engine3,Talent,,,,"Every Status Effect you apply has a 40% [6% PvP] chance of also applying Burn to the enemy.
+Ember Engine3,Talent,,,,"Every Status Effect or Pulse you apply has a 40% [6% PvP] chance of also applying Burn to the enemy.
 
 If the Status Effect initially applied was Burn, the enemy will receive +25% [10% PvP] Burn Damage for the duration of the Burn."
 Field General1,Weapon Handling,15,,,
 Field General2,Total Armor,10,Skill Tier,1,
-Field General3,Talent,,,,"The last enemy damaged by each of your allies is marked. An enemy can only be applied one mark at a time. Deal 40% Amplified Damage (+15% in PvP) to marked enemies.
+Field General3,Talent,,,,"The last enemy damaged by each of your allies is marked. An enemy can only be applied one mark at a time. Deal +40% [15% PvP] Amplified Damage to marked enemies.
 
-Assisting in killing a marked enemy will grant every ally +10% (+3% in PvP) Skill Efficiency per every 1 of your Skill Tiers, 200% (+75% in PvP) of your Total Armor as Bonus Armor and +30% (+10% in PvP) Damage to Targets Out of Cover for 10s.
+Assisting in killing a marked enemy will grant every ally +10% [3% PvP] Skill Efficiency per every 1 of your Skill Tiers, 200% [75% PvP] of your Total Armor as Bonus Armor and +30% [10% PvP] Damage to Targets Out of Cover for 10s.
 
 Generate an Armor Kit for you and your allies every 60s. The timer pauses when out of combat."
 Apex Protocol1,Weapon Damage,10,Skill Damage,10,
