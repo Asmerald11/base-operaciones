@@ -5,9 +5,9 @@ Brand,stat,val,stat1,val1,Talent
 Airaldi Holdings0,Marksman Rifle Damage,12,,,
 Airaldi Holdings1,Headshot Damage,26,,,
 Airaldi Holdings2,Damage to Armor,5,,,
-Alps Summit Armaments0,Repair Skills,18,,,
-Alps Summit Armaments1,Skill Duration,30,,,
-Alps Summit Armaments2,Skill Haste,30,,,
+Alps Summit Armament0,Repair Skills,18,,,
+Alps Summit Armament1,Skill Duration,30,,,
+Alps Summit Armament2,Skill Haste,30,,,
 Badger Tuff0,Shotgun Damage,12,,,
 Badger Tuff1,Armor on Kill %,10,,,
 Badger Tuff2,Total Armor,15,,,
@@ -235,9 +235,9 @@ Breaking Point2,Headshot Damage,30,Weapon Handling,30,
 Breaking Point3,Talent,,,,"Hitting a shot with a Rifle or MMR grants a stack. Max stack is equal to the weapon's Magazine Size. Reloading will grant +2% [2.5% PvP] Weapon Handling and +4% [3.5% PvP] Weapon Damage per stack, for 20s [10s PvP].
 No stacks are acquired while the bonuses are active. The timer running out will refill your magazine.
 Switching weapons while the bonuses are active will stop the effect and refill your magazine. Switching weapons while the bonuses are not active will remove all stacks and refill your magazine."
-Legatus S.P.A0,Magazine Size %,15,,,
-Legatus S.P.A1,SMG Damage,24,,,
-Legatus S.P.A2,Optimal Range,105,,,
+Legatus S.p.A.0,Magazine Size %,15,,,
+Legatus S.p.A.1,SMG Damage,24,,,
+Legatus S.p.A.2,Optimal Range,105,,,
 Virtuoso1,Weapon Handling,15,Magazine Size %,15,
 Virtuoso2,Weapon Damage,15,,,
 Virtuoso3,Talent,,,,"Killing an enemy further than 25m will provide +40% [22% PvP] Weapon Damage to Shotguns, SMG's and Pistols, +20% [24% PvP] Weapon Damage to AR's and LMG's and 25% [30% PvP] Bonus Armor for 15s [8s PvP].
