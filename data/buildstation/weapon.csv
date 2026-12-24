@@ -324,7 +324,7 @@ Desert Eagle,Rabid D50,S,Named,Pistol,189171.6,18,200,8,2240,100,Pistol Damage,1
 M4_T2,Teapot,P,Named,Rifle,107257.9,55,360,30,2030,80,Rifle Damage,15,Critical Hit Damage,34,A,Perfect Boiling Point,Neutral / Short / Long / Ironsights,Side / Short / Long,5.56,5.56,teapot.png,w_ar_m4_t2_player
 FNSCAR_L,Steamer,P,Named,Assault Rifle,59221,31,650,30,2020,55,Assault Rifle Damage,15,Health Damage,21,A,Perfect Boiling Point,,,,,steamer.png,W_AR_FNSCAR-L_T3
 STG_870_T3,Fafnir,P,Exotic,Shotgun,703675.6,11,75,5,3350,45,Shotgun Damage,15,Damage to Armor,12,A,Dragon's Breath,Fafnir,Fafnir,Fafnir,,fafnir.png,w_stg_870_exotic_t1
-ACR,Steel & Sons ACR,P,Exotic,Rifle,92364.5,45,420,30,2630,80,Rifle Damage,15,Critical Hit Damage,34,A,Shakedown,Steel & Sons,Steel & Sons,Steel & Sons,Steel & Sons,steel_and_sons_acr.png,w_ar_acr_exotic_t1
+ACR,Steel & Sons ACR,P,Exotic,Rifle,92364.5,45,420,30,2630,80,Rifle Damage,15,Critical Hit Damage,34,A,Shakedown,Steel & Sons ACR,Steel & Sons ACR,Steel & Sons ACR,Steel & Sons ACR,steel_and_sons_acr.png,w_ar_acr_exotic_t1
 ADM_UIC_AR_15,The Claw,P,Named,Rifle,150316.2,60,240,30,1730,80,Rifle Damage,15,Critical Hit Damage,34,A,Perfect Precision Strike,Neutral / Short / Long,Side / Short / Long,5.56,5.56,the_claw.png,W_AR_ADM_UIC_AR_15_T1
 SRS,Incendia,P,Named,Marksman Rifle,409357,60,60,7,4290,0,Marksman Rifle Damage,15,Headshot Damage,111,A,Perfect Lucky Shot,,,,,incendia.png,W_MR_SRS_T2
 Saiga12,Inconspicuous,P,Named,Shotgun,349806.9,14,180,7,3050,45,Shotgun Damage,15,Damage to Armor,12,A,Perfect Preservation,Micro / Neutral / Short,Side / Short / Long,,,named_sasg_12.png,W_STG_Saiga12_T1
